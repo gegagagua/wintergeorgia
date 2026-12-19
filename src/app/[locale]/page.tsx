@@ -19,7 +19,7 @@ import { ResortThumb } from "@/components/resort-thumb";
 import { RouteThumb } from "@/components/route-thumb";
 import { AnimatedCounter } from "@/components/animated-counter";
 import { resorts } from "@/content/resorts";
-import { routes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { routeFromPrice } from "@/lib/route-pricing";
 import { company } from "@/config/company";
 import { events } from "@/content/events";
@@ -36,6 +36,7 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const routes = await getRoutes();
   const l = locale as Locale;
   const t = await getTranslations("home");
   const tn = await getTranslations("nav");

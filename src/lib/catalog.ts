@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { routes as staticRoutes } from "@/content/routes";
 import type { Route, RouteRegion, RouteSlug, ResortSlug, VehicleClass } from "@/content/types";
+import { tbilisiDate } from "./dates";
 import { dbEnabled } from "./db-enabled";
 
 /** Cache tag for everything the admin can edit about routes and prices. */
@@ -22,7 +23,7 @@ export async function loadRoutes(): Promise<Route[]> {
   ]);
   const fromPoint = alias(s.points, "from_point");
   const toPoint = alias(s.points, "to_point");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = tbilisiDate();
 
   const [rows, prices] = await Promise.all([
     db

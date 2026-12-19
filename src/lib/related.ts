@@ -1,4 +1,4 @@
-import { routes } from "@/content/routes";
+import { getRoutes } from "./catalog";
 import { resorts } from "@/content/resorts";
 import { roads } from "@/content/roads";
 import { articles } from "@/content/articles";
@@ -16,7 +16,8 @@ export type Related = {
  * page uniformly. Each helper returns the 2–5 strongest contextual links.
  */
 
-export function relatedForResort(slug: ResortSlug, locale: Locale, limit = 6): Related[] {
+export async function relatedForResort(slug: ResortSlug, locale: Locale, limit = 6): Promise<Related[]> {
+  const routes = await getRoutes();
   const r = resorts.find((x) => x.slug === slug);
   if (!r) return [];
   const list: Related[] = [];
@@ -51,7 +52,8 @@ export function relatedForResort(slug: ResortSlug, locale: Locale, limit = 6): R
   return dedupe(list).slice(0, limit);
 }
 
-export function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Related[] {
+export async function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Promise<Related[]> {
+  const routes = await getRoutes();
   const r = routes.find((x) => x.slug === slug);
   if (!r) return [];
   const list: Related[] = [];
@@ -127,7 +129,8 @@ export function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Rel
   return dedupe(list).slice(0, limit);
 }
 
-export function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6): Related[] {
+export async function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6): Promise<Related[]> {
+  const routes = await getRoutes();
   const road = roads.find((x) => x.slug === slug);
   if (!road) return [];
   const list: Related[] = [];
@@ -154,7 +157,8 @@ export function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6): Relat
   return dedupe(list).slice(0, limit);
 }
 
-export function relatedForArticle(slug: string, locale: Locale, limit = 6): Related[] {
+export async function relatedForArticle(slug: string, locale: Locale, limit = 6): Promise<Related[]> {
+  const routes = await getRoutes();
   const a = articles.find((x) => x.slug === slug);
   if (!a) return [];
   const list: Related[] = [];

@@ -1,31 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { sans, serif } from "@/lib/fonts";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Admin — georgiawinter",
+  title: "ადმინი · georgiawinter",
   robots: { index: false, follow: false },
 };
 
+const NAV = [
+  ["/admin", "სტატისტიკა"],
+  ["/admin/bookings", "ჯავშნები"],
+  ["/admin/routes", "როუტები და ფასები"],
+  ["/admin/vehicles", "მანქანები"],
+  ["/admin/road-status", "გზები"],
+  ["/admin/channels", "არხები"],
+] as const;
+
 /**
- * Admin lives outside the [locale] segment and is deliberately English-only.
- * In production this layout enforces auth (NextAuth or Payload session).
+ * Admin lives outside the [locale] segment and is Georgian-only, for the owner.
+ * Access is checked in middleware and again in every server action.
  */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ka" className={`${sans.variable} ${serif.variable}`}>
       <body className="bg-bg text-ink antialiased">
         <div className="flex min-h-screen flex-col">
           <header className="border-b border-line bg-surface">
-            <div className="site-container flex h-14 items-center justify-between">
-              <div className="flex items-center gap-6">
-                <Link href={"/admin" as never} className="font-serif text-[17px]">admin</Link>
-                <nav className="flex items-center gap-4 text-small">
-                  <Link href={"/admin/bookings" as never} className="hover:text-primary">Bookings</Link>
-                  <Link href={"/admin/road-status" as never} className="hover:text-primary">Road status</Link>
-                </nav>
-              </div>
-              <Link href={"/" as never} className="text-small text-ink-muted hover:text-primary">← Site</Link>
+            <div className="site-container flex flex-wrap items-center justify-between gap-x-6">
+              <nav aria-label="ადმინი" className="flex flex-wrap gap-x-5 text-small">
+                {NAV.map(([href, label]) => (
+                  <Link key={href} href={href as never} className="inline-flex min-h-11 items-center hover:text-primary">
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              <Link href={"/ka" as never} className="inline-flex min-h-11 items-center text-small text-ink-muted hover:text-primary">
+                საიტზე დაბრუნება
+              </Link>
             </div>
           </header>
           <main className="flex-1">{children}</main>

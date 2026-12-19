@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { ShieldCheck, Route as RouteIcon, UserCircle2, Snowflake } from "lucide-react";
-import { routes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { resorts } from "@/content/resorts";
 import { drivers } from "@/content/drivers";
 import { company } from "@/config/company";
@@ -48,9 +48,9 @@ const strings = {
  * from the actual data layer. If a number is 0 (no drivers added, no
  * reviews yet) we show it as 0 — never fudge upward.
  */
-export function FactsPanel({ locale }: { locale: Locale }) {
+export async function FactsPanel({ locale }: { locale: Locale }) {
   const t = strings[locale];
-  const activeRoutes = routes.length;
+  const activeRoutes = (await getRoutes()).length;
   const resortsCount = resorts.length;
   const publishedDrivers = drivers.filter((d) => d.published).length;
   const agg = aggregateRating();

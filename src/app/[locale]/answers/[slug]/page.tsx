@@ -7,7 +7,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { articles } from "@/content/articles";
 import { findResort } from "@/content/resorts";
-import { findRoute } from "@/content/routes";
+import { getRoute } from "@/lib/catalog";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForArticle } from "@/lib/related";
 import { pageMetadata } from "@/lib/metadata";
@@ -61,7 +61,7 @@ export default async function AnswerPage({
   if (!a) notFound();
 
   const resort = a.resort ? findResort(a.resort) : undefined;
-  const ctaRoute = a.ctaRoute ? findRoute(a.ctaRoute) : undefined;
+  const ctaRoute = a.ctaRoute ? await getRoute(a.ctaRoute) : undefined;
   const ctaResort = a.ctaResort ? findResort(a.ctaResort) : resort;
   const siblings = answers()
     .filter((x) => x.slug !== a.slug && x.topic === a.topic)
@@ -192,7 +192,7 @@ export default async function AnswerPage({
         ) : null}
       </article>
 
-      <RelatedStrip items={relatedForArticle(a.slug, l)} title="Related" />
+      <RelatedStrip items={await relatedForArticle(a.slug, l)} title="Related" />
     </>
   );
 }

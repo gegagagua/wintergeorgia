@@ -6,7 +6,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { Card } from "@/components/ui/card";
 import { Price } from "@/components/ui/price";
-import { routes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { routeFromPrice } from "@/lib/route-pricing";
@@ -32,6 +32,7 @@ export default async function TransfersIndex({ params }: { params: Promise<{ loc
   const { locale } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
+  const routes = await getRoutes();
 
   return (
     <div>

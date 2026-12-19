@@ -8,7 +8,7 @@ import { AlertBanner } from "@/components/ui/alert-banner";
 import { Link } from "@/i18n/navigation";
 import { pricesBySeason, allSeasons } from "@/content/prices";
 import { resorts, findResort } from "@/content/resorts";
-import { routes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -34,6 +34,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
   const { locale } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
+  const routes = await getRoutes();
   const fmt = await getFormatter();
 
   const label = {

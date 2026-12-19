@@ -13,7 +13,7 @@ import { PeakArt } from "@/components/peaks";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForRoute } from "@/lib/related";
 import { SeatAlertForm } from "@/components/seat-alert-form";
-import { findRoute, routes } from "@/content/routes";
+import { getRoute, getRoutes } from "@/lib/catalog";
 import { findResort, resorts } from "@/content/resorts";
 import { ResortMap } from "@/components/resort-map";
 import { driversForRoute } from "@/content/drivers";
@@ -25,8 +25,8 @@ import { routeFromPrice, sortedVehicleClasses, vehicleClassLabel } from "@/lib/r
 import { faqsForRoute } from "@/content/route-faqs";
 import type { Locale } from "@/i18n/routing";
 
-export function generateStaticParams() {
-  return routes.map((r) => ({ slug: r.slug }));
+export async function generateStaticParams() {
+  return (await getRoutes()).map((r) => ({ slug: r.slug }));
 }
 
 export async function generateMetadata({
@@ -36,7 +36,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const l = locale as Locale;
-  const r = findRoute(slug);
+  const r = await getRoute(slug);
   if (!r) return {};
   const from = routeFromPrice(r);
   const fromLabel = from
@@ -62,7 +62,7 @@ export default async function RoutePage({
   const { locale, slug } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
-  const r = findRoute(slug);
+  const r = await getRoute(slug);
   if (!r) notFound();
   const resort = r.toResort ? findResort(r.toResort) : undefined;
 
@@ -87,7 +87,6 @@ export default async function RoutePage({
               name: `${r.from[l]} → ${r.to[l]} transfer`,
               description: r.description[l],
               priceGel: fromPrice?.priceGel ?? 0,
-              ratingCount: 48,
             }),
             faqLd(faqsForRoute(r).map((f) => ({ q: f.q[l], a: f.a[l] }))),
           ]),
@@ -322,7 +321,7 @@ export default async function RoutePage({
         </div>
       </section>
 
-      <RelatedStrip items={relatedForRoute(r.slug, l)} title="Related for this route" />
+      <RelatedStrip items={await relatedForRoute(r.slug, l)} title="Related for this route" />
     </>
   );
 }

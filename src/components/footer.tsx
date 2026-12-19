@@ -1,12 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LogoLockup } from "./logo";
-import { routes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { resorts } from "@/content/resorts";
 
 const resortSlugs = resorts.map((r) => r.slug);
-// All routes, not just a hand-picked 5. Keeps every booking page one click from any page.
-const routeSlugs = routes.map((r) => r.slug);
 
 const routeLabel = (slug: string) =>
   slug
@@ -22,6 +20,8 @@ const resortLabel = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 export async function Footer() {
   const t = await getTranslations("footer");
+  // All routes, not just a hand-picked 5. Keeps every booking page one click from any page.
+  const routeSlugs = (await getRoutes()).map((r) => r.slug);
   const year = new Date().getFullYear();
 
   return (

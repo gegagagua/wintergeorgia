@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { checkAdmin } from "./lib/admin-auth";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -11,31 +12,11 @@ function unauthorized() {
   });
 }
 
-/**
- * ADMIN_ALLOWED_EMAILS format: `user:password,user2:password2`.
- * When unset, admin is open — obvious for local dev, refuse in production.
- */
 function checkAdminAuth(request: NextRequest): NextResponse | null {
-  const raw = process.env.ADMIN_ALLOWED_EMAILS;
-  if (!raw) {
-    // In production without credentials configured, refuse — don't accidentally
-    // ship an open admin.
-    if (process.env.NODE_ENV === "production" && !process.env.GW_ADMIN_UNSAFE_OPEN) {
-      return new NextResponse("Admin credentials not configured", { status: 503 });
-    }
-    return null;
-  }
-  const header = request.headers.get("authorization");
-  if (!header?.startsWith("Basic ")) return unauthorized();
-  try {
-    const decoded = atob(header.slice("Basic ".length));
-    const [user, pass] = decoded.split(":");
-    const allowed = raw.split(",").map((p) => p.trim());
-    if (user && pass && allowed.includes(`${user}:${pass}`)) return null;
-  } catch {
-    // fall through
-  }
-  return unauthorized();
+  const result = checkAdmin(request.headers.get("authorization"));
+  if (result === "ok") return null;
+  if (result === "denied") return unauthorized();
+  return new NextResponse("Admin credentials not configured", { status: 503 });
 }
 
 const REF_COOKIE = "gw_ref";

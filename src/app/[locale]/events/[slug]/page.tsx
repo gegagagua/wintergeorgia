@@ -6,7 +6,7 @@ import { Price } from "@/components/ui/price";
 import { LinkButton } from "@/components/ui/button";
 import { events } from "@/content/events";
 import { findResort } from "@/content/resorts";
-import { findRoute } from "@/content/routes";
+import { getRoute } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, eventLd } from "@/lib/jsonld";
 import { routeFromPrice, sortedVehicleClasses, vehicleClassLabel } from "@/lib/route-pricing";
@@ -48,7 +48,7 @@ export default async function EventPage({
   const e = events.find((x) => x.slug === slug);
   if (!e) notFound();
   const r = findResort(e.resort);
-  const transferRoute = e.transferRoute ? findRoute(e.transferRoute) : undefined;
+  const transferRoute = e.transferRoute ? await getRoute(e.transferRoute) : undefined;
 
   return (
     <>

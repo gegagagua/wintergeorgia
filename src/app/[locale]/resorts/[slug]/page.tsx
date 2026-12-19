@@ -11,7 +11,7 @@ import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { PeakArt } from "@/components/peaks";
 import { Link } from "@/i18n/navigation";
 import { findResort, resorts } from "@/content/resorts";
-import { routes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { routeFromPrice } from "@/lib/route-pricing";
 import { events } from "@/content/events";
 import { articles } from "@/content/articles";
@@ -60,6 +60,7 @@ export default async function ResortPage({
   const { locale, slug } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
+  const routes = await getRoutes();
   const fmt = await getFormatter();
   const t = await getTranslations("resort");
 
@@ -513,7 +514,7 @@ export default async function ResortPage({
       ) : null}
 
       {/* Related */}
-      <RelatedStrip items={relatedForResort(r.slug, l)} title={`More for ${r.name[l]}`} />
+      <RelatedStrip items={await relatedForResort(r.slug, l)} title={`More for ${r.name[l]}`} />
 
       {/* CTA */}
       <section className="border-y border-line bg-glacier text-snow">

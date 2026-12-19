@@ -4,6 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { notFound } from "next/navigation";
 import { Analytics } from "@/components/analytics";
 import { AttributionCapture } from "@/components/attribution-capture";
+import { PageViewBeacon } from "@/components/page-view-beacon";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { MuiProvider } from "@/mui/provider";
@@ -125,6 +126,7 @@ export default async function LocaleLayout({
             </div>
             <Analytics />
             <AttributionCapture />
+            <PageViewBeacon />
           </MuiProvider>
         </NextIntlClientProvider>
       </body>

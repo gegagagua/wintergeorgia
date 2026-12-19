@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { routing, type Locale } from "@/i18n/routing";
 import { localeUrl } from "@/lib/site";
 import { resorts } from "@/content/resorts";
-import { routes as transferRoutes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { events } from "@/content/events";
 import { articles } from "@/content/articles";
 import { places } from "@/content/places";
@@ -26,7 +26,7 @@ const paths: string[] = [
   "/cancellation",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
@@ -55,7 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
 
   resorts.forEach((r) => pushForAllLocales(`/resorts/${r.slug}`, 0.9));
-  transferRoutes.forEach((r) => pushForAllLocales(`/transfers/${r.slug}`, 0.95));
+  (await getRoutes()).forEach((r) => pushForAllLocales(`/transfers/${r.slug}`, 0.95));
   roads.forEach((r) => pushForAllLocales(`/snow-report/${r.slug}`, 0.85, "daily"));
   events.forEach((e) => pushForAllLocales(`/events/${e.slug}`, 0.7));
   articles.forEach((a) => {

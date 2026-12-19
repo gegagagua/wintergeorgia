@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { routes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { findResort } from "@/content/resorts";
 import type { VehicleClass } from "@/content/types";
 
@@ -54,7 +54,7 @@ export async function GET() {
 
   const rows: string[] = [headers.join(",")];
 
-  for (const r of routes) {
+  for (const r of await getRoutes()) {
     const resort = r.toResort ? findResort(r.toResort) : undefined;
     for (const vc of ["shared", "sedan", "minivan", "suv4x4"] as const) {
       const p = r.prices[vc];

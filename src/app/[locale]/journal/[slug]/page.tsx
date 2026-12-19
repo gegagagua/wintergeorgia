@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { articles } from "@/content/articles";
 import { findResort } from "@/content/resorts";
-import { findRoute } from "@/content/routes";
+import { getRoute } from "@/lib/catalog";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForArticle } from "@/lib/related";
 import { pageMetadata } from "@/lib/metadata";
@@ -56,8 +56,8 @@ export default async function ArticlePage({
   if (!a) notFound();
 
   const resort = a.resort ? findResort(a.resort) : undefined;
-  const route = a.route ? findRoute(a.route) : undefined;
-  const ctaRoute = a.ctaRoute ? findRoute(a.ctaRoute) : route;
+  const route = a.route ? await getRoute(a.route) : undefined;
+  const ctaRoute = a.ctaRoute ? await getRoute(a.ctaRoute) : route;
   const ctaResort = a.ctaResort ? findResort(a.ctaResort) : resort;
 
   const related = articles
@@ -284,7 +284,7 @@ export default async function ArticlePage({
         ) : null}
       </article>
 
-      <RelatedStrip items={relatedForArticle(a.slug, l)} title="Related" />
+      <RelatedStrip items={await relatedForArticle(a.slug, l)} title="Related" />
     </>
   );
 }
