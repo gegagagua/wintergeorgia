@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -7,6 +7,8 @@ import { AlertBanner } from "@/components/ui/alert-banner";
 import { Card } from "@/components/ui/card";
 import { Price } from "@/components/ui/price";
 import { getRoutes } from "@/lib/catalog";
+import { getRoads } from "@/lib/conditions";
+import { RESTRICTION_KEY } from "@/lib/restrictions";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { routeFromPrice } from "@/lib/route-pricing";
@@ -33,6 +35,10 @@ export default async function TransfersIndex({ params }: { params: Promise<{ loc
   const l = locale as Locale;
   setRequestLocale(l);
   const routes = await getRoutes();
+  const [tc, ts] = await Promise.all([getTranslations("conditions"), getTranslations("status")]);
+  const warnings = (await getRoads()).flatMap(({ slug, name, report }) =>
+    report && (report.status !== "open" || report.restriction !== "none") ? [{ slug, name, report }] : [],
+  );
 
   return (
     <div>
@@ -46,7 +52,7 @@ export default async function TransfersIndex({ params }: { params: Promise<{ loc
       <section className="border-b border-line contour text-snow">
         <div className="site-container py-10 md:py-14">
           <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Transfers" }]} />
-          <p className="text-small text-dawn-soft">Ten operating routes</p>
+          <p className="text-small text-dawn-soft">{routes.length} operating routes</p>
           <h1 className="mt-2 max-w-3xl font-serif text-[40px] leading-[48px] md:text-[60px] md:leading-[64px]">
             Transfers to every Georgian ski resort
           </h1>
@@ -56,16 +62,17 @@ export default async function TransfersIndex({ params }: { params: Promise<{ loc
         </div>
       </section>
 
-      <section className="site-container py-12">
-        <AlertBanner
-          tone="warning"
-          title="Chains required on Jvari Pass above Kobi"
-        >
-          Gudauri and Kazbegi routes are running normally with the chain restriction. 4x4 recommended after 15:00.
-        </AlertBanner>
-      </section>
+      {warnings.length > 0 ? (
+        <section className="site-container space-y-3 pt-12">
+          {warnings.map(({ slug, name, report }) => (
+            <AlertBanner key={slug} tone="warning" title={`${name[l]}: ${ts(report.status)}`}>
+              {tc(RESTRICTION_KEY[report.restriction])}
+            </AlertBanner>
+          ))}
+        </section>
+      ) : null}
 
-      <section className="site-container pb-14">
+      <section className="site-container py-12">
         <SectionHeader kicker="All routes" title="Pick a route" />
         <div className="space-y-10">
           {groupedRoutes(routes).map((group) => (

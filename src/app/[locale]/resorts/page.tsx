@@ -6,7 +6,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
 import { resorts } from "@/content/resorts";
-import { snow, findSnow } from "@/content/roads";
+import { getWeather } from "@/lib/weather";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -45,6 +45,8 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
     ka: { crumb: "კურორტები", title: "ექვსი კურორტი, ერთი ქვეყანა" },
   }[l];
 
+  const weather = await Promise.all(resorts.map((r) => getWeather(r)));
+
   return (
     <div className="site-container py-10 md:py-14">
       <script
@@ -57,8 +59,8 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
       <SectionHeader kicker="Georgia" title={label.title} />
 
       <div className="grid gap-4 md:grid-cols-2">
-        {resorts.map((r) => {
-          const s = findSnow(r.slug);
+        {resorts.map((r, i) => {
+          const w = weather[i];
           return (
             <Link key={r.slug} href={`/resorts/${r.slug}` as never} className="group">
               <Card interactive className="h-full">
@@ -77,7 +79,7 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
                 <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-line pt-4 text-small">
                   <div><dt className="text-ink-muted">Altitude</dt><dd className="mt-0.5 tabular">{r.altMinM}–{r.altMaxM} m</dd></div>
                   <div><dt className="text-ink-muted">Lifts</dt><dd className="mt-0.5 tabular">{r.liftsTotal}</dd></div>
-                  <div><dt className="text-ink-muted">Today</dt><dd className="mt-0.5 tabular">{s ? `${s.topCm} cm` : "—"}</dd></div>
+                  <div><dt className="text-ink-muted">Today</dt><dd className="mt-0.5 tabular">{w ? `${w.tempC > 0 ? "+" : ""}${w.tempC}°C` : "—"}</dd></div>
                 </dl>
               </Card>
             </Link>
@@ -90,7 +92,6 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
         <p className="text-ink-muted">Fixed price, refunded if the road closes, driver details sent 12 hours before departure.</p>
         <div className="mt-4"><LinkButton href="/transfers" variant="cta">Book a transfer</LinkButton></div>
       </div>
-      {snow.length > 0 ? null : null}
     </div>
   );
 }

@@ -2,11 +2,13 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, gte, isNull, ne, or } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, ne, or } from "drizzle-orm";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-guard";
+import { roads } from "@/content/roads";
 import { updateBooking } from "@/lib/booking-store";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { CONDITIONS_TAG } from "@/lib/conditions";
 import { tbilisiDate } from "@/lib/dates";
 
 const CLASSES = ["shared", "sedan", "minivan", "suv4x4"] as const;
@@ -255,4 +257,81 @@ export async function saveBooking(form: FormData) {
   await audit("update", "booking", undefined, parsed.data);
   revalidatePath("/admin/bookings");
   done("bookings");
+}
+
+function publishConditions() {
+  revalidateTag(CONDITIONS_TAG);
+  revalidatePath("/", "layout");
+}
+
+const roadSchema = z.object({
+  roadSlug: z.enum(["jvari-pass", "goderdzi-pass", "mestia-road", "bakuriani-road"]),
+  status: z.enum(["open", "limited", "closed"]),
+  restriction: z.enum(["none", "chains", "4x4_only", "lorries_banned"]),
+});
+
+/** Closing a road also cancels upcoming trips over it (docs/04-transfers.md). */
+export async function saveRoadStatus(form: FormData) {
+  await requireAdmin();
+  const parsed = roadSchema.safeParse(Object.fromEntries(form));
+  const road = roads.find((r) => r.slug === parsed.data?.roadSlug);
+  if (!parsed.success || !road) done("road-status", "invalid");
+  const { status, restriction } = parsed.data;
+  const { db, schema } = await database();
+  const affected = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(schema.roads)
+      .values({ slug: road.slug, nameI18n: road.name })
+      .onConflictDoUpdate({ target: schema.roads.slug, set: { nameI18n: road.name } })
+      .returning({ id: schema.roads.id });
+    await tx.insert(schema.roadStatus).values({ roadId: row!.id, status, restriction, source: "operator" });
+    if (status !== "closed") return [];
+    const served = await tx
+      .select({ id: schema.routes.id })
+      .from(schema.routes)
+      .innerJoin(schema.points, eq(schema.points.id, schema.routes.toPointId))
+      .where(inArray(schema.points.slug, road.serves));
+    if (served.length === 0) return [];
+    return tx
+      .update(schema.bookings)
+      .set({ status: "refunded", cancelledReason: `road_closed:${road.slug}`, updatedAt: new Date() })
+      .where(
+        and(
+          inArray(schema.bookings.routeId, served.map((r) => r.id)),
+          // Only today's trips: tomorrow's road may well be open again.
+          eq(schema.bookings.travelDate, tbilisiDate()),
+          inArray(schema.bookings.status, ["pending", "paid", "assigned"]),
+        ),
+      )
+      .returning({ ref: schema.bookings.ref });
+  });
+  await audit("update", "road", undefined, { ...parsed.data, affected: affected.map((b) => b.ref) });
+  publishConditions();
+  done("road-status");
+}
+
+const snowSchema = z.object({
+  resort: z.enum(["gudauri", "bakuriani", "tetnuldi", "hatsvali", "goderdzi", "kazbegi"]),
+  topCm: int(0, 1000),
+  baseCm: int(0, 1000),
+  new24hCm: int(0, 300),
+  liftsOpen: int(0, 50),
+  liftsTotal: int(0, 50),
+});
+
+export async function saveSnow(form: FormData) {
+  await requireAdmin();
+  const parsed = snowSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success || parsed.data.liftsOpen > parsed.data.liftsTotal) done("road-status", "invalid");
+  const { resort, ...report } = parsed.data;
+  const { db, schema } = await database();
+  const [row] = await db
+    .select({ id: schema.resorts.id })
+    .from(schema.resorts)
+    .where(eq(schema.resorts.slug, resort));
+  if (!row) done("road-status", "missing");
+  await db.insert(schema.snowReports).values({ ...report, resortId: row.id, source: "operator" });
+  await audit("create", "snow_report", row.id, parsed.data);
+  publishConditions();
+  done("road-status");
 }

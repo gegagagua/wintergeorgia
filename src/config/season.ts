@@ -6,7 +6,6 @@
  */
 
 import { resorts } from "@/content/resorts";
-import { snow } from "@/content/roads";
 import type { Resort, ResortSlug } from "@/content/types";
 
 export type SeasonState = "preseason" | "open" | "closed";
@@ -72,16 +71,6 @@ export function seasonStateFor(resort: Resort, now: Date = new Date()): SeasonSn
   }
 
   return { state: "open", opensOn: resort.seasonFrom, closesOn: resort.seasonTo };
-}
-
-/**
- * Return a snow report only when the resort is in-season. In preseason we
- * NEVER show "0 cm" — the UI shows "not measured yet" instead.
- */
-export function liveSnowFor(resort: Resort, now: Date = new Date()) {
-  const snap = seasonStateFor(resort, now);
-  if (snap.state !== "open") return null;
-  return snow.find((s) => s.resort === resort.slug) ?? null;
 }
 
 /** Convenience: the aggregate state across all lift-served resorts. */

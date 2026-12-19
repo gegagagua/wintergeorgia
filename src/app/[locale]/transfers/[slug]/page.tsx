@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Price } from "@/components/ui/price";
@@ -14,12 +14,15 @@ import { RelatedStrip } from "@/components/related-strip";
 import { relatedForRoute } from "@/lib/related";
 import { SeatAlertForm } from "@/components/seat-alert-form";
 import { getRoute, getRoutes } from "@/lib/catalog";
+import { getRoads } from "@/lib/conditions";
+import { RESTRICTION_KEY } from "@/lib/restrictions";
 import { findResort, resorts } from "@/content/resorts";
 import { ResortMap } from "@/components/resort-map";
 import { driversForRoute } from "@/content/drivers";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { pageMetadata } from "@/lib/metadata";
+import { localePath } from "@/lib/site";
 import { breadcrumbLd, faqLd, productWithOfferLd } from "@/lib/jsonld";
 import { routeFromPrice, sortedVehicleClasses, vehicleClassLabel } from "@/lib/route-pricing";
 import { faqsForRoute } from "@/content/route-faqs";
@@ -66,6 +69,8 @@ export default async function RoutePage({
   if (!r) notFound();
   const resort = r.toResort ? findResort(r.toResort) : undefined;
 
+  const [tc, ts] = await Promise.all([getTranslations("conditions"), getTranslations("status")]);
+  const road = r.toResort ? (await getRoads()).find((x) => x.serves.includes(r.toResort!)) : undefined;
   const fromPrice = routeFromPrice(r);
   const orderedPrices = sortedVehicleClasses(r);
   const routeDrivers = driversForRoute(r.slug).slice(0, 4);
@@ -235,17 +240,21 @@ export default async function RoutePage({
               </div>
             ) : null}
 
-            <div className="rounded-lg border border-line bg-surface p-5">
-              <p className="text-small text-primary">Live road status</p>
-              <div className="mt-2 flex items-center gap-2">
-                <StatusPill status="open" label="Open" />
-                <span className="text-small text-ink-muted">Jvari Pass</span>
+            {road ? (
+              <div className="rounded-lg border border-line bg-surface p-5">
+                <p className="text-small text-primary">{tc("road")}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {road.report ? <StatusPill status={road.report.status} label={ts(road.report.status)} /> : null}
+                  <span className="text-small text-ink-muted">{road.name[l]}</span>
+                </div>
+                <p className="mt-2 text-small text-ink-muted">
+                  {road.report ? tc(RESTRICTION_KEY[road.report.restriction]) : tc("roadEmpty")}
+                </p>
+                <div className="mt-4">
+                  <LinkButton href={localePath(l, "/road-status")} variant="outline" size="sm">{tc("road")}</LinkButton>
+                </div>
               </div>
-              <p className="mt-2 text-small text-ink-muted">Chains required above Kobi.</p>
-              <div className="mt-4">
-                <LinkButton href="/snow-report" variant="outline" size="sm">Snow report →</LinkButton>
-              </div>
-            </div>
+            ) : null}
           </aside>
         </div>
       </section>

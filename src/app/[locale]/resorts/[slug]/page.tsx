@@ -16,7 +16,8 @@ import { routeFromPrice } from "@/lib/route-pricing";
 import { events } from "@/content/events";
 import { articles } from "@/content/articles";
 import { places } from "@/content/places";
-import { findSnow } from "@/content/roads";
+import { getSnow } from "@/lib/conditions";
+import { getWeather } from "@/lib/weather";
 import { prices } from "@/content/prices";
 import { seasonStateFor } from "@/config/season";
 import { SeasonAlertForm } from "@/components/season-alert-form";
@@ -68,7 +69,7 @@ export default async function ResortPage({
   if (!r) notFound();
 
   const season = seasonStateFor(r);
-  const snow = season.state === "open" ? findSnow(r.slug) : null;
+  const [snow, weather] = await Promise.all([getSnow(r.slug), getWeather(r)]);
   const resortRoutes = routes.filter((rt) => rt.toResort === r.slug);
   const resortEvents = events.filter((e) => e.resort === r.slug);
   const resortArticles = articles.filter((a) => a.resort === r.slug);
@@ -165,14 +166,24 @@ export default async function ResortPage({
               <p className="text-small text-white/70">
                 {season.state === "open" ? t("liveAt", { name: r.name[l] }) : season.state === "preseason" ? t("preseason") : t("seasonClosed")}
               </p>
-              {season.state === "open" && snow ? (
+              {season.state === "open" ? (
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <Stat label={t("topSnow")} value={`${snow.topCm} cm`} />
-                  <Stat label={t("baseSnow")} value={`${snow.baseCm} cm`} />
-                  <Stat label={t("new24h")} value={`+${snow.new24hCm} cm`} />
-                  <Stat label={t("temperature")} value={`${snow.tempC > 0 ? "+" : ""}${snow.tempC}°C`} />
-                  <Stat label={t("liftsHeading")} value={`${snow.liftsOpen}/${snow.liftsTotal}`} />
-                  <Stat label={t("wind")} value={`${snow.windMs} m/s`} />
+                  {weather ? (
+                    <>
+                      <Stat label={t("temperature")} value={`${weather.tempC > 0 ? "+" : ""}${weather.tempC}°C`} />
+                      <Stat label={t("wind")} value={`${weather.windMs} m/s`} />
+                    </>
+                  ) : null}
+                  {snow ? (
+                    <>
+                      <Stat label={t("topSnow")} value={`${snow.topCm} cm`} />
+                      <Stat label={t("baseSnow")} value={`${snow.baseCm} cm`} />
+                      <Stat label={t("new24h")} value={`+${snow.new24hCm} cm`} />
+                      <Stat label={t("liftsHeading")} value={`${snow.liftsOpen}/${snow.liftsTotal}`} />
+                    </>
+                  ) : (
+                    <p className="col-span-2 text-small text-white/70">{t("notMeasuredYet")}</p>
+                  )}
                 </div>
               ) : season.state === "preseason" ? (
                 <div className="mt-3">

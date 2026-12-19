@@ -61,6 +61,29 @@ test.describe("admin", () => {
     await admin.close();
   });
 
+  test("road and snow reports reach the site", async ({ browser, baseURL }) => {
+    const admin = await browser.newContext({ baseURL, httpCredentials: { username, password } });
+    const page = await admin.newPage();
+    await page.goto("/admin/road-status");
+    const road = page.locator("form", { hasText: "ბაკურიანის გზა" });
+    await road.locator('[name="status"]').selectOption("limited");
+    await road.locator('[name="restriction"]').selectOption("chains");
+    await road.getByRole("button").click();
+    await expect(page.getByRole("status")).toBeVisible();
+    const snow = page.locator("form", { hasText: "ბაკურიანი" }).filter({ has: page.locator('[name="topCm"]') });
+    for (const [name, value] of Object.entries({ topCm: "87", baseCm: "41", new24hCm: "6", liftsOpen: "5", liftsTotal: "6" })) {
+      await snow.locator(`[name="${name}"]`).fill(value);
+    }
+    await snow.getByRole("button").click();
+    await expect(page.getByRole("status")).toBeVisible();
+
+    await page.goto("/road-status");
+    await expect(page.getByRole("main")).toContainText("Chains required");
+    await page.goto("/ka/snow-report");
+    await expect(page.getByRole("main")).toContainText("87");
+    await admin.close();
+  });
+
   test("adds a vehicle and opens every admin page", async ({ browser, baseURL }) => {
     const admin = await browser.newContext({ baseURL, httpCredentials: { username, password } });
     const page = await admin.newPage();

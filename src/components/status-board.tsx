@@ -1,10 +1,12 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/i18n/routing";
-import type { Status, Restriction } from "@/content/types";
-import { findRoad } from "@/content/roads";
+import type { Status } from "@/content/types";
 import { findResort } from "@/content/resorts";
-import { liveSnowFor, seasonStateFor } from "@/config/season";
+import { seasonStateFor } from "@/config/season";
+import { getRoads, getSnow } from "@/lib/conditions";
+import { getWeather } from "@/lib/weather";
+import { RESTRICTION_KEY } from "@/lib/restrictions";
 import { SeasonAlertForm } from "@/components/season-alert-form";
 
 type Props = {
@@ -74,18 +76,25 @@ export async function StatusBoard({
   tone = "light",
 }: Props) {
   const t = await getTranslations("status");
+  const tc = await getTranslations("conditions");
   const fmt = await getFormatter();
-  const road = findRoad(primaryRoad);
+  const road = (await getRoads()).find((r) => r.slug === primaryRoad);
   const resort = findResort(primaryResort);
   if (!road || !resort) return null;
 
   const season = seasonStateFor(resort);
-  const snowReport = liveSnowFor(resort);
+  const [snowReport, weather] = await Promise.all([getSnow(resort.slug), getWeather(resort)]);
   const sc = seasonCopy[locale];
   const isDark = tone === "dark";
 
   const updated = (iso: string) =>
-    fmt.dateTime(new Date(iso), { hour: "2-digit", minute: "2-digit" });
+    fmt.dateTime(new Date(iso), {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Tbilisi",
+    });
   const dateShort = (iso: string) =>
     fmt.dateTime(new Date(iso), { month: "short", day: "numeric" });
 
@@ -125,17 +134,17 @@ export async function StatusBoard({
               </p>
             ) : null}
 
-            {road ? (
+            {road.report ? (
               <div className={cn("mt-5 flex items-center gap-2 text-small")}>
                 <span
                   aria-hidden="true"
-                  className={cn("inline-block h-2 w-2 rounded-full", dotColor[road.status])}
+                  className={cn("inline-block h-2 w-2 rounded-full", dotColor[road.report.status])}
                 />
                 <span className={isDark ? "text-white/85" : "text-ink"}>
-                  {road.name[locale]} · {t(road.status)}
+                  {road.name[locale]} · {t(road.report.status)}
                 </span>
                 <span className={isDark ? "text-white/50" : "text-ink-muted"}>
-                  · {t("updatedAt", { when: updated(road.updatedAt) })}
+                  · {t("updatedAt", { when: updated(road.report.at) })}
                 </span>
               </div>
             ) : null}
@@ -161,67 +170,48 @@ export async function StatusBoard({
     );
   }
 
-  // In-season board.
-  const snowCell = snowReport
-    ? {
-        label: t("snow"),
-        value: `${snowReport.topCm} cm`,
-        status: (snowReport.new24hCm >= 5 ? "open" : snowReport.baseCm < 20 ? "limited" : "open") as Status,
-        meta: `${resort.name[locale]} · +${snowReport.new24hCm} cm 24h`,
-      }
-    : {
-        label: t("snow"),
-        value: sc.notMeasured,
-        status: "limited" as Status,
-        meta: resort.name[locale],
-      };
-
-  const cells: {
-    label: string;
-    value: string;
-    status: Status;
-    meta: string;
-    tone?: string;
-  }[] = [
+  // In-season board. Status colors only where there is a real status.
+  const cells: { label: string; value: string; status?: Status; meta: string; tone?: string }[] = [
     {
       label: t("road"),
-      value: t(road.status),
-      status: road.status,
-      meta: `${road.name[locale]} · ${t("updatedAt", { when: updated(road.updatedAt) })}`,
-      tone: road.restriction !== "none" ? restrictionLabel(road.restriction, locale) : undefined,
+      value: road.report ? t(road.report.status) : tc("noReport"),
+      status: road.report?.status,
+      meta: road.report
+        ? `${road.name[locale]} · ${tc("reported", { when: updated(road.report.at) })}`
+        : road.name[locale],
+      tone:
+        road.report && road.report.restriction !== "none"
+          ? tc(RESTRICTION_KEY[road.report.restriction])
+          : undefined,
     },
-    snowCell,
-    snowReport
-      ? {
-          label: t("temperature"),
-          value: `${snowReport.tempC > 0 ? "+" : ""}${snowReport.tempC}°C`,
-          status: "open",
-          meta: `${resort.name[locale]} · ${snowReport.visibility[locale]}`,
-        }
-      : {
-          label: t("temperature"),
-          value: sc.notMeasured,
-          status: "limited",
-          meta: resort.name[locale],
-        },
-    snowReport
-      ? {
-          label: t("lifts"),
-          value: `${snowReport.liftsOpen}/${snowReport.liftsTotal}`,
-          status:
-            snowReport.liftsOpen === snowReport.liftsTotal
-              ? "open"
-              : snowReport.liftsOpen === 0
-                ? "closed"
-                : "limited",
-          meta: t("updatedAt", { when: updated(snowReport.measuredAt) }),
-        }
-      : {
-          label: t("lifts"),
-          value: sc.notMeasured,
-          status: "limited",
-          meta: resort.name[locale],
-        },
+    {
+      label: t("snow"),
+      value: snowReport ? `${snowReport.topCm} cm` : tc("noReport"),
+      meta: snowReport
+        ? `${resort.name[locale]} · +${snowReport.new24hCm} cm 24h · ${updated(snowReport.at)}`
+        : resort.name[locale],
+    },
+    {
+      label: t("temperature"),
+      value: weather ? `${weather.tempC > 0 ? "+" : ""}${weather.tempC}°C` : tc("noReport"),
+      meta: weather
+        ? `${resort.name[locale]} · ${tc("wind", { n: weather.windMs })} · MET Norway`
+        : resort.name[locale],
+    },
+    {
+      label: t("lifts"),
+      value: snowReport ? `${snowReport.liftsOpen}/${snowReport.liftsTotal}` : tc("noReport"),
+      status: snowReport
+        ? snowReport.liftsOpen === 0
+          ? "closed"
+          : snowReport.liftsOpen < snowReport.liftsTotal
+            ? "limited"
+            : "open"
+        : undefined,
+      meta: snowReport
+        ? tc("reported", { when: updated(snowReport.at) })
+        : resort.name[locale],
+    },
   ];
 
   return (
@@ -251,17 +241,22 @@ export async function StatusBoard({
           </div>
 
           <div className="mt-2 flex items-baseline gap-2.5">
+            {c.status ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "inline-block h-2.5 w-2.5 shrink-0 translate-y-[-4px] rounded-full",
+                  dotColor[c.status],
+                )}
+              />
+            ) : null}
             <span
-              aria-hidden="true"
               className={cn(
-                "inline-block h-2.5 w-2.5 shrink-0 translate-y-[-4px] rounded-full",
-                dotColor[c.status],
-              )}
-            />
-            <span
-              className={cn(
-                "font-serif text-[32px] leading-[36px] tabular md:text-[36px] md:leading-[40px]",
-                statusLabelColor[c.status],
+                "font-serif tabular",
+                c.value === tc("noReport")
+                  ? "text-[20px] leading-[28px]"
+                  : "text-[32px] leading-[36px] md:text-[36px] md:leading-[40px]",
+                c.status && statusLabelColor[c.status],
               )}
             >
               {c.value}
@@ -291,16 +286,3 @@ export async function StatusBoard({
   );
 }
 
-function restrictionLabel(r: Restriction, locale: Locale): string {
-  const table: Record<Restriction, Record<Locale, string>> = {
-    none: { en: "", ru: "", ka: "" },
-    chains: { en: "Chains required", ru: "Нужны цепи", ka: "ჯაჭვები საჭიროა" },
-    "4x4_only": { en: "4x4 only", ru: "Только 4x4", ka: "მხოლოდ 4x4" },
-    lorries_banned: {
-      en: "Lorries banned",
-      ru: "Грузовики запрещены",
-      ka: "სატვირთოები აკრძალულია",
-    },
-  };
-  return table[r][locale];
-}
