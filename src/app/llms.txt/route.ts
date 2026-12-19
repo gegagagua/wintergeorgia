@@ -1,4 +1,4 @@
-import { articles } from "@/content/articles";
+import { getArticles } from "@/lib/news";
 import { resorts } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
 import { routeFromPrice } from "@/lib/route-pricing";
@@ -32,7 +32,7 @@ ${resorts.map((r) => `- [${r.name.en}](${url(`/resorts/${r.slug}`)}): ${r.altMin
 - [Conditions as JSON](${url("/api/conditions")})
 
 ## Answers
-${articles
+${(await getArticles())
   .filter((a) => a.template === "qa")
   .map((a) => `- [${a.title.en}](${url(`/answers/${a.slug}`)})`)
   .join("\n")}

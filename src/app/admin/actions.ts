@@ -6,12 +6,16 @@ import { after } from "next/server";
 import { and, eq, gte, inArray, isNull, ne, or } from "drizzle-orm";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-guard";
+import { resorts } from "@/content/resorts";
 import { roads } from "@/content/roads";
 import { updateBooking } from "@/lib/booking-store";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { CONDITIONS_TAG } from "@/lib/conditions";
 import { pingPaths } from "@/lib/indexnow";
 import { tbilisiDate } from "@/lib/dates";
+import { NEWS_CATEGORIES, NEWS_TAG } from "@/lib/news";
+import { createDraft, newsSlug } from "@/lib/news-draft";
+import { videoExists, youtubeId } from "@/lib/youtube";
 
 const CLASSES = ["shared", "sedan", "minivan", "suv4x4"] as const;
 
@@ -340,4 +344,66 @@ export async function saveSnow(form: FormData) {
   publishConditions();
   after(() => pingPaths(["/road-status", "/snow-report"]));
   done("road-status");
+}
+
+const copy = (max: number) => z.string().trim().min(1).max(max);
+const newsSchema = z.object({
+  postId: id,
+  status: z.enum(["draft", "published", "hidden"]),
+  title_en: copy(140), title_ru: copy(140), title_ka: copy(140),
+  excerpt_en: copy(300), excerpt_ru: copy(300), excerpt_ka: copy(300),
+  body_en: copy(6000), body_ru: copy(6000), body_ka: copy(6000),
+  resort: z.string().refine((s) => resorts.some((r) => r.slug === s)),
+  category: z.enum(NEWS_CATEGORIES),
+  sourceUrl: z.preprocess(blank, z.url({ protocol: /^https?$/ }).max(500).optional()),
+  sourceName: text(120),
+  youtube: text(200),
+  videoScript: text(4000),
+});
+
+export async function saveNews(form: FormData) {
+  await requireAdmin();
+  const parsed = newsSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) done("news", "invalid");
+  const n = parsed.data;
+  const { db, schema } = await database();
+  const { newsPosts } = schema;
+  const [before] = n.postId ? await db.select().from(newsPosts).where(eq(newsPosts.id, n.postId)) : [];
+  if (n.postId && !before) done("news", "missing");
+
+  const video = n.youtube ? youtubeId(n.youtube) : null;
+  if (n.youtube && (!video || (video !== before?.youtubeId && !(await videoExists(video))))) done("news", "video");
+
+  const lines = (s: string) => s.replace(/\r\n/g, "\n");
+  const values = {
+    status: n.status,
+    title: { en: n.title_en, ru: n.title_ru, ka: n.title_ka },
+    excerpt: { en: n.excerpt_en, ru: n.excerpt_ru, ka: n.excerpt_ka },
+    body: { en: lines(n.body_en), ru: lines(n.body_ru), ka: lines(n.body_ka) },
+    resort: n.resort,
+    category: n.category,
+    sourceUrl: n.sourceUrl ?? null,
+    sourceName: n.sourceName ?? null,
+    youtubeId: video,
+    videoScript: n.videoScript ?? null,
+    publishedAt: before?.publishedAt ?? (n.status === "published" ? new Date() : null),
+  };
+  const [row] = before
+    ? await db.update(newsPosts).set({ ...values, updatedAt: new Date() }).where(eq(newsPosts.id, before.id)).returning()
+    : await db.insert(newsPosts).values({ ...values, slug: newsSlug(n.title_en, tbilisiDate()) }).returning();
+  if (!row) done("news", "missing");
+  await audit(before ? "update" : "create", "news", row.id, { status: n.status, title: n.title_en });
+  if (n.status === "published" || before?.status === "published") {
+    revalidateTag(NEWS_TAG);
+    revalidatePath("/", "layout");
+    after(() => pingPaths([`/journal/${row.slug}`, "/journal"]));
+  }
+  done("news");
+}
+
+export async function writeDraft() {
+  await requireAdmin();
+  const result = await createDraft();
+  revalidatePath("/admin/news");
+  done("news", result === "saved" ? undefined : result);
 }

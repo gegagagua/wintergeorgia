@@ -4,7 +4,7 @@ import { localeUrl } from "@/lib/site";
 import { resorts } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
 import { events } from "@/content/events";
-import { articles } from "@/content/articles";
+import { getArticles } from "@/lib/news";
 import { places } from "@/content/places";
 import { comparisons } from "@/content/comparisons";
 
@@ -59,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   resorts.forEach((r) => pushForAllLocales(`/resorts/${r.slug}`, 0.9));
   (await getRoutes()).forEach((r) => pushForAllLocales(`/transfers/${r.slug}`, 0.95));
   events.forEach((e) => pushForAllLocales(`/events/${e.slug}`, 0.7));
-  articles.forEach((a) => {
+  (await getArticles()).forEach((a) => {
     const base = a.template === "qa" ? "/answers" : "/journal";
     pushForAllLocales(`${base}/${a.slug}`, 0.6, a.updatedAt ?? a.publishedAt);
   });

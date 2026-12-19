@@ -14,6 +14,7 @@ const NAV = [
   ["/admin/routes", "როუტები და ფასები"],
   ["/admin/vehicles", "მანქანები"],
   ["/admin/road-status", "გზები და თოვლი"],
+  ["/admin/news", "სიახლეები და ვიდეო"],
   ["/admin/channels", "არხები"],
 ] as const;
 

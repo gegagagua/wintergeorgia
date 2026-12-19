@@ -6,7 +6,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Card } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/status-pill";
-import { articles } from "@/content/articles";
+import { getArticles } from "@/lib/news";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -48,7 +48,7 @@ export default async function JournalIndex({
   const alertLabel = { en: "Alert", ru: "Оповещение", ka: "გაფრთხილება" }[l];
   const updatedLabel = { en: "Updated", ru: "Обновлено", ka: "განახლდა" }[l];
   // News keeps news and guides. Q&A pages live under /answers.
-  const nonQa = articles.filter((a) => a.template !== "qa");
+  const nonQa = (await getArticles()).filter((a) => a.template !== "qa");
   const categoryLabels: Record<string, { en: string; ru: string; ka: string }> = {
     news: { en: "News", ru: "Новости", ka: "ახალი ამბები" },
     price: { en: "Prices", ru: "Цены", ka: "ფასები" },
@@ -122,9 +122,6 @@ export default async function JournalIndex({
                 </div>
                 <h2 className="mt-2 font-serif text-[20px] leading-[28px] group-hover:text-primary">{a.title[l]}</h2>
                 <p className="mt-2 line-clamp-3 flex-1 text-small leading-[1.5] text-ink-muted">{a.excerpt[l]}</p>
-                {a.targetQuery ? (
-                  <p className="mt-3 border-t border-line pt-3 text-small text-ink-muted tabular">{a.targetQuery}</p>
-                ) : null}
               </div>
             </Card>
           </Link>

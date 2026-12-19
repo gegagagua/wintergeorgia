@@ -16,7 +16,7 @@ import { ResortThumb } from "@/components/resort-thumb";
 import { resorts } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
 import { upcomingEvents } from "@/content/events";
-import { articles } from "@/content/articles";
+import { getArticles } from "@/lib/news";
 import { aggregateRating, latestReviews } from "@/config/reviews";
 import { breadcrumbLd, faqLd, reviewsLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -35,7 +35,7 @@ export default async function HomePage({
   const fmt = await getFormatter();
 
   const featured = upcomingEvents().slice(0, 2);
-  const latest = articles.slice(0, 3);
+  const latest = (await getArticles()).slice(0, 3);
   const topReviews = latestReviews(5);
   const agg = aggregateRating();
 

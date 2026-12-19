@@ -28,6 +28,7 @@ const geographyLine = customType<{ data: string; driverData: string }>({
 });
 
 type I18n = { en?: string; ru?: string; ka?: string };
+type FullI18n = { en: string; ru: string; ka: string };
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -312,6 +313,25 @@ export const articles = pgTable("articles", {
   resortId: uuid("resort_id").references(() => resorts.id),
   routeId: uuid("route_id").references(() => routes.id),
   isAlert: boolean("is_alert").notNull().default(false),
+  ...timestamps,
+});
+
+/* -------------------------------- news --------------------------------- */
+/** Posts written in /admin/news, by hand or by the news agent. One row per story. */
+export const newsPosts = pgTable("news_posts", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  slug: text("slug").notNull().unique(),
+  status: text("status", { enum: ["draft", "published", "hidden"] }).notNull().default("draft"),
+  title: jsonb("title").$type<FullI18n>().notNull(),
+  excerpt: jsonb("excerpt").$type<FullI18n>().notNull(),
+  body: jsonb("body").$type<FullI18n>().notNull(),
+  category: text("category", { enum: ["news", "price", "infrastructure", "event", "guide"] }).notNull(),
+  resort: text("resort"),
+  sourceUrl: text("source_url"),
+  sourceName: text("source_name"),
+  youtubeId: text("youtube_id"),
+  videoScript: text("video_script"),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
   ...timestamps,
 });
 

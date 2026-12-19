@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale, getFormatter } from "next-intl/server";
+import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -8,13 +8,15 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { articles } from "@/content/articles";
+import { getArticles } from "@/lib/news";
 import { findResort } from "@/content/resorts";
 import { getRoute } from "@/lib/catalog";
+import { ResortVideos } from "@/components/resort-videos";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForArticle } from "@/lib/related";
 import { categoryName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
-import { breadcrumbLd, newsArticleLd, faqLd, qaPageLd } from "@/lib/jsonld";
+import { videoObjectLd, breadcrumbLd, newsArticleLd, faqLd, qaPageLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
 import type { Article } from "@/content/types";
 
@@ -30,7 +32,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const l = locale as Locale;
-  const a = articles.find((x) => x.slug === slug);
+  const a = (await getArticles()).find((x) => x.slug === slug);
   if (!a) return {};
   return pageMetadata({
     locale: l,
@@ -53,7 +55,8 @@ export default async function ArticlePage({
   const l = locale as Locale;
   setRequestLocale(l);
   const fmt = await getFormatter();
-  const a = articles.find((x) => x.slug === slug);
+  const [tc, tr] = await Promise.all([getTranslations("conditions"), getTranslations("pages")]);
+  const a = (await getArticles()).find((x) => x.slug === slug);
   if (!a) notFound();
 
   const resort = a.resort ? findResort(a.resort) : undefined;
@@ -61,7 +64,7 @@ export default async function ArticlePage({
   const ctaRoute = a.ctaRoute ? await getRoute(a.ctaRoute) : route;
   const ctaResort = a.ctaResort ? findResort(a.ctaResort) : resort;
 
-  const related = articles
+  const related = (await getArticles())
     .filter((x) => x.slug !== a.slug && x.template === a.template)
     .slice(0, 2);
 
@@ -98,6 +101,9 @@ export default async function ArticlePage({
                   dateModified: a.updatedAt ?? a.publishedAt,
                   author: a.author,
                 }),
+            ...(a.youtubeId
+              ? [videoObjectLd({ youtubeId: a.youtubeId, name: a.title[l], description: a.excerpt[l], uploadDate: a.publishedAt })]
+              : []),
             ...(a.faqs && a.faqs.length > 0 && a.template !== "qa"
               ? [faqLd(a.faqs.map((f) => ({ q: f.q[l], a: f.a[l] })))]
               : []),
@@ -115,7 +121,7 @@ export default async function ArticlePage({
         />
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 text-small">
-            <span className="text-link">{template === "qa" ? "Q&A" : template}</span>
+            <span className="text-link">{categoryName(a.category, l)}</span>
             {a.isAlert ? <StatusPill status="closed" label="Alert" /> : null}
             {a.draft ? (
               <span className="rounded-pill border border-status-limited/40 bg-status-limited/10 px-2 py-0.5 text-status-limited">
@@ -154,11 +160,12 @@ export default async function ArticlePage({
             <p className="mt-5 text-ink-muted">{a.excerpt[l]}</p>
           )}
 
-          {a.targetQuery ? (
-            <p className="mt-3 text-small text-ink-muted">
-              <span className="text-link">Target query:</span>{" "}
-              <span className="tabular">{a.targetQuery}</span>
-            </p>
+          {a.youtubeId ? (
+            <ResortVideos
+              videos={[{ youtubeId: a.youtubeId, title: a.title }]}
+              locale={l}
+              className="mt-6 md:grid-cols-1 lg:grid-cols-1"
+            />
           ) : null}
 
           {a.body[l] ? (
@@ -226,7 +233,15 @@ export default async function ArticlePage({
           ) : null}
 
           <div className="mt-10 border-t border-line pt-6 text-small text-ink-muted">
-            <p>By {a.author}</p>
+            <p>{a.author}</p>
+            {a.sourceUrl ? (
+              <p className="mt-1">
+                {tr("source")}{" "}
+                <a href={a.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-link underline">
+                  {a.sourceName ?? new URL(a.sourceUrl).hostname}
+                </a>
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
@@ -236,7 +251,7 @@ export default async function ArticlePage({
                 variant="outline"
                 size="sm"
               >
-                Resort: {ctaResort.name[l]} →
+                {ctaResort.name[l]}
               </LinkButton>
             ) : null}
             {ctaRoute ? (
@@ -245,11 +260,11 @@ export default async function ArticlePage({
                 variant="cta"
                 size="sm"
               >
-                Book: {ctaRoute.from[l]} → {ctaRoute.to[l]}
+                {tc("book")}: {ctaRoute.from[l]} → {ctaRoute.to[l]}
               </LinkButton>
             ) : (
               <LinkButton href="/transfers" variant="cta" size="sm">
-                Book a transfer
+                {tc("book")}
               </LinkButton>
             )}
           </div>

@@ -14,7 +14,7 @@ import { findResort, resorts } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
 import { routeFromPrice } from "@/lib/route-pricing";
 import { upcomingEvents } from "@/content/events";
-import { articles } from "@/content/articles";
+import { getArticles, getResortVideos } from "@/lib/news";
 import { places } from "@/content/places";
 import { getSnow } from "@/lib/conditions";
 import { getWeather } from "@/lib/weather";
@@ -29,7 +29,7 @@ import { relatedForResort } from "@/lib/related";
 import { categoryName } from "@/lib/section-names";
 import { siteUrl } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
-import { breadcrumbLd, touristAttractionLd, faqLd } from "@/lib/jsonld";
+import { breadcrumbLd, videoObjectLd, touristAttractionLd, faqLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -77,7 +77,8 @@ export default async function ResortPage({
   const [snow, weather] = await Promise.all([getSnow(r.slug), getWeather(r)]);
   const resortRoutes = routes.filter((rt) => rt.toResort === r.slug);
   const resortEvents = upcomingEvents().filter((e) => e.resort === r.slug);
-  const resortArticles = articles.filter((a) => a.resort === r.slug);
+  const videos = await getResortVideos(r.slug);
+  const resortArticles = (await getArticles()).filter((a) => a.resort === r.slug);
   const resortPlaces = places.filter((p) => p.resort === r.slug);
   const resortPrice = prices.find((p) => p.resort === r.slug);
 
@@ -100,6 +101,9 @@ export default async function ResortPage({
               { name: t("resorts"), path: "/resorts" },
               { name: r.name[l], path: `/resorts/${r.slug}` },
             ]),
+            ...videos.map((v) =>
+              videoObjectLd({ youtubeId: v.youtubeId, name: v.title[l], description: v.description?.[l], uploadDate: v.at }),
+            ),
             touristAttractionLd({
               locale: l,
               slug: r.slug,
@@ -339,7 +343,7 @@ export default async function ResortPage({
       ) : null}
 
       {/* YouTube videos */}
-      {r.videos && r.videos.length > 0 ? (
+      {videos.length > 0 ? (
         <section className="border-t border-line bg-surface-raised py-12">
           <div className="site-container">
             <div className="mb-6 flex items-end justify-between gap-4">
@@ -348,7 +352,7 @@ export default async function ResortPage({
                 <h2 className="mt-1 font-serif text-[28px] leading-[36px]">{t("videosSubtitle", { name: r.name[l] })}</h2>
               </div>
             </div>
-            <ResortVideos videos={r.videos} locale={l} />
+            <ResortVideos videos={videos} locale={l} />
           </div>
         </section>
       ) : null}

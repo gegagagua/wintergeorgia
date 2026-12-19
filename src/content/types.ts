@@ -226,6 +226,9 @@ export type Article = {
   ctaRoute?: RouteSlug;
   ctaResort?: ResortSlug;
   cover?: string;
+  sourceUrl?: string;
+  sourceName?: string;
+  youtubeId?: string;
   /** True until the writer approves. Drafts render but with noindex. */
   draft?: boolean;
 };

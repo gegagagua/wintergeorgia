@@ -84,6 +84,41 @@ test.describe("admin", () => {
     await admin.close();
   });
 
+  test("a news draft stays private until it is published", async ({ browser, baseURL, request }) => {
+    expect((await request.post("/api/cron/news")).status()).toBe(401);
+    const admin = await browser.newContext({ baseURL, httpCredentials: { username, password } });
+    const page = await admin.newPage();
+    const title = `E2E news ${Date.now()}`;
+    await page.goto("/admin/news");
+    await page.getByText("სიახლის ხელით დამატება").click();
+    const form = page.locator("form").nth(1);
+    for (const l of ["ka", "en", "ru"])
+      for (const part of ["title", "excerpt", "body"]) await form.locator(`[name="${part}_${l}"]`).fill(`${title} ${l}`);
+    await form.locator('[name="sourceUrl"]').fill("https://example.com/story");
+    await form.getByRole("button", { name: "დრაფტად შენახვა" }).click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.goto("/journal");
+    await expect(page.getByText(`${title} en`)).toHaveCount(0);
+
+    await page.goto("/admin/news");
+    const row = page.locator("details", { has: page.locator("summary", { hasText: title }) });
+    await row.locator("summary").click();
+    await row.getByRole("button", { name: "გამოქვეყნება" }).click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.goto("/ka/journal");
+    await page.getByText(`${title} ka`).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${title} ka`);
+    await expect(page.getByRole("link", { name: "example.com" })).toBeVisible();
+
+    await page.goto("/admin/news");
+    await row.locator("summary").click();
+    await row.getByRole("button", { name: "სიიდან დამალვა" }).click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.goto("/ka/journal");
+    await expect(page.getByText(`${title} ka`)).toHaveCount(0);
+    await admin.close();
+  });
+
   test("adds a vehicle and opens every admin page", async ({ browser, baseURL }) => {
     const admin = await browser.newContext({ baseURL, httpCredentials: { username, password } });
     const page = await admin.newPage();
@@ -95,7 +130,7 @@ test.describe("admin", () => {
     await form.locator('[name="seats"]').fill("7");
     await form.getByRole("button", { name: "მანქანის დამატება" }).click();
     await expect(page.locator("summary", { hasText: name })).toBeVisible();
-    for (const path of ["", "/bookings", "/routes", "/road-status", "/channels"]) {
+    for (const path of ["", "/bookings", "/routes", "/road-status", "/news", "/channels"]) {
       expect((await page.goto(`/admin${path}`))?.status(), path).toBe(200);
     }
     await admin.close();

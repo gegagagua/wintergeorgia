@@ -359,7 +359,8 @@
     "home": "Home",
     "errorTitle": "This page didn't load",
     "errorBody": "Try again. If it still doesn't work, open the home page.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "source": "Source:"
   },
   "forms": {
     "resort": "Resort",

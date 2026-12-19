@@ -15,6 +15,13 @@
       "when": 1797710538938,
       "tag": "0001_admin_vehicles_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797713848815,
+      "tag": "0002_amused_zaran",
+      "breakpoints": true
     }
   ]
 }
