@@ -1,6 +1,7 @@
 import "server-only";
+import { after } from "next/server";
 import type { Booking } from "./booking-store";
-import { sendBookingConfirmationEmail } from "./email";
+import { sendBookingConfirmationEmail, sendOwnerBookingEmail } from "./email";
 
 /**
  * Notification dispatcher. Email goes through Resend today
@@ -18,11 +19,11 @@ type Event =
 
 export function queueNotification(event: Event, channels: Channel[], booking: Booking) {
   console.log(
-    `[notify] event=${event} channels=${channels.join(",")} ref=${booking.ref} to=${booking.email}`,
+    `[notify] event=${event} channels=${channels.join(",")} ref=${booking.ref}`,
   );
 
   if (channels.includes("email") && event === "booking_paid") {
-    // Fire-and-forget so the webhook returns fast. Errors land in logs.
-    void sendBookingConfirmationEmail(booking);
+    // Sent once the response is out, so the webhook returns fast. Errors land in logs.
+    after(() => Promise.all([sendBookingConfirmationEmail(booking), sendOwnerBookingEmail(booking)]));
   }
 }

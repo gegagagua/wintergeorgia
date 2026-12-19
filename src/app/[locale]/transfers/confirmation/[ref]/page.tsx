@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
-import { setRequestLocale, getFormatter } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { AlertBanner } from "@/components/ui/alert-banner";
-import { Price } from "@/components/ui/price";
 import { LinkButton } from "@/components/ui/button";
-import { getBooking } from "@/lib/booking-store";
+import { Price } from "@/components/ui/price";
+import { StatusPill } from "@/components/ui/status-pill";
 import { findRoute } from "@/content/routes";
+import { localePath } from "@/lib/site";
+import { extrasLabel, paidOnline, vehicleLabel } from "@/lib/booking-labels";
+import { getBooking } from "@/lib/booking-store";
+import { getRoute } from "@/lib/catalog";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -19,63 +22,98 @@ export default async function ConfirmationPage({
   const { locale, ref } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
-  const fmt = await getFormatter();
-  const b = await getBooking(ref);
+  const [t, fmt, b] = await Promise.all([
+    getTranslations("confirmation"),
+    getFormatter(),
+    getBooking(ref),
+  ]);
   if (!b) notFound();
-  const route = findRoute(b.routeSlug);
+  const route = (await getRoute(b.routeSlug)) ?? findRoute(b.routeSlug);
+  const pickupAt = new Date(`${b.travelDate}T${b.travelTime}:00+04:00`);
 
-  const isPaid = b.status === "paid" || b.status === "assigned" || b.status === "completed";
+  const confirmed = b.status === "paid" || b.status === "assigned" || b.status === "completed";
+  const failed = b.status === "pending" || b.cancelledReason === "payment_declined";
+  const heading = confirmed ? t("title") : failed ? t("failedTitle") : t("cancelledTitle");
 
   return (
     <div className="site-container py-10 md:py-14">
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Transfers", path: "/transfers" }, { name: `Booking ${b.ref}` }]} />
+      <Breadcrumb
+        items={[
+          { name: t("home"), path: "/" },
+          { name: t("transfers"), path: "/transfers" },
+          { name: b.ref },
+        ]}
+      />
 
-      {isPaid ? (
-        <AlertBanner tone="info" title={`Booking confirmed · ${b.ref}`}>
-          A confirmation was sent to {b.email} and WhatsApp {b.phone}. Driver details arrive 12 hours before pickup.
-        </AlertBanner>
-      ) : (
-        <AlertBanner tone="danger" title={`Booking not completed · ${b.ref}`}>
-          Payment did not go through. No charge was made. Try again or contact us.
-        </AlertBanner>
-      )}
+      <header className="max-w-3xl">
+        <StatusPill status={confirmed ? "open" : "closed"} label={b.ref} />
+        <h1 className="mt-4 font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{heading}</h1>
+        <p className="mt-3 text-ink-muted">
+          {confirmed ? t("thanks", { name: b.customerName }) : failed ? t("failedBody") : t("cancelledBody")}
+        </p>
+        {confirmed && process.env.RESEND_API_KEY ? (
+          <p className="mt-2 text-small text-ink-muted">{t("emailNote", { email: b.email })}</p>
+        ) : null}
+      </header>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-[1.4fr_1fr]">
+      <div className="mt-8 grid items-start gap-6 md:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
           <section className="rounded-lg border border-line bg-surface p-6">
-            <h1 className="font-serif text-[28px] leading-[36px]">
+            <p className="text-small text-primary">{t("trip")}</p>
+            <h2 className="mt-1 font-serif text-[24px] leading-[32px]">
               {route ? `${route.from[l]} → ${route.to[l]}` : b.routeSlug}
-            </h1>
-            <dl className="mt-4 grid grid-cols-2 gap-4 text-small">
-              <Item label="When">{fmt.dateTime(new Date(`${b.travelDate}T${b.travelTime}:00`), { dateStyle: "full", timeStyle: "short" })}</Item>
-              <Item label="Passengers">{b.pax}</Item>
-              <Item label="Vehicle">{b.vehicleClass}</Item>
-              <Item label="Luggage / ski">{b.luggage} bags · {b.skiCount} sets</Item>
-              {b.pickupAddress ? <Item label="Pickup">{b.pickupAddress}</Item> : null}
-              {b.flightNo ? <Item label="Flight">{b.flightNo}</Item> : null}
+            </h2>
+            <dl className="mt-5 grid gap-x-6 gap-y-4 text-small sm:grid-cols-2">
+              <Item label={t("reference")}>{b.ref}</Item>
+              <Item label={t("date")}>{fmt.dateTime(pickupAt, { dateStyle: "full", timeZone: "Asia/Tbilisi" })}</Item>
+              <Item label={t("time")}>{b.travelTime}</Item>
+              <Item label={t("vehicle")}>{vehicleLabel(b.vehicleClass, l)}</Item>
+              <Item label={t("passengers")}>{b.pax}</Item>
+              <Item label={t("luggage")}>{b.luggage}</Item>
+              <Item label={t("skis")}>{b.skiCount}</Item>
+              <Item label={t("extras")}>{extrasLabel(b.extras, l)}</Item>
+              <Item label={t("pickup")}>{b.pickupAddress ?? t("pickupMissing")}</Item>
+              {b.flightNo ? <Item label={t("flight")}>{b.flightNo}</Item> : null}
             </dl>
           </section>
 
           <section className="rounded-lg border border-line bg-surface p-6">
-            <h2 className="font-serif text-[20px] leading-[28px]">What happens next</h2>
-            <ol className="mt-4 space-y-3 text-small text-ink-muted">
-              <Step n={1}>Confirmation just sent to {b.email} and WhatsApp.</Step>
-              <Step n={2}>Driver assigned within 24 hours; profile visible in your booking link.</Step>
-              <Step n={3}>Driver name, phone, vehicle and plate arrive 12 hours before pickup.</Step>
-              <Step n={4}>On the day: driver texts on arrival at your pickup address.</Step>
-              <Step n={5}>After the trip: receipt and a review request by email.</Step>
-            </ol>
+            <h2 className="font-serif text-[20px] leading-[28px]">{t("contact")}</h2>
+            <dl className="mt-4 grid gap-x-6 gap-y-4 text-small sm:grid-cols-2">
+              <Item label={t("name")}>{b.customerName}</Item>
+              <Item label={t("phone")}>{b.phone}</Item>
+              <Item label={t("email")}>{b.email}</Item>
+            </dl>
           </section>
         </div>
 
         <aside className="space-y-6">
           <section className="rounded-lg border border-line bg-surface-raised p-6">
-            <p className="text-small text-ink-muted">Total charged</p>
+            <p className="text-small text-ink-muted">{t("price")}</p>
             <div className="mt-1"><Price gel={b.amountGel} size="lg" /></div>
-            <p className="mt-2 text-small text-ink-muted">Cancellation: free ≥24h before departure.</p>
+            {paidOnline(b) ? null : <p className="mt-2 text-small">{t("notCharged")}</p>}
+            <p className="mt-2 text-small text-ink-muted">{t("cancellation")}</p>
           </section>
-          <LinkButton href="/snow-report" variant="outline" className="w-full justify-center">Live snow report</LinkButton>
-          <LinkButton href="/things-to-do" variant="ghost" className="w-full justify-center">Plan the rest of your day →</LinkButton>
+
+          {confirmed ? (
+            <section className="rounded-lg border border-line bg-surface p-6">
+              <h2 className="font-serif text-[20px] leading-[28px]">{t("next")}</h2>
+              <ol className="mt-4 list-decimal space-y-3 pl-5 text-small text-ink-muted">
+                <li>{t("step1")}</li>
+                <li>{t("step2")}</li>
+                <li>{t("step3")}</li>
+              </ol>
+            </section>
+          ) : null}
+
+          {confirmed ? (
+            <div className="grid gap-3">
+              <LinkButton href={localePath(l, "/snow-report")} variant="outline">{t("snow")}</LinkButton>
+              <LinkButton href={localePath(l, "/things-to-do")} variant="ghost">{t("plan")}</LinkButton>
+            </div>
+          ) : (
+            <LinkButton href={localePath(l, "/transfers")} variant="cta" className="w-full">{t("again")}</LinkButton>
+          )}
         </aside>
       </div>
     </div>
@@ -86,16 +124,7 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div>
       <dt className="text-ink-muted">{label}</dt>
-      <dd className="mt-0.5 text-ink">{children}</dd>
+      <dd className="mt-0.5 break-words text-ink">{children}</dd>
     </div>
-  );
-}
-
-function Step({ n, children }: { n: number; children: React.ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <span aria-hidden="true" className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-small tabular text-primary">{n}</span>
-      <span>{children}</span>
-    </li>
   );
 }

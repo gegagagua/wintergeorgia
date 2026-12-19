@@ -2,6 +2,8 @@ import "server-only";
 import { Resend } from "resend";
 import type { Booking } from "./booking-store";
 import { findRoute } from "@/content/routes";
+import { getRoute } from "./catalog";
+import { extrasLabel, paidOnline, vehicleLabel } from "./booking-labels";
 
 const BRAND = {
   night: "#0E1620",
@@ -100,6 +102,12 @@ const strings = {
   },
 } satisfies Record<Lang, Record<string, unknown>>;
 
+const labels: Record<Lang, { extras: string; price: string }> = {
+  en: { extras: "Extras", price: "Price" },
+  ru: { extras: "Дополнительно", price: "Цена" },
+  ka: { extras: "დანამატები", price: "ფასი" },
+};
+
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) =>
     c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;",
@@ -123,12 +131,15 @@ function siteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL ?? "https://georgiawinter.net";
 }
 
-function buildHtml(booking: Booking): { html: string; subject: string; text: string } {
+async function buildHtml(
+  booking: Booking,
+): Promise<{ html: string; subject: string; text: string }> {
   const l = (booking.locale ?? "en") as Lang;
   const t = strings[l] ?? strings.en;
-  const route = findRoute(booking.routeSlug);
+  const route = (await getRoute(booking.routeSlug)) ?? findRoute(booking.routeSlug);
   const title = route ? `${route.from[l]} → ${route.to[l]}` : booking.routeSlug;
   const when = formatDate(booking.travelDate, booking.travelTime, l);
+  const total = paidOnline(booking) ? t.total : labels[l].price;
   const manageUrl = `${siteUrl()}/${l === "en" ? "" : `${l}/`}transfers/confirmation/${booking.ref}`;
 
   const row = (label: string, value: string) => `
@@ -178,11 +189,12 @@ function buildHtml(booking: Booking): { html: string; subject: string; text: str
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;">
             ${row(t.when, when)}
             ${row(t.passengers, String(booking.pax))}
-            ${row(t.vehicle, booking.vehicleClass)}
+            ${row(t.vehicle, vehicleLabel(booking.vehicleClass, l))}
+            ${row(labels[l].extras, extrasLabel(booking.extras, l))}
             ${row(t.luggage, `${booking.luggage} ${t.bags} · ${booking.skiCount} ${t.sets}`)}
             ${booking.pickupAddress ? row(t.pickup, booking.pickupAddress) : ""}
             ${booking.flightNo ? row(t.flight, booking.flightNo) : ""}
-            ${row(t.total, `${booking.amountGel} ₾`)}
+            ${row(total, `${booking.amountGel} ₾`)}
           </table>
         </td>
       </tr>
@@ -219,11 +231,12 @@ function buildHtml(booking: Booking): { html: string; subject: string; text: str
     `${t.ref}: ${booking.ref}`,
     `${t.when}: ${when}`,
     `${t.passengers}: ${booking.pax}`,
-    `${t.vehicle}: ${booking.vehicleClass}`,
+    `${t.vehicle}: ${vehicleLabel(booking.vehicleClass, l)}`,
+    `${labels[l].extras}: ${extrasLabel(booking.extras, l)}`,
     `${t.luggage}: ${booking.luggage} ${t.bags} · ${booking.skiCount} ${t.sets}`,
     booking.pickupAddress ? `${t.pickup}: ${booking.pickupAddress}` : "",
     booking.flightNo ? `${t.flight}: ${booking.flightNo}` : "",
-    `${t.total}: ${booking.amountGel} GEL`,
+    `${total}: ${booking.amountGel} GEL`,
     "",
     `${t.manage}: ${manageUrl}`,
     t.cancel,
@@ -259,7 +272,7 @@ export async function sendBookingConfirmationEmail(booking: Booking): Promise<
   }
   const from = process.env.EMAIL_FROM ?? "georgiawinter <bookings@georgiawinter.net>";
   const replyTo = process.env.EMAIL_REPLY_TO;
-  const { html, text, subject } = buildHtml(booking);
+  const { html, text, subject } = await buildHtml(booking);
 
   try {
     const { data, error } = await resend.emails.send({
@@ -284,5 +297,71 @@ export async function sendBookingConfirmationEmail(booking: Booking): Promise<
   } catch (err) {
     console.error(`[email] send failed for ${booking.ref}:`, err);
     return { ok: false, reason: err instanceof Error ? err.message : "unknown" };
+  }
+}
+
+/** Where new-booking alerts go. Comma-separated; unset means no alerts. */
+function ownerAddresses(): string[] {
+  return (process.env.BOOKING_NOTIFY_EMAIL ?? "")
+    .split(",")
+    .map((a) => a.trim())
+    .filter(Boolean);
+}
+
+/** The operator's copy: everything needed to run the trip, in Georgian. */
+export function buildOwnerEmail(booking: Booking, routeTitle: string) {
+  const rows: [string, string][] = [
+    ["ჯავშნის ნომერი", booking.ref],
+    ["როუტი", routeTitle],
+    ["თარიღი და დრო", formatDate(booking.travelDate, booking.travelTime, "ka")],
+    ["სახელი", booking.customerName],
+    ["ტელეფონი", booking.phone],
+    ["ელფოსტა", booking.email],
+    ["ენა", booking.locale],
+    ["მანქანა", vehicleLabel(booking.vehicleClass, "ka")],
+    ["მგზავრები", String(booking.pax)],
+    ["ბარგი / თხილამური", `${booking.luggage} / ${booking.skiCount}`],
+    ["დანამატები", extrasLabel(booking.extras, "ka")],
+    ["აყვანის მისამართი", booking.pickupAddress ?? "არ მიუთითებია"],
+    ["რეისი", booking.flightNo ?? "არ მიუთითებია"],
+    ["ფასი", `${booking.amountGel} ₾`],
+    ["ონლაინ გადახდა", paidOnline(booking) ? "გადახდილია" : "თანხა არ ჩამოჭრილა"],
+  ];
+  const adminUrl = `${siteUrl()}/admin/bookings`;
+  const cells = rows
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:8px 16px 8px 0;color:${BRAND.fog};font-size:13px;vertical-align:top;">${esc(k)}</td><td style="padding:8px 0;font-size:15px;">${esc(v)}</td></tr>`,
+    )
+    .join("");
+  return {
+    // Header values must stay on one line whatever the customer typed.
+    subject: `ახალი ჯავშანი ${booking.ref}: ${routeTitle}, ${booking.travelDate}`.replace(/[\r\n]+/g, " "),
+    html: `<!doctype html><html lang="ka"><body style="margin:0;padding:24px;background:${BRAND.snow};color:${BRAND.ink};font-family:sans-serif;"><h1 style="margin:0 0 16px;font-size:22px;">ახალი ჯავშანი</h1><table role="presentation" cellpadding="0" cellspacing="0">${cells}</table><p style="margin:20px 0 0;"><a href="${esc(adminUrl)}" style="color:${BRAND.ice};">ადმინში გახსნა</a></p></body></html>`,
+    text: [...rows.map(([k, v]) => `${k}: ${v}`), "", adminUrl].join("\n"),
+  };
+}
+
+export async function sendOwnerBookingEmail(booking: Booking): Promise<boolean> {
+  const to = ownerAddresses();
+  const resend = getClient();
+  if (!resend || to.length === 0) {
+    console.warn(`[email] owner alert for ${booking.ref} skipped: RESEND_API_KEY or BOOKING_NOTIFY_EMAIL missing`);
+    return false;
+  }
+  const route = (await getRoute(booking.routeSlug)) ?? findRoute(booking.routeSlug);
+  const title = route ? `${route.from.ka} → ${route.to.ka}` : booking.routeSlug;
+  try {
+    const { error } = await resend.emails.send({
+      from: process.env.EMAIL_FROM ?? "georgiawinter <bookings@georgiawinter.net>",
+      to,
+      replyTo: booking.email,
+      ...buildOwnerEmail(booking, title),
+    });
+    if (error) console.error(`[email] owner alert failed for ${booking.ref}:`, error);
+    return !error;
+  } catch (err) {
+    console.error(`[email] owner alert failed for ${booking.ref}:`, err);
+    return false;
   }
 }

@@ -181,5 +181,56 @@
     "ru": "Russian",
     "ka": "Georgian",
     "switch": "Language"
+  },
+  "booking": {
+    "vehicle": {
+      "shared": "Shared seat",
+      "sedan": "Sedan",
+      "minivan": "Minivan",
+      "suv4x4": "4x4 SUV"
+    },
+    "extras": {
+      "childSeat": "Child seat",
+      "skiRack": "Ski rack",
+      "returnLeg": "Return leg",
+      "none": "None"
+    }
+  },
+  "confirmation": {
+    "title": "Booking confirmed",
+    "thanks": "Thank you, {name}. Your place is saved. Keep the reference number for the day of travel.",
+    "failedTitle": "Booking not completed",
+    "failedBody": "The booking did not go through and nothing was charged. Try again or contact us.",
+    "cancelledTitle": "Booking cancelled",
+    "cancelledBody": "This booking is no longer active.",
+    "reference": "Reference",
+    "emailNote": "We are sending a copy of these details to {email}.",
+    "trip": "Your trip",
+    "date": "Date",
+    "time": "Pickup time (Tbilisi)",
+    "vehicle": "Vehicle",
+    "passengers": "Passengers",
+    "luggage": "Luggage",
+    "skis": "Ski or snowboard bags",
+    "extras": "Extras",
+    "pickup": "Pickup address",
+    "pickupMissing": "Not given. We will ask you for it.",
+    "flight": "Flight",
+    "contact": "Your details",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "price": "Price",
+    "notCharged": "No online payment has been taken.",
+    "cancellation": "Free cancellation up to 24 hours before departure.",
+    "next": "What happens next",
+    "step1": "We assign a driver to your trip.",
+    "step2": "You receive the driver's name, phone and number plate before pickup.",
+    "step3": "On the day, the driver meets you at the pickup address.",
+    "snow": "Snow report",
+    "plan": "Things to do at the resort",
+    "again": "Back to transfers",
+    "home": "Home",
+    "transfers": "Transfers"
   }
 }

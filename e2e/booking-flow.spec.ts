@@ -29,4 +29,10 @@ test("book a Tbilisi Airport → Gudauri sedan transfer", async ({ page }) => {
   ]);
 
   await expect(page.getByText(/Booking confirmed/i)).toBeVisible();
+
+  // The customer sees everything they booked, not just a reference.
+  const main = page.getByRole("main");
+  for (const detail of ["Nino Test", "+995555123456", "nino@example.com", "Freedom Square 2", "Sedan", "14:30", "180"]) {
+    await expect(main).toContainText(detail);
+  }
 });
