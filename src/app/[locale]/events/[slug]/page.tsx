@@ -6,7 +6,7 @@ import { Price } from "@/components/ui/price";
 import { LinkButton } from "@/components/ui/button";
 import { events } from "@/content/events";
 import { findResort } from "@/content/resorts";
-import { findRoute } from "@/content/routes";
+import { getRoute } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, eventLd } from "@/lib/jsonld";
 import { routeFromPrice, sortedVehicleClasses, vehicleClassLabel } from "@/lib/route-pricing";
@@ -48,7 +48,7 @@ export default async function EventPage({
   const e = events.find((x) => x.slug === slug);
   if (!e) notFound();
   const r = findResort(e.resort);
-  const transferRoute = e.transferRoute ? findRoute(e.transferRoute) : undefined;
+  const transferRoute = e.transferRoute ? await getRoute(e.transferRoute) : undefined;
 
   return (
     <>
@@ -85,7 +85,7 @@ export default async function EventPage({
 
         <div className="grid gap-8 md:grid-cols-[1.5fr_1fr]">
           <div>
-            <p className="text-small tabular text-primary">
+            <p className="text-small tabular text-link">
               {fmt.dateTime(new Date(e.startsAt), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
               {e.endsAt ? ` — ${fmt.dateTime(new Date(e.endsAt), { day: "numeric", month: "long" })}` : ""}
             </p>
@@ -112,7 +112,7 @@ export default async function EventPage({
 
             {transferRoute ? (
               <div className="rounded-lg border border-line bg-surface p-5">
-                <p className="text-small text-primary">Getting there</p>
+                <p className="text-small text-ink-muted">Getting there</p>
                 <p className="mt-1 text-ink">{transferRoute.from[l]} → {transferRoute.to[l]}</p>
                 <p className="mt-2 text-small text-ink-muted">
                   {transferRoute.distanceKm} km · ~{Math.round(transferRoute.durationMin / 15) * 15 / 60}h
@@ -136,7 +136,7 @@ export default async function EventPage({
             <section className="mt-12 rounded-lg border border-line bg-surface-raised p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
-                  <p className="text-small text-primary">Book the transfer to {r?.name[l] ?? e.resort}</p>
+                  <p className="text-small text-ink-muted">Book the transfer to {r?.name[l] ?? e.resort}</p>
                   <h2 className="mt-1 font-serif text-[24px] leading-[32px]">
                     {transferRoute.from[l]} → {transferRoute.to[l]}
                   </h2>

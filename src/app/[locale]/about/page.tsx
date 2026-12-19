@@ -190,7 +190,7 @@ export default async function AboutPage({
 
           {c.founder ? (
             <Card>
-              <p className="text-small text-primary">{label.founder}</p>
+              <p className="text-small text-ink-muted">{label.founder}</p>
               <div className="mt-4 flex flex-col gap-5 md:flex-row">
                 {c.founder.photo ? (
                   <div className="relative h-28 w-28 overflow-hidden rounded-md">
@@ -222,7 +222,7 @@ export default async function AboutPage({
                     key={step.id}
                     className="flex gap-3 rounded-lg border border-line bg-surface p-4"
                   >
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/5 text-primary">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/5 text-link">
                       <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
                     </span>
                     <div>
@@ -294,7 +294,7 @@ export default async function AboutPage({
 
         <aside className="space-y-6">
           <Card>
-            <p className="text-small text-primary">{label.contactsTitle}</p>
+            <p className="text-small text-ink-muted">{label.contactsTitle}</p>
             <ul className="mt-4 space-y-3 text-small">
               {c.contacts.phone ? (
                 <ContactRow
@@ -398,7 +398,7 @@ function ContactRow({
 }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-primary">
+      <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-link">
         <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
       </span>
       <div>

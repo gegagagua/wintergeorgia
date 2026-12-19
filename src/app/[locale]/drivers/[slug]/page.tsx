@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { drivers, findDriver } from "@/content/drivers";
-import { findRoute } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -104,7 +104,7 @@ export default async function DriverPage({
   }[l];
 
   const trips = d.completedTripsOverride ?? 0;
-  const servedRoutes = d.routes.map(findRoute).filter(Boolean);
+  const servedRoutes = (await getRoutes()).filter((r) => d.routes.includes(r.slug));
 
   return (
     <div className="site-container py-10 md:py-14">
@@ -170,7 +170,7 @@ export default async function DriverPage({
 
           {d.winterKit.length > 0 ? (
             <div className="mt-6">
-              <p className="text-small text-primary">{label.kit}</p>
+              <p className="text-small text-ink-muted">{label.kit}</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {d.winterKit.map((k) => (
                   <li
@@ -186,7 +186,7 @@ export default async function DriverPage({
 
           {servedRoutes.length > 0 ? (
             <section className="mt-8">
-              <p className="text-small text-primary">{label.routes}</p>
+              <p className="text-small text-ink-muted">{label.routes}</p>
               <ul className="mt-3 grid gap-2">
                 {servedRoutes.map((r) =>
                   r ? (

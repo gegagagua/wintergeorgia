@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { PartnerApplicationForm } from "@/components/partner-application-form";
 import { pageMetadata } from "@/lib/metadata";
 import type { Locale } from "@/i18n/routing";
@@ -14,26 +13,25 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Partners({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
+  const t = await getTranslations("pages");
 
   return (
     <div className="site-container py-10 md:py-14">
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Partners" }]} />
       <div className="grid gap-10 md:grid-cols-[1.3fr_1fr]">
         <div>
-          <SectionHeader kicker="For operators" title="Partner with georgiawinter" />
-          <div className="prose max-w-none text-ink">
-            <p>georgiawinter runs the acquisition, marketing and payments; you run your operation.</p>
-            <h2 className="mt-6 font-serif text-[24px] leading-[32px]">Drivers</h2>
-            <p>15–25% commission, weekly settlement, public profile page with photo, vehicle and reviews. Winter tyres, chains and valid insurance required.</p>
-            <h2 className="mt-6 font-serif text-[24px] leading-[32px]">Hotels and apartment hosts</h2>
-            <p>QR code at reception. Every transfer, rental or ski lesson booked through your code pays commission back monthly.</p>
-            <h2 className="mt-6 font-serif text-[24px] leading-[32px]">Rental shops, ski schools, venues</h2>
-            <p>Listed on your resort page and things-to-do catalog. Verified partner badge after moderation. Featured placement from season two.</p>
-          </div>
+          <h1 className="font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{t("partnersTitle")}</h1>
+          <p className="mt-4 max-w-[60ch]">{t("partnersBody")}</p>
+          {(["drivers", "hotels", "shops"] as const).map((k) => (
+            <section key={k} className="mt-8 max-w-[60ch]">
+              <h2 className="font-serif text-[22px] leading-[30px]">{t(k)}</h2>
+              <p className="mt-2">{t(`${k}Body`)}</p>
+            </section>
+          ))}
         </div>
         <div className="rounded-lg border border-line bg-surface-raised p-6">
-          <h2 className="font-serif text-[20px] leading-[28px]">Apply</h2>
-          <p className="mt-2 text-small text-ink-muted">We reply within two working days.</p>
+          <h2 className="font-serif text-[20px] leading-[28px]">{t("apply")}</h2>
+          <p className="mt-2 text-small text-ink-muted">{t("applyBody")}</p>
           <div className="mt-4"><PartnerApplicationForm /></div>
         </div>
       </div>

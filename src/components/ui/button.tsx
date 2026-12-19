@@ -1,6 +1,6 @@
-import NextLink from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 
 type Variant = "primary" | "cta" | "ghost" | "outline";
@@ -8,49 +8,25 @@ type Size = "sm" | "md" | "lg";
 type Tone = "default" | "dark";
 
 const base =
-  "group/btn relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold tracking-[-0.005em] " +
-  "transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out " +
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface " +
-  "disabled:pointer-events-none disabled:opacity-55 select-none active:translate-y-px motion-reduce:transform-none motion-reduce:transition-none";
+  "inline-flex items-center justify-center gap-2 rounded-md text-center font-semibold " +
+  "transition-colors duration-150 disabled:pointer-events-none disabled:opacity-55";
 
 const sizeStyles: Record<Size, string> = {
-  sm: "h-10 px-4 text-[13px]",
-  md: "h-12 px-5 text-[15px]",
-  lg: "h-14 px-7 text-[16px]",
+  sm: "min-h-[44px] px-4 text-[14px] leading-[20px]",
+  md: "min-h-[48px] px-5 text-[15px] leading-[20px]",
+  lg: "min-h-[54px] px-6 text-[16px] leading-[22px]",
 };
 
+/** Dark text on dawn: white on dawn is only 2.9:1, night is above 6:1. */
 function variantStyles(variant: Variant, tone: Tone): string {
-  if (tone === "dark") {
-    if (variant === "outline") {
-      return (
-        "border border-white/40 bg-white/10 text-white backdrop-blur-md " +
-        "shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_8px_24px_-12px_rgba(0,0,0,0.6)] " +
-        "hover:border-white hover:bg-white/[0.18] hover:text-white"
-      );
-    }
-    if (variant === "ghost") {
-      return "text-white hover:bg-white/10";
-    }
+  if (variant === "cta") return "bg-accent text-night hover:bg-dawn-soft";
+  if (variant === "primary") return "bg-primary text-surface hover:bg-primary-hover";
+  if (variant === "outline") {
+    return tone === "dark"
+      ? "border border-white/40 text-snow hover:border-white hover:bg-white/10"
+      : "border border-line bg-surface text-ink hover:border-primary";
   }
-  switch (variant) {
-    case "cta":
-      return (
-        "bg-accent text-white shadow-[0_8px_20px_-8px_rgba(217,132,54,0.55),0_1px_0_rgba(255,255,255,0.25)_inset] " +
-        "hover:bg-accent-hover hover:shadow-[0_12px_28px_-8px_rgba(217,132,54,0.7),0_1px_0_rgba(255,255,255,0.3)_inset]"
-      );
-    case "primary":
-      return (
-        "bg-primary text-white shadow-[0_6px_16px_-8px_rgba(44,127,168,0.55),0_1px_0_rgba(255,255,255,0.2)_inset] " +
-        "hover:bg-primary-hover hover:shadow-[0_10px_24px_-8px_rgba(44,127,168,0.7),0_1px_0_rgba(255,255,255,0.25)_inset]"
-      );
-    case "outline":
-      return (
-        "border border-line bg-surface text-ink shadow-[0_1px_0_rgba(255,255,255,0.4)_inset] " +
-        "hover:border-primary hover:bg-surface-raised hover:text-primary"
-      );
-    case "ghost":
-      return "text-ink hover:bg-surface-raised hover:text-primary";
-  }
+  return tone === "dark" ? "text-snow hover:bg-white/10" : "text-ink hover:text-primary";
 }
 
 type CommonProps = {
@@ -62,13 +38,7 @@ type CommonProps = {
   arrow?: boolean;
 };
 
-const arrowIcon = (
-  <ArrowRight
-    aria-hidden="true"
-    strokeWidth={2.25}
-    className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover/btn:translate-x-0.5"
-  />
-);
+const arrowIcon = <ArrowRight aria-hidden="true" strokeWidth={1.75} className="h-[18px] w-[18px] shrink-0" />;
 
 export function Button({
   variant = "primary",
@@ -81,19 +51,14 @@ export function Button({
   ...rest
 }: CommonProps & Omit<ComponentProps<"button">, keyof CommonProps>) {
   return (
-    <button
-      type={type}
-      className={cn(base, sizeStyles[size], variantStyles(variant, tone), className)}
-      {...rest}
-    >
-      <span className="inline-flex items-center gap-2">
-        {children}
-        {arrow ? arrowIcon : null}
-      </span>
+    <button type={type} className={cn(base, sizeStyles[size], variantStyles(variant, tone), className)} {...rest}>
+      {children}
+      {arrow ? arrowIcon : null}
     </button>
   );
 }
 
+/** Locale-aware: pass the path without a language prefix. */
 export function LinkButton({
   variant = "primary",
   size = "md",
@@ -102,18 +67,11 @@ export function LinkButton({
   href,
   children,
   arrow,
-  ...rest
-}: CommonProps & { href: string } & Omit<ComponentProps<typeof NextLink>, "className" | "href" | "children">) {
+}: CommonProps & { href: string }) {
   return (
-    <NextLink
-      href={href as never}
-      className={cn(base, sizeStyles[size], variantStyles(variant, tone), className)}
-      {...rest}
-    >
-      <span className="inline-flex items-center gap-2">
-        {children}
-        {arrow ? arrowIcon : null}
-      </span>
-    </NextLink>
+    <Link href={href as never} className={cn(base, sizeStyles[size], variantStyles(variant, tone), className)}>
+      {children}
+      {arrow ? arrowIcon : null}
+    </Link>
   );
 }

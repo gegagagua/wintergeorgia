@@ -1,12 +1,11 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useLocale } from "next-intl";
 import type { Route, VehicleClass } from "@/content/types";
 import { Field, Input, Checkbox, RadioGroup } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
-import { Price } from "@/components/ui/price";
+import { PricePlate } from "@/components/ui/price-plate";
 import {
   EXTRA_CHILD_SEAT_GEL,
   EXTRA_SKI_RACK_GEL,
@@ -36,7 +35,7 @@ const strings = {
     luggage: "Luggage pieces",
     ski: "Ski / snowboard bags",
     flight: "Flight number",
-    flightHint: "We track delays automatically.",
+    flightHint: "So the driver can check for delays.",
     extras: "Extras",
     childSeat: (p: number) => `Child seat (+${p} ₾)`,
     skiRack: (p: number) => `Ski rack (+${p} ₾)`,
@@ -49,8 +48,8 @@ const strings = {
     pickupHint: "Hotel, apartment or landmark.",
     fixedPrice: "Fixed price",
     cancellationNote: "Free cancellation ≥24h before departure. Refund if the road closes.",
-    cta: "Continue to payment",
-    redirecting: "Redirecting…",
+    cta: "Book the transfer",
+    redirecting: "Booking…",
     overCapacity: (m: number) => `Max ${m} passengers for this vehicle.`,
     pickClass: "Select an available vehicle class.",
     fail: "Could not create the booking. Try again.",
@@ -69,7 +68,7 @@ const strings = {
     luggage: "Багаж (мест)",
     ski: "Лыжи / сноуборды",
     flight: "Номер рейса",
-    flightHint: "Отслеживаем задержки автоматически.",
+    flightHint: "Чтобы водитель видел задержки.",
     extras: "Доплаты",
     childSeat: (p: number) => `Детское кресло (+${p} ₾)`,
     skiRack: (p: number) => `Лыжный багажник (+${p} ₾)`,
@@ -82,8 +81,8 @@ const strings = {
     pickupHint: "Отель, квартира или ориентир.",
     fixedPrice: "Фиксированная цена",
     cancellationNote: "Бесплатная отмена за 24 часа и ранее. Возврат при закрытии дороги.",
-    cta: "Перейти к оплате",
-    redirecting: "Переходим…",
+    cta: "Забронировать трансфер",
+    redirecting: "Бронируем…",
     overCapacity: (m: number) => `Максимум ${m} пассажиров для этой машины.`,
     pickClass: "Выберите доступный класс машины.",
     fail: "Не удалось создать бронь. Попробуйте снова.",
@@ -102,7 +101,7 @@ const strings = {
     luggage: "ბარგი (ცალი)",
     ski: "თხილამურის / სნოუბორდის ჩანთა",
     flight: "ფრენის ნომერი",
-    flightHint: "დაგვიანებას ავტომატურად ვთვალთვალებთ.",
+    flightHint: "რომ მძღოლმა რეისის დაგვიანება ნახოს.",
     extras: "დანამატები",
     childSeat: (p: number) => `ბავშვის სავარძელი (+${p} ₾)`,
     skiRack: (p: number) => `თხილამურის ჯიხური (+${p} ₾)`,
@@ -115,8 +114,8 @@ const strings = {
     pickupHint: "სასტუმრო, ბინა ან ორიენტირი.",
     fixedPrice: "ფიქსირებული ფასი",
     cancellationNote: "უფასო გაუქმება გასვლამდე 24 სთ ან მეტი. გზის დახურვისას — სრული დაბრუნება.",
-    cta: "გადახდაზე გადასვლა",
-    redirecting: "გადასვლა…",
+    cta: "ტრანსფერის დაჯავშნა",
+    redirecting: "იჯავშნება…",
     overCapacity: (m: number) => `მაქს. ${m} მგზავრი ამ მანქანისთვის.`,
     pickClass: "აირჩიეთ ხელმისაწვდომი კლასი.",
     fail: "დაჯავშნა ვერ შექმნა. სცადეთ თავიდან.",
@@ -124,7 +123,6 @@ const strings = {
 };
 
 export function BookingForm({ route }: { route: Route }) {
-  const router = useRouter();
   const locale = useLocale() as "en" | "ru" | "ka";
   const t = strings[locale] ?? strings.en;
   const [pending, startTransition] = useTransition();
@@ -143,6 +141,17 @@ export function BookingForm({ route }: { route: Route }) {
   const [email, setEmail] = useState("");
   const [pickupAddress, setPickupAddress] = useState("");
   const [flightNo, setFlightNo] = useState("");
+
+  // Carry over what was picked in the home page widget.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const date = q.get("date");
+    const passengers = Number(q.get("pax"));
+    const vehicle = q.get("vehicle") as VehicleClass | null;
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= tomorrow()) setTravelDate(date);
+    if (Number.isInteger(passengers) && passengers >= 1 && passengers <= 9) setPax(passengers);
+    if (vehicle && route.prices[vehicle]) setVc(vehicle);
+  }, [route]);
 
   const isAirport = route.fromSlug.includes("airport");
   const quote = useMemo(() => quoteRoute(route, vc, pax, extras), [route, vc, pax, extras]);
@@ -236,10 +245,10 @@ export function BookingForm({ route }: { route: Route }) {
       <div className="flex flex-col items-start justify-between gap-4 rounded-lg border border-line bg-surface-raised p-5 sm:flex-row sm:items-center">
         <div>
           <div className="text-small text-ink-muted">{t.fixedPrice}</div>
-          <div className="mt-1"><Price gel={quote.valid ? quote.amount : 0} size="lg" /></div>
+          <div className="mt-1"><PricePlate gel={quote.valid ? quote.amount : 0} size="lg" /></div>
           <div className="mt-1 text-small text-ink-muted">{t.cancellationNote}</div>
         </div>
-        <Button type="submit" variant="cta" size="lg" disabled={pending || !quote.valid}>
+        <Button type="submit" variant="cta" size="lg" className="shrink-0" disabled={pending || !quote.valid}>
           {pending ? t.redirecting : t.cta}
         </Button>
       </div>
@@ -247,7 +256,6 @@ export function BookingForm({ route }: { route: Route }) {
       {error ? (
         <p className="text-small text-status-closed" role="alert">{error}</p>
       ) : null}
-      {router && classes.length > 0 ? null : null}
     </form>
   );
 }

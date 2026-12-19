@@ -89,7 +89,7 @@ export default async function AnswersIndex({ params }: { params: Promise<{ local
           if (inTopic.length === 0) return null;
           return (
             <section key={topic}>
-              <h2 className="mb-4 font-serif text-[22px] leading-[28px] text-primary">
+              <h2 className="mb-4 font-serif text-[22px] leading-[28px] text-link">
                 {TOPIC_LABELS[topic][l]}
               </h2>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

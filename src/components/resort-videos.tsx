@@ -59,8 +59,8 @@ export function ResortVideos({ videos, locale, className }: Props) {
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover opacity-85 transition-opacity duration-300 group-hover:opacity-100"
                   />
-                  <span className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent text-white shadow-[0_12px_30px_-10px_rgba(217,132,54,0.65)] transition-transform duration-200 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
-                    <Play className="h-7 w-7 translate-x-[2px]" strokeWidth={2} fill="currentColor" />
+                  <span className="relative inline-flex h-[64px] w-[64px] items-center justify-center rounded-full bg-accent text-night">
+                    <Play className="h-[28px] w-[28px] translate-x-[2px]" strokeWidth={2} fill="currentColor" />
                   </span>
                 </button>
               )}

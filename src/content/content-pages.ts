@@ -15,7 +15,7 @@ import type { Article } from "./types";
 
 const E = (en: string) => ({ en, ru: en, ka: en });
 
-export const contentPages: Article[] = [
+const pages: Article[] = [
   // 1. is-jvari-pass-open
   {
     slug: "is-jvari-pass-open",
@@ -31,9 +31,9 @@ export const contentPages: Article[] = [
     ),
     targetQuery: "is jvari pass open today",
     oneSentenceAnswer: {
-      en: "The Jvari Pass road is open today, with the live status shown above and chains required above Kobi — but closures happen fast on avalanche days, so our status is refreshed by drivers on the pass every hour.",
-      ru: "Крестовый перевал сегодня открыт — статус выше, выше Коби нужны цепи. Закрытия случаются быстро из-за лавин: мы обновляем статус от водителей на перевале каждый час.",
-      ka: "ჯვრის უღელტეხილი დღეს ღიაა — სტატუსი ზემოთაა, კობის ზემოთ ჯაჭვები აუცილებელია. ზვავის დროს დახურვა მოულოდნელია: სტატუსი ყოველ საათში ვანახლებთ უღელტეხილზე მომუშავე მძღოლებისგან.",
+      en: "It can change within hours, so check our road status page before you leave: it shows the latest confirmed report and the weather on the pass.",
+      ru: "Всё может измениться за несколько часов, поэтому перед выездом откройте нашу страницу о дорогах: там последнее подтверждённое сообщение и погода на перевале.",
+      ka: "ვითარება რამდენიმე საათში იცვლება, ამიტომ გასვლამდე ნახეთ ჩვენი გზების გვერდი: იქ არის ბოლო დადასტურებული ინფორმაცია და ამინდი უღელტეხილზე.",
     },
     body: E(""),
     faqs: [
@@ -379,3 +379,10 @@ export const contentPages: Article[] = [
     draft: true,
   },
 ];
+
+/** Teasers exist only in English, so other languages show the translated answer. */
+export const contentPages: Article[] = pages.map((p) =>
+  p.oneSentenceAnswer
+    ? { ...p, excerpt: { ...p.excerpt, ru: p.oneSentenceAnswer.ru, ka: p.oneSentenceAnswer.ka } }
+    : p,
+);

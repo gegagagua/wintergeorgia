@@ -2,9 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/i18n/routing";
-import { findRoad } from "@/content/roads";
 import { findResort } from "@/content/resorts";
-import { liveSnowFor, seasonStateFor } from "@/config/season";
+import { seasonStateFor } from "@/config/season";
+import { getRoads, getSnow } from "@/lib/conditions";
+import { getWeather } from "@/lib/weather";
 import { TbilisiTime } from "./tbilisi-time";
 
 const preseasonCopy: Record<Locale, (days: number) => string> = {
@@ -25,55 +26,46 @@ const closedCopy: Record<Locale, string> = {
  */
 export async function ConditionsBar({ locale }: { locale: Locale }) {
   const t = await getTranslations("status");
-  const road = findRoad("jvari-pass");
+  const tc = await getTranslations("conditions");
+  const road = (await getRoads()).find((r) => r.slug === "jvari-pass");
   const resort = findResort("gudauri");
   if (!road || !resort) return null;
 
   const season = seasonStateFor(resort);
-  const snow = liveSnowFor(resort);
+  const [snow, weather] = await Promise.all([getSnow(resort.slug), getWeather(resort)]);
+  const status = road.report?.status;
 
   const statusDot =
-    road.status === "open"
-      ? "bg-status-open"
-      : road.status === "limited"
-        ? "bg-status-limited"
-        : "bg-status-closed";
+    status === "open" ? "bg-status-open" : status === "limited" ? "bg-status-limited" : "bg-status-closed";
 
   return (
     <div className="border-b border-white/10 bg-night text-snow">
-      <div className="site-container flex h-8 items-center gap-4 overflow-x-auto text-small text-white/75">
-        <Link href="/snow-report" className="inline-flex shrink-0 items-center gap-2 hover:text-snow">
-          <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", statusDot)} />
+      <div className="site-container scrollbar-none flex h-[36px] items-center gap-4 overflow-x-auto whitespace-nowrap text-small text-white/75">
+        <Link href="/road-status" className="inline-flex shrink-0 items-center gap-2 hover:text-snow">
+          {status ? <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", statusDot)} /> : null}
           <span className="text-white/60">{road.name[locale]}</span>
-          <span className="tabular">{t(road.status)}</span>
+          <span className="tabular">{status ? t(status) : tc("noReport")}</span>
         </Link>
 
         <span aria-hidden="true" className="h-3 w-px shrink-0 bg-white/15" />
 
-        {season.state === "open" && snow ? (
-          <>
-            <Link href="/snow-report" className="inline-flex shrink-0 items-center gap-2 hover:text-snow">
-              <span className="text-white/60">{t("snow")}</span>
+        {season.state === "open" ? (
+          <Link href="/snow-report" className="inline-flex shrink-0 items-center gap-4 hover:text-snow">
+            {weather ? (
               <span className="tabular">
-                {snow.topCm} cm · +{snow.new24hCm} cm 24h
+                <span className="text-white/60">{resort.name[locale]}</span> {weather.tempC > 0 ? "+" : ""}
+                {weather.tempC}°C
               </span>
-            </Link>
-            <span aria-hidden="true" className="h-3 w-px shrink-0 bg-white/15" />
-            <span className="hidden shrink-0 items-center gap-2 sm:inline-flex">
-              <span className="text-white/60">{t("temperature")}</span>
+            ) : null}
+            {snow ? (
               <span className="tabular">
-                {snow.tempC > 0 ? "+" : ""}
-                {snow.tempC}°C
+                <span className="text-white/60">{t("snow")}</span> {snow.topCm} cm · {t("lifts")} {snow.liftsOpen}/
+                {snow.liftsTotal}
               </span>
-            </span>
-            <span aria-hidden="true" className="hidden shrink-0 sm:block h-3 w-px bg-white/15" />
-            <span className="hidden shrink-0 items-center gap-2 md:inline-flex">
-              <span className="text-white/60">{t("lifts")}</span>
-              <span className="tabular">
-                {snow.liftsOpen}/{snow.liftsTotal}
-              </span>
-            </span>
-          </>
+            ) : weather ? null : (
+              <span>{t("snow")}</span>
+            )}
+          </Link>
         ) : season.state === "preseason" ? (
           <Link href="/snow-report" className="inline-flex shrink-0 items-center gap-2 hover:text-snow">
             <span className="text-dawn-soft">{preseasonCopy[locale](season.daysToOpen ?? 0)}</span>

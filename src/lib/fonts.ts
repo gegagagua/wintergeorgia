@@ -1,23 +1,21 @@
-import { Noto_Sans_Georgian, Noto_Serif_Georgian } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
- * Self-hosted through next/font. Only the two weights actually used are loaded
- * (docs/03-seo.md — Core Web Vitals).
- * - Sans: 300 (light for wordmark), 400 (body), 500, 600, 700.
- * - Serif: 600 (display/H1/H2).
+ * Noto Georgian, cut down to Latin, modern Georgian and the signs the site uses
+ * (two files instead of seven). To add characters, rebuild with fonttools:
+ * `pyftsubset <font>.ttf --unicodes=... --flavor=woff2 --no-hinting`.
+ * Licence: src/fonts/OFL.txt.
  */
-export const sans = Noto_Sans_Georgian({
-  subsets: ["latin", "georgian"],
-  weight: ["300", "400", "500", "600", "700"],
+export const sans = localFont({
+  src: "../fonts/noto-sans-georgian.woff2",
+  weight: "300 700",
   display: "swap",
   variable: "--font-noto-sans-georgian",
-  preload: true,
 });
 
-export const serif = Noto_Serif_Georgian({
-  subsets: ["latin", "georgian"],
-  weight: ["600"],
+export const serif = localFont({
+  src: "../fonts/noto-serif-georgian.woff2",
+  weight: "600",
   display: "swap",
   variable: "--font-noto-serif-georgian",
-  preload: true,
 });

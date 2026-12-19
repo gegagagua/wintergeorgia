@@ -1,26 +1,15 @@
-import { cn } from "@/lib/cn";
+import { getTranslations } from "next-intl/server";
+import { PricePlate, type Size } from "./price-plate";
 
-/** Price: dawn accent, tabular figures, currency after the number. */
-export function Price({
-  gel,
-  className,
-  size = "md",
-  from,
-}: {
-  gel: number;
-  className?: string;
-  size?: "sm" | "md" | "lg";
-  from?: boolean;
-}) {
-  const sizes = {
-    sm: "text-small",
-    md: "text-[20px] leading-[28px]",
-    lg: "text-[28px] leading-[36px]",
-  } as const;
+export async function Price({ from, ...plate }: { gel: number; className?: string; size?: Size; from?: boolean }) {
+  if (!from) return <PricePlate {...plate} />;
+  const t = await getTranslations("route");
   return (
-    <span className={cn("tabular font-semibold text-accent", sizes[size], className)}>
-      {from ? <span className="mr-1 text-ink-muted font-normal">from</span> : null}
-      {gel.toLocaleString("en-US")} ₾
+    <span className="whitespace-nowrap">
+      {t.rich("fromPrice", {
+        price: () => <PricePlate {...plate} />,
+        small: (chunks) => <span className="text-small text-ink-muted">{chunks}</span>,
+      })}
     </span>
   );
 }

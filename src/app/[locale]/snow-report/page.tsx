@@ -1,127 +1,109 @@
 import type { Metadata } from "next";
-import { setRequestLocale, getFormatter } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { LinkButton } from "@/components/ui/button";
-import { Table, THead, TR, TH, TD } from "@/components/ui/table";
-import { snow } from "@/content/roads";
 import { resorts } from "@/content/resorts";
-import { pageMetadata } from "@/lib/metadata";
+import { Link } from "@/i18n/navigation";
+import { getSnow } from "@/lib/conditions";
 import { breadcrumbLd } from "@/lib/jsonld";
-import { seasonStateFor, anyResortOpen, nextOpeningDate } from "@/config/season";
-import { SeasonAlertForm } from "@/components/season-alert-form";
+import { pageMetadata } from "@/lib/metadata";
+import { getWeather } from "@/lib/weather";
 import type { Locale } from "@/i18n/routing";
 
 export const revalidate = 900;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const l = locale as Locale;
-  const t = {
-    en: { title: "Snow report — every Georgian resort", desc: "Snow depth, temperature, wind and lifts open at Gudauri, Bakuriani, Tetnuldi, Hatsvali, Goderdzi and Kazbegi. Updated hourly in season." },
-    ru: { title: "Снежная сводка — все курорты Грузии", desc: "Глубина снега, температура, ветер и открытые подъёмники в Гудаури, Бакуриани, Тетнулди, Хацвали, Годердзи и Казбеги. Обновление ежечасно в сезон." },
-    ka: { title: "თოვლის ანგარიში — საქართველოს ყველა კურორტი", desc: "თოვლის საფარი, ტემპერატურა, ქარი და გახსნილი საბაგიროები გუდაურში, ბაკურიანში, თეთნულდში, ჰაცვალში, გოდერძში და ყაზბეგში. სეზონში ყოველ საათში განახლება." },
-  }[l];
-  return pageMetadata({ locale: l, path: "/snow-report", title: t.title, description: t.desc, ogKicker: "Snow" });
+type Props = { params: Promise<{ locale: string }> };
+
+const signed = (n: number) => `${n > 0 ? "+" : ""}${n}°`;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const l = (await params).locale as Locale;
+  const t = await getTranslations({ locale: l, namespace: "conditions" });
+  return pageMetadata({ locale: l, path: "/snow-report", title: t("snowTitle"), description: t("snowDesc"), ogKicker: t("snow") });
 }
 
-export default async function SnowReport({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const l = locale as Locale;
+export default async function SnowReportPage({ params }: Props) {
+  const l = (await params).locale as Locale;
   setRequestLocale(l);
-  const fmt = await getFormatter();
-  const seasonOn = anyResortOpen();
-  const nextOpening = nextOpeningDate();
-
-  const preseasonCopy = {
-    en: { kicker: "Preseason", title: "Snow is not being measured yet", body: "The patrol starts hourly readings when the first resort opens its lifts. Expected opening date:", notify: "Email me the day measurements start" },
-    ru: { kicker: "Межсезонье", title: "Снег пока не замеряем", body: "Патрули начинают почасовые замеры с открытия первого курорта. Ожидаемая дата открытия:", notify: "Напишите мне в день старта замеров" },
-    ka: { kicker: "სეზონგარე", title: "თოვლი ჯერ არ იზომება", body: "საპატრულო ჯგუფები ყოველ საათში დაიწყებენ ზომვებს პირველივე კურორტის გახსნისთანავე. სავარაუდო გახსნა:", notify: "შემატყობინეთ გაზომვების დაწყების დღეს" },
-  }[l];
-
+  const [t, fmt, rows] = await Promise.all([
+    getTranslations("conditions"),
+    getFormatter(),
+    Promise.all(
+      resorts.map(async (r) => {
+        const [weather, snow] = await Promise.all([getWeather(r), getSnow(r.slug)]);
+        return { resort: r, weather, snow };
+      }),
+    ),
+  ]);
   return (
     <div className="site-container py-10 md:py-14">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbLd(l, [{ name: "Home", path: "/" }, { name: "Snow report", path: "/snow-report" }])),
+          __html: JSON.stringify(breadcrumbLd(l, [{ name: t("home"), path: "/" }, { name: t("snow"), path: "/snow-report" }])),
         }}
       />
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Snow report" }]} />
-      <SectionHeader
-        kicker={seasonOn ? "Live" : preseasonCopy.kicker}
-        title={seasonOn ? "Snow across Georgia today" : preseasonCopy.title}
-        action={seasonOn ? <span className="text-small text-ink-muted">ISR · 15 min</span> : null}
-      />
+      <Breadcrumb items={[{ name: t("home"), path: "/" }, { name: t("snow") }]} />
+      <h1 className="max-w-3xl font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{t("snowTitle")}</h1>
+      <p className="mt-4 max-w-2xl text-ink-muted">{t("snowIntro")}</p>
 
-      {seasonOn ? (
-        <Table>
-          <THead>
-            <TR>
-              <TH>Resort</TH>
-              <TH align="right">Top</TH>
-              <TH align="right">Base</TH>
-              <TH align="right">24h new</TH>
-              <TH align="right">Temp</TH>
-              <TH align="right">Lifts</TH>
-              <TH align="right">Updated</TH>
-            </TR>
-          </THead>
-          <tbody>
-            {resorts.map((r) => {
-              const season = seasonStateFor(r);
-              const s = season.state === "open" ? snow.find((row) => row.resort === r.slug) : undefined;
-              return (
-                <TR key={r.slug}>
-                  <TD>
-                    <Link href={`/resorts/${r.slug}` as never} className="text-ink hover:text-primary">{r.name[l]}</Link>
-                  </TD>
-                  <TD align="right">{s ? `${s.topCm} cm` : "—"}</TD>
-                  <TD align="right">{s ? `${s.baseCm} cm` : "—"}</TD>
-                  <TD align="right">{s ? `+${s.new24hCm} cm` : "—"}</TD>
-                  <TD align="right">{s ? `${s.tempC > 0 ? "+" : ""}${s.tempC}°C` : "—"}</TD>
-                  <TD align="right">{s ? (s.liftsTotal === 0 ? "—" : `${s.liftsOpen}/${s.liftsTotal}`) : "—"}</TD>
-                  <TD align="right">{s ? fmt.dateTime(new Date(s.measuredAt), { hour: "2-digit", minute: "2-digit" }) : "—"}</TD>
-                </TR>
-              );
-            })}
-          </tbody>
-        </Table>
-      ) : (
-        <div className="rounded-lg border border-line bg-surface-raised p-8">
-          <p className="text-ink">{preseasonCopy.body}</p>
-          {nextOpening ? (
-            <p className="mt-3 font-serif text-[28px] leading-[36px] tabular text-ink">
-              {fmt.dateTime(new Date(nextOpening.date), { day: "numeric", month: "long", year: "numeric" })}
-              <span className="ml-2 text-small text-ink-muted">· {nextOpening.resort.name[l]}</span>
-            </p>
-          ) : null}
-          <div className="mt-6">
-            <p className="text-small text-ink-muted">{preseasonCopy.notify}</p>
-            <div className="mt-3 max-w-md">
-              <SeasonAlertForm />
-            </div>
-          </div>
-        </div>
-      )}
+      <ul className="mt-8 grid gap-4 lg:grid-cols-2">
+        {rows.map(({ resort, weather, snow }) => (
+          <li key={resort.slug} className="rounded-lg border border-line bg-surface p-6">
+            <h2 className="font-serif text-[22px] leading-[30px]">
+              <Link href={`/resorts/${resort.slug}` as never} className="hover:text-primary">{resort.name[l]}</Link>
+            </h2>
+            <dl className="mt-4 grid grid-cols-2 gap-4 text-small sm:grid-cols-4">
+              <Figure label={t("now")}>{weather ? `${signed(weather.tempC)}C` : t("noReport")}</Figure>
+              <Figure label={t("windCol")}>{weather ? `${weather.windMs} m/s` : t("noReport")}</Figure>
+              <Figure label={t("depth")}>{snow ? `${snow.baseCm}–${snow.topCm} cm` : t("noReport")}</Figure>
+              <Figure label={t("lifts")}>{snow ? `${snow.liftsOpen}/${snow.liftsTotal}` : t("noReport")}</Figure>
+            </dl>
+            {snow ? (
+              <p className="mt-3 text-small text-ink-muted">
+                {t("fresh")}: +{snow.new24hCm} cm ·{" "}
+                {t("reported", {
+                  when: fmt.dateTime(new Date(snow.at), { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tbilisi" }),
+                })}
+              </p>
+            ) : null}
+            {weather ? (
+              <div className="mt-5 border-t border-line pt-4">
+                <h3 className="text-small text-ink-muted">{t("days")}</h3>
+                <ol className="mt-2 grid grid-cols-5 gap-2 text-center text-small tabular">
+                  {weather.days.map((d) => (
+                    <li key={d.date}>
+                      <span className="block text-ink-muted">
+                        {fmt.dateTime(new Date(`${d.date}T12:00:00+04:00`), { weekday: "short", timeZone: "Asia/Tbilisi" })}
+                      </span>
+                      <span className="mt-1 block">{signed(d.maxC)}</span>
+                      <span className="block text-ink-muted">{signed(d.minC)}</span>
+                      <span className="block text-ink-muted">{t("precip", { n: d.precipMm })}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-small text-ink-muted">
+        <a href="https://api.met.no/" className="underline hover:text-primary">{t("credit")}</a> (CC BY 4.0)
+      </p>
 
-      <div className="mt-10 rounded-lg border border-line bg-surface-raised p-6">
-        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-          <div>
-            <p className="text-small text-primary">Fresh snow?</p>
-            <h2 className="mt-1 font-serif text-[20px] leading-[28px]">Book gear rental and lessons for tomorrow</h2>
-          </div>
-          <div className="flex gap-3">
-            <LinkButton href="/things-to-do" variant="outline">Rentals & schools</LinkButton>
-            <LinkButton href="/transfers" variant="cta">Book a transfer</LinkButton>
-          </div>
-        </div>
+      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-lg border border-line bg-surface-raised p-6 sm:flex-row sm:items-center">
+        <p>{t("bookNote")}</p>
+        <LinkButton href="/transfers" variant="cta">{t("book")}</LinkButton>
       </div>
+    </div>
+  );
+}
+
+function Figure({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="mt-1 text-[17px] tabular">{children}</dd>
     </div>
   );
 }

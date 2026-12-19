@@ -66,7 +66,7 @@ export default async function ComparisonPage({
           ]}
         />
         <div className="max-w-3xl">
-          <p className="text-small text-primary">Compare</p>
+          <p className="text-small text-ink-muted">Compare</p>
           <h1 className="mt-2 font-serif text-[40px] leading-[48px] md:text-[52px] md:leading-[60px]">
             {c.title[l]}
           </h1>
@@ -104,7 +104,7 @@ export default async function ComparisonPage({
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {c.verdictByReader.map((v, i) => (
               <div key={i} className="rounded-lg border border-line bg-surface p-5">
-                <p className="text-small text-primary">{v.reader[l]}</p>
+                <p className="text-small text-ink-muted">{v.reader[l]}</p>
                 <p className="mt-2 text-ink">{v.verdict[l]}</p>
               </div>
             ))}

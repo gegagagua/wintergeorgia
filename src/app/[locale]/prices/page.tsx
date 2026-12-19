@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale, getFormatter } from "next-intl/server";
+import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
@@ -7,8 +7,8 @@ import { LinkButton } from "@/components/ui/button";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { Link } from "@/i18n/navigation";
 import { pricesBySeason, allSeasons } from "@/content/prices";
-import { resorts, findResort } from "@/content/resorts";
-import { routes } from "@/content/routes";
+import { findResort } from "@/content/resorts";
+import { getRoutes } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -34,7 +34,9 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
   const { locale } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
+  const routes = await getRoutes();
   const fmt = await getFormatter();
+  const [t, tr] = await Promise.all([getTranslations("pages"), getTranslations("route")]);
 
   const label = {
     en: {
@@ -121,7 +123,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
         }}
       />
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <SectionHeader kicker={CURRENT_SEASON} title={label.title} />
+      <SectionHeader as="h1" title={label.title} />
 
       <AlertBanner tone="info" title={label.note} />
 
@@ -184,7 +186,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
             {tbilisiRoutes.map((r) => (
               <TR key={r.slug}>
                 <TD>{r.from[l]} → {r.to[l]}</TD>
-                <TD align="right">{r.distanceKm} km</TD>
+                <TD align="right">{tr("distance", { km: r.distanceKm })}</TD>
                 <TD align="right">{r.prices.shared ? `${r.prices.shared.priceGel} ₾` : "—"}</TD>
                 <TD align="right">{r.prices.sedan ? `${r.prices.sedan.priceGel} ₾` : "—"}</TD>
                 <TD align="right">{r.prices.minivan ? `${r.prices.minivan.priceGel} ₾` : "—"}</TD>
@@ -192,9 +194,9 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
                 <TD align="right">
                   <Link
                     href={`/transfers/${r.slug}` as never}
-                    className="text-small text-primary hover:underline"
+                    className="text-small text-link hover:underline"
                   >
-                    {label.bookRow} →
+                    {label.bookRow}
                   </Link>
                 </TD>
               </TR>
@@ -205,7 +207,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
 
       {seasons.length > 0 ? (
         <div className="mt-10 rounded-lg border border-line bg-surface p-5">
-          <p className="text-small text-primary">{label.archive}</p>
+          <p className="text-small text-ink-muted">{label.archive}</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {seasons.map((s) => (
               <li key={s}>
@@ -224,13 +226,12 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       <div className="mt-10 rounded-lg border border-line bg-surface-raised p-6">
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <h2 className="font-serif text-[20px] leading-[28px]">Book the transfer with these prices</h2>
-            <p className="mt-1 text-small text-ink-muted">Fixed price at booking. Refund if the road closes.</p>
+            <h2 className="font-serif text-[20px] leading-[28px]">{t("ctaTitle")}</h2>
+            <p className="mt-1 text-small text-ink-muted">{t("ctaBody")}</p>
           </div>
-          <LinkButton href="/transfers" variant="cta">Book a transfer</LinkButton>
+          <LinkButton href="/transfers" variant="cta">{t("ctaTitle")}</LinkButton>
         </div>
       </div>
-      {resorts.length > 0 ? null : null}
     </div>
   );
 }

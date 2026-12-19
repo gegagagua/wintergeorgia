@@ -135,24 +135,7 @@ export type Route = {
 export type Road = {
   slug: RoadSlug;
   name: I18n;
-  status: Status;
-  restriction: Restriction;
-  updatedAt: string;
   serves: ResortSlug[];
-  note?: I18n;
-};
-
-export type SnowReport = {
-  resort: ResortSlug;
-  baseCm: number;
-  topCm: number;
-  new24hCm: number;
-  tempC: number;
-  windMs: number;
-  visibility: I18n;
-  liftsOpen: number;
-  liftsTotal: number;
-  measuredAt: string;
 };
 
 export type Place = {
@@ -243,6 +226,9 @@ export type Article = {
   ctaRoute?: RouteSlug;
   ctaResort?: ResortSlug;
   cover?: string;
+  sourceUrl?: string;
+  sourceName?: string;
+  youtubeId?: string;
   /** True until the writer approves. Drafts render but with noindex. */
   draft?: boolean;
 };

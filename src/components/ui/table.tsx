@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-hidden rounded-lg border border-line", className)}>
+    <div className={cn("relative overflow-x-auto rounded-lg border border-line", className)}>
       <table className="w-full border-collapse text-small">
         {children}
       </table>
@@ -19,7 +19,7 @@ export function TH({ children, align = "left" }: { children: ReactNode; align?: 
   return (
     <th
       scope="col"
-      className={cn("px-4 py-2.5 font-medium", align === "right" && "text-right", align === "center" && "text-center")}
+      className={cn("px-4 py-2.5 text-left font-medium", align === "right" && "text-right", align === "center" && "text-center")}
     >
       {children}
     </th>

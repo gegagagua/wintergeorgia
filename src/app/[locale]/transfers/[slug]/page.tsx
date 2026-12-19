@@ -1,32 +1,32 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Price } from "@/components/ui/price";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
-import { AlertBanner } from "@/components/ui/alert-banner";
 import { BookingForm } from "@/components/booking-form";
 import { LinkButton } from "@/components/ui/button";
 import { PaymentTrustRow } from "@/components/payment-trust-row";
-import { PeakArt } from "@/components/peaks";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForRoute } from "@/lib/related";
 import { SeatAlertForm } from "@/components/seat-alert-form";
-import { findRoute, routes } from "@/content/routes";
+import { getRoute, getRoutes } from "@/lib/catalog";
+import { getRoads } from "@/lib/conditions";
+import { RESTRICTION_KEY } from "@/lib/restrictions";
 import { findResort, resorts } from "@/content/resorts";
 import { ResortMap } from "@/components/resort-map";
 import { driversForRoute } from "@/content/drivers";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import { pageMetadata } from "@/lib/metadata";
+import { clip, pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, faqLd, productWithOfferLd } from "@/lib/jsonld";
-import { routeFromPrice, sortedVehicleClasses, vehicleClassLabel } from "@/lib/route-pricing";
+import { routeFromPrice, sortedVehicleClasses } from "@/lib/route-pricing";
 import { faqsForRoute } from "@/content/route-faqs";
 import type { Locale } from "@/i18n/routing";
 
-export function generateStaticParams() {
-  return routes.map((r) => ({ slug: r.slug }));
+export async function generateStaticParams() {
+  return (await getRoutes()).map((r) => ({ slug: r.slug }));
 }
 
 export async function generateMetadata({
@@ -36,20 +36,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const l = locale as Locale;
-  const r = findRoute(slug);
+  const r = await getRoute(slug);
   if (!r) return {};
+  const t = await getTranslations({ locale: l, namespace: "route" });
   const from = routeFromPrice(r);
-  const fromLabel = from
-    ? ` — from ${from.priceGel} GEL${from.perSeat ? "/seat" : ""}`
-    : "";
+  const title = t("metaTitle", { from: r.from[l], to: r.to[l] });
   return pageMetadata({
     locale: l,
     path: `/transfers/${slug}`,
-    title: `${r.from[l]} → ${r.to[l]} transfer${fromLabel}`,
-    description: r.description[l].slice(0, 160),
-    ogKicker: from
-      ? `${r.distanceKm} km · ${Math.round(r.durationMin / 60 * 10) / 10}h · from ${from.priceGel} ₾${from.perSeat ? "/seat" : ""}`
-      : `${r.distanceKm} km · ${Math.round(r.durationMin / 60 * 10) / 10}h`,
+    title: from ? t(from.perSeat ? "metaFromSeat" : "metaFrom", { title, price: from.priceGel }) : title,
+    description: r.description[l],
+    ogKicker: `${t("distance", { km: r.distanceKm })}, ${t("hours", { h: r.durationMin / 60 })}`,
     ogTitle: `${r.from[l]} → ${r.to[l]}`,
   });
 }
@@ -62,10 +59,17 @@ export default async function RoutePage({
   const { locale, slug } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
-  const r = findRoute(slug);
+  const r = await getRoute(slug);
   if (!r) notFound();
   const resort = r.toResort ? findResort(r.toResort) : undefined;
 
+  const [tc, ts, t, tq] = await Promise.all([
+    getTranslations("conditions"),
+    getTranslations("status"),
+    getTranslations("route"),
+    getTranslations("quickBook"),
+  ]);
+  const road = r.toResort ? (await getRoads()).find((x) => x.serves.includes(r.toResort!)) : undefined;
   const fromPrice = routeFromPrice(r);
   const orderedPrices = sortedVehicleClasses(r);
   const routeDrivers = driversForRoute(r.slug).slice(0, 4);
@@ -84,10 +88,9 @@ export default async function RoutePage({
             productWithOfferLd({
               locale: l,
               slug: r.slug,
-              name: `${r.from[l]} → ${r.to[l]} transfer`,
+              name: t("metaTitle", { from: r.from[l], to: r.to[l] }),
               description: r.description[l],
               priceGel: fromPrice?.priceGel ?? 0,
-              ratingCount: 48,
             }),
             faqLd(faqsForRoute(r).map((f) => ({ q: f.q[l], a: f.a[l] }))),
           ]),
@@ -95,61 +98,56 @@ export default async function RoutePage({
       />
 
       <section className="relative overflow-hidden border-b border-line contour text-snow">
-        {r.toResort ? (
-          <PeakArt slug={r.toResort} showLabel={false} className="pointer-events-none absolute inset-x-0 top-0 h-36 w-full text-dawn-soft opacity-60" />
-        ) : null}
         <div className="relative site-container py-10 md:py-14">
-          <Breadcrumb items={[
+          <Breadcrumb tone="dark" items={[
             { name: "Home", path: "/" },
             { name: "Transfers", path: "/transfers" },
             { name: `${r.from[l]} → ${r.to[l]}` },
           ]} />
           <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
             <div>
-              <p className="text-small text-dawn-soft">Transfer route</p>
-              <h1 className="mt-2 font-serif text-[40px] leading-[48px] md:text-[52px] md:leading-[60px]">
+              <h1 className="font-serif text-[34px] leading-[42px] md:text-[48px] md:leading-[56px] md:[&:lang(ka)]:text-[38px]">
                 {r.from[l]} → {r.to[l]}
               </h1>
               <p className="mt-4 max-w-2xl text-white/85">{r.description[l]}</p>
-              <div className="mt-6 flex flex-wrap gap-2 text-small">
-                <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1 tabular">{r.distanceKm} km</span>
-                <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1 tabular">{Math.round(r.durationMin / 15) * 15 / 60}h</span>
-                {r.requires4x4 ? <span className="rounded-pill border border-dawn-soft/40 bg-dawn-soft/10 px-3 py-1 text-dawn-soft">4x4</span> : null}
-                {r.isScheduled ? <span className="rounded-pill border border-white/30 bg-white/10 px-3 py-1">Daily scheduled shuttle</span> : null}
-              </div>
-              <div className="mt-6">
-                <PaymentTrustRow locale={l} tone="dark" compact />
-              </div>
             </div>
-            <aside className="rounded-lg border border-white/10 bg-glacier/60 p-5">
-              <p className="text-small text-white/70">From</p>
-              <div className="mt-1">
-                {fromPrice ? (
-                  <>
-                    <Price gel={fromPrice.priceGel} size="lg" className="text-dawn-soft" />
-                    <span className="ml-2 align-middle text-small text-white/70">
-                      {fromPrice.perSeat ? "per seat · shared" : `per vehicle · up to ${fromPrice.maxPax} pax`}
-                    </span>
-                  </>
-                ) : null}
-              </div>
-              <p className="mt-2 text-small text-white/70">Fixed price · refund if road closes</p>
-              <ul className="mt-4 grid gap-2 text-small text-white/80">
-                <li>· Vetted driver with winter tyres and chains</li>
-                <li>· WhatsApp confirmation, driver at T-12h</li>
-                <li>· Free cancellation ≥24h before departure</li>
-                <li>· Flight delays never penalised</li>
-              </ul>
+            <aside>
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/15 bg-white/15 [&>div]:bg-glacier [&>div]:p-4">
+                <div className="col-span-2">
+                  <dt className="text-small text-white/75">{t("price")}</dt>
+                  <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {fromPrice ? (
+                      <>
+                        <Price gel={fromPrice.priceGel} size="lg" />
+                        <span className="text-small text-white/85">
+                          {fromPrice.perSeat ? t("perSeat") : t("perVehicleUpTo", { n: fromPrice.maxPax })}
+                        </span>
+                      </>
+                    ) : null}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-small text-white/75">{t("distanceLabel")}</dt>
+                  <dd className="tabular mt-1 font-serif text-[22px] leading-[30px]">{t("distance", { km: r.distanceKm })}</dd>
+                </div>
+                <div>
+                  <dt className="text-small text-white/75">{t("timeLabel")}</dt>
+                  <dd className="tabular mt-1 font-serif text-[22px] leading-[30px]">{t("hours", { h: r.durationMin / 60 })}</dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-small text-white/85">
+                {t("fixed")}{r.requires4x4 ? ` ${t("winter4x4")}` : ""}{r.isScheduled ? ` ${t("shuttle")}.` : ""}
+              </p>
             </aside>
           </div>
         </div>
       </section>
 
-      <section className="site-container py-12">
+      <section id="book" className="site-container scroll-mt-[110px] py-12">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
           <div>
-            <h2 className="font-serif text-[28px] leading-[36px]">Book this transfer</h2>
-            <p className="mt-2 text-small text-ink-muted">Price is final. Continue to secure payment when ready.</p>
+            <h2 className="font-serif text-[28px] leading-[36px]">{t("book")}</h2>
+            <p className="mt-2 text-small text-ink-muted">{t("bookNote")}</p>
             <div className="mt-6">
               <BookingForm route={r} />
             </div>
@@ -160,17 +158,17 @@ export default async function RoutePage({
 
           <aside className="space-y-6">
             <div className="rounded-lg border border-line bg-surface-raised p-5">
-              <p className="text-small text-primary">Pricing by vehicle class</p>
+              <p className="text-small text-ink-muted">{t("byClass")}</p>
               <div className="mt-3">
                 <Table>
-                  <THead><TR><TH>Class</TH><TH align="right">Max pax</TH><TH align="right">Price</TH></TR></THead>
+                  <THead><TR><TH>{t("vehicle")}</TH><TH align="right">{t("maxPax")}</TH><TH align="right">{t("price")}</TH></TR></THead>
                   <tbody>
                     {orderedPrices.map(([vc, meta]) => (
                       <TR key={vc}>
-                        <TD>{vehicleClassLabel(vc)}</TD>
+                        <TD>{tq(vc)}</TD>
                         <TD align="right">{meta.maxPax}</TD>
                         <TD align="right">
-                          {meta.priceGel} ₾{vc === "shared" ? " / seat" : ""}
+                          {meta.priceGel} ₾{vc === "shared" ? `, ${t("seat")}` : ""}
                         </TD>
                       </TR>
                     ))}
@@ -179,26 +177,22 @@ export default async function RoutePage({
               </div>
             </div>
 
-            <AlertBanner tone="info" title="Rules that create trust">
-              Fixed price · refund on closure · cancellation policy visible · every driver vetted with documents and insurance on file.
-            </AlertBanner>
-
             {resort ? (
               <div className="rounded-lg border border-line bg-surface p-5">
-                <p className="text-small text-primary">Destination</p>
+                <p className="text-small text-ink-muted">{t("destination")}</p>
                 <h3 className="mt-1 font-serif text-[20px] leading-[28px]">{resort.name[l]}</h3>
-                <p className="mt-2 text-small text-ink-muted">{resort.description[l].slice(0, 160)}…</p>
+                <p className="mt-2 text-small text-ink-muted">{clip(resort.description[l])}</p>
                 <div className="mt-4">
-                  <LinkButton href={`/resorts/${resort.slug}`} variant="outline" size="sm">Resort guide →</LinkButton>
+                  <LinkButton href={`/resorts/${resort.slug}`} variant="outline" size="sm">{t("resortGuide")}</LinkButton>
                 </div>
               </div>
             ) : null}
 
             {r.isScheduled ? (
               <div className="rounded-lg border border-line bg-surface p-5">
-                <p className="text-small text-primary">Seat alert</p>
+                <p className="text-small text-ink-muted">{t("seatAlert")}</p>
                 <p className="mt-1 text-small text-ink-muted">
-                  Scheduled shuttle. Get an email when a seat opens on your date.
+                  {t("seatAlertBody")}
                 </p>
                 <div className="mt-3">
                   <SeatAlertForm routeSlug={r.slug} />
@@ -208,7 +202,7 @@ export default async function RoutePage({
 
             {routeDrivers.length > 0 ? (
               <div className="rounded-lg border border-line bg-surface p-5">
-                <p className="text-small text-primary">Drivers on this route</p>
+                <p className="text-small text-ink-muted">{t("drivers")}</p>
                 <ul className="mt-3 grid gap-3">
                   {routeDrivers.map((d) => (
                     <li key={d.slug}>
@@ -236,17 +230,21 @@ export default async function RoutePage({
               </div>
             ) : null}
 
-            <div className="rounded-lg border border-line bg-surface p-5">
-              <p className="text-small text-primary">Live road status</p>
-              <div className="mt-2 flex items-center gap-2">
-                <StatusPill status="open" label="Open" />
-                <span className="text-small text-ink-muted">Jvari Pass</span>
+            {road ? (
+              <div className="rounded-lg border border-line bg-surface p-5">
+                <p className="text-small text-ink-muted">{tc("road")}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {road.report ? <StatusPill status={road.report.status} label={ts(road.report.status)} /> : null}
+                  <span className="text-small text-ink-muted">{road.name[l]}</span>
+                </div>
+                <p className="mt-2 text-small text-ink-muted">
+                  {road.report ? tc(RESTRICTION_KEY[road.report.restriction]) : tc("roadEmpty")}
+                </p>
+                <div className="mt-4">
+                  <LinkButton href="/road-status" variant="outline" size="sm">{tc("road")}</LinkButton>
+                </div>
               </div>
-              <p className="mt-2 text-small text-ink-muted">Chains required above Kobi.</p>
-              <div className="mt-4">
-                <LinkButton href="/snow-report" variant="outline" size="sm">Snow report →</LinkButton>
-              </div>
-            </div>
+            ) : null}
           </aside>
         </div>
       </section>
@@ -254,18 +252,18 @@ export default async function RoutePage({
       {r.schedule && r.schedule.length > 0 ? (
         <section className="border-t border-line">
           <div className="site-container py-12">
-            <h2 className="font-serif text-[28px] leading-[36px]">Daily schedule</h2>
+            <h2 className="font-serif text-[28px] leading-[36px]">{t("schedule")}</h2>
             <p className="mt-2 text-small text-ink-muted">
-              Shared-seat shuttle. Reserve a seat on this page; private whole-vehicle rides depart on your schedule.
+              {t("scheduleBody")}
             </p>
             <div className="mt-5 overflow-hidden rounded-lg border border-line">
               <Table>
                 <THead>
                   <TR>
-                    <TH>Departure</TH>
-                    <TH>Return</TH>
-                    <TH>Runs</TH>
-                    <TH align="right">Seat price</TH>
+                    <TH>{t("departs")}</TH>
+                    <TH>{t("returns")}</TH>
+                    <TH>{t("runs")}</TH>
+                    <TH align="right">{t("price")}</TH>
                   </TR>
                 </THead>
                 <tbody>
@@ -273,7 +271,7 @@ export default async function RoutePage({
                     <TR key={i}>
                       <TD className="tabular">{row.departTime}</TD>
                       <TD className="tabular">{row.returnTime ?? "—"}</TD>
-                      <TD>{row.runsDaily ? "Daily" : row.note?.[l] ?? "On demand"}</TD>
+                      <TD>{row.runsDaily ? t("daily") : row.note?.[l] ?? t("onDemand")}</TD>
                       <TD align="right" className="tabular">
                         {r.prices.shared ? `${r.prices.shared.priceGel} ₾` : "—"}
                       </TD>
@@ -290,11 +288,10 @@ export default async function RoutePage({
       <section className="border-t border-line bg-surface">
         <div className="site-container py-12 grid gap-6 md:grid-cols-[1.4fr_1fr]">
           <div>
-            <h2 className="font-serif text-[28px] leading-[36px]">What the road is like in winter</h2>
-            <p className="mt-4 text-ink">{r.description[l]}</p>
+            <h2 className="font-serif text-[28px] leading-[36px]">{t("winterRoad")}</h2>
             <p className="mt-3 text-small text-ink-muted">
-              Distance: {r.distanceKm} km · Typical winter time: {Math.round(r.durationMin / 15) * 15 / 60}h.
-              {r.requires4x4 ? " 4x4 recommended through the pass; chains fitted whenever the Roads Department posts the sign." : " Winter tyres and chains on every vehicle; chains fitted whenever the Roads Department posts the sign."}
+              {t("winterFacts", { km: r.distanceKm, h: r.durationMin / 60 })}
+              {r.requires4x4 ? ` ${t("winter4x4")}` : ""}
             </p>
           </div>
           <div>
@@ -310,7 +307,7 @@ export default async function RoutePage({
 
       <section className="border-t border-line bg-surface-raised">
         <div className="site-container py-14">
-          <h2 className="font-serif text-[28px] leading-[36px]">Questions people ask about this transfer</h2>
+          <h2 className="font-serif text-[28px] leading-[36px]">{t("faq")}</h2>
           <dl className="mt-6 grid gap-3 md:grid-cols-2">
             {faqsForRoute(r).map((f, i) => (
               <div key={i} className="rounded-lg border border-line bg-surface p-5">
@@ -322,7 +319,7 @@ export default async function RoutePage({
         </div>
       </section>
 
-      <RelatedStrip items={relatedForRoute(r.slug, l)} title="Related for this route" />
+      <RelatedStrip items={await relatedForRoute(r.slug, l)} title={t("related")} />
     </>
   );
 }

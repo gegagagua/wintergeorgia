@@ -32,7 +32,7 @@ export function PrimaryNav() {
               "relative whitespace-nowrap transition-colors duration-150",
               "after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-[2px] after:rounded-full after:bg-primary after:transition-transform after:duration-200 after:ease-out",
               active
-                ? "font-semibold text-primary after:scale-x-100"
+                ? "font-semibold text-link after:scale-x-100"
                 : "text-ink hover:text-primary after:scale-x-0 hover:after:scale-x-100",
             )}
           >

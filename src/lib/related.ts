@@ -1,4 +1,5 @@
-import { routes } from "@/content/routes";
+import { getTranslations } from "next-intl/server";
+import { getRoutes } from "./catalog";
 import { resorts } from "@/content/resorts";
 import { roads } from "@/content/roads";
 import { articles } from "@/content/articles";
@@ -16,7 +17,9 @@ export type Related = {
  * page uniformly. Each helper returns the 2–5 strongest contextual links.
  */
 
-export function relatedForResort(slug: ResortSlug, locale: Locale, limit = 6): Related[] {
+export async function relatedForResort(slug: ResortSlug, locale: Locale, limit = 6): Promise<Related[]> {
+  const t = await getTranslations({ locale, namespace: "route" });
+  const routes = await getRoutes();
   const r = resorts.find((x) => x.slug === slug);
   if (!r) return [];
   const list: Related[] = [];
@@ -26,7 +29,7 @@ export function relatedForResort(slug: ResortSlug, locale: Locale, limit = 6): R
     list.push({
       href: `/transfers/${rt.slug}`,
       title: `${rt.from[locale]} → ${rt.to[locale]}`,
-      kicker: "Transfer",
+      kicker: t("kindTransfer"),
     });
   }
 
@@ -35,7 +38,7 @@ export function relatedForResort(slug: ResortSlug, locale: Locale, limit = 6): R
     list.push({
       href: `/road-status`,
       title: road.name[locale],
-      kicker: "Road status",
+      kicker: t("kindRoad"),
     });
   }
 
@@ -44,14 +47,16 @@ export function relatedForResort(slug: ResortSlug, locale: Locale, limit = 6): R
     list.push({
       href: a.template === "qa" ? `/answers/${a.slug}` : `/journal/${a.slug}`,
       title: a.title[locale],
-      kicker: a.template === "qa" ? "Answer" : a.template ?? a.category,
+      kicker: a.template === "qa" ? t("kindAnswer") : t("kindArticle"),
     });
   }
 
   return dedupe(list).slice(0, limit);
 }
 
-export function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Related[] {
+export async function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Promise<Related[]> {
+  const t = await getTranslations({ locale, namespace: "route" });
+  const routes = await getRoutes();
   const r = routes.find((x) => x.slug === slug);
   if (!r) return [];
   const list: Related[] = [];
@@ -63,7 +68,7 @@ export function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Rel
       list.push({
         href: `/resorts/${resort.slug}`,
         title: resort.name[locale],
-        kicker: "Resort",
+        kicker: t("kindResort"),
       });
     }
   }
@@ -76,7 +81,7 @@ export function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Rel
     list.push({
       href: `/transfers/${reverse.slug}`,
       title: `${reverse.from[locale]} → ${reverse.to[locale]}`,
-      kicker: "Return leg",
+      kicker: t("kindReturn"),
     });
   }
 
@@ -94,7 +99,7 @@ export function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Rel
     list.push({
       href: `/transfers/${near.slug}`,
       title: `${near.from[locale]} → ${near.to[locale]}`,
-      kicker: "Nearby route",
+      kicker: t("kindNearby"),
     });
   }
 
@@ -104,7 +109,7 @@ export function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Rel
       list.push({
         href: `/road-status`,
         title: road.name[locale],
-        kicker: "Road status",
+        kicker: t("kindRoad"),
       });
     }
   }
@@ -120,14 +125,16 @@ export function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6): Rel
     list.push({
       href: `/answers/${a.slug}`,
       title: a.title[locale],
-      kicker: "Answer",
+      kicker: t("kindAnswer"),
     });
   }
 
   return dedupe(list).slice(0, limit);
 }
 
-export function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6): Related[] {
+export async function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6): Promise<Related[]> {
+  const t = await getTranslations({ locale, namespace: "route" });
+  const routes = await getRoutes();
   const road = roads.find((x) => x.slug === slug);
   if (!road) return [];
   const list: Related[] = [];
@@ -138,7 +145,7 @@ export function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6): Relat
       list.push({
         href: `/transfers/${rt.slug}`,
         title: `${rt.from[locale]} → ${rt.to[locale]}`,
-        kicker: "Route via this road",
+        kicker: t("kindTransfer"),
       });
     }
     const resort = resorts.find((x) => x.slug === resortSlug);
@@ -146,7 +153,7 @@ export function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6): Relat
       list.push({
         href: `/resorts/${resort.slug}`,
         title: resort.name[locale],
-        kicker: "Resort",
+        kicker: t("kindResort"),
       });
     }
   }
@@ -154,7 +161,9 @@ export function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6): Relat
   return dedupe(list).slice(0, limit);
 }
 
-export function relatedForArticle(slug: string, locale: Locale, limit = 6): Related[] {
+export async function relatedForArticle(slug: string, locale: Locale, limit = 6): Promise<Related[]> {
+  const t = await getTranslations({ locale, namespace: "route" });
+  const routes = await getRoutes();
   const a = articles.find((x) => x.slug === slug);
   if (!a) return [];
   const list: Related[] = [];
@@ -165,7 +174,7 @@ export function relatedForArticle(slug: string, locale: Locale, limit = 6): Rela
       list.push({
         href: `/resorts/${resort.slug}`,
         title: resort.name[locale],
-        kicker: "Resort",
+        kicker: t("kindResort"),
       });
   }
   if (a.route || a.ctaRoute) {
@@ -174,7 +183,7 @@ export function relatedForArticle(slug: string, locale: Locale, limit = 6): Rela
       list.push({
         href: `/transfers/${route.slug}`,
         title: `${route.from[locale]} → ${route.to[locale]}`,
-        kicker: "Transfer",
+        kicker: t("kindTransfer"),
       });
   }
 
@@ -188,7 +197,7 @@ export function relatedForArticle(slug: string, locale: Locale, limit = 6): Rela
     list.push({
       href: other.template === "qa" ? `/answers/${other.slug}` : `/journal/${other.slug}`,
       title: other.title[locale],
-      kicker: other.template === "qa" ? "Answer" : other.template ?? other.category,
+      kicker: other.template === "qa" ? t("kindAnswer") : t("kindArticle"),
     });
   }
 

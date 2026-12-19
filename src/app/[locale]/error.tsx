@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { LinkButton, Button } from "@/components/ui/button";
 
 /**
@@ -18,22 +19,16 @@ export default function LocaleError({
     console.error("[client-error]", error);
   }, [error]);
 
+  const t = useTranslations("pages");
   return (
     <div className="site-container py-16 text-center">
-      <p className="text-small text-primary">Something went sideways</p>
-      <h1 className="mt-2 font-serif text-[40px] leading-[48px] md:text-[52px] md:leading-[60px]">
-        A page failed to load.
-      </h1>
-      <p className="mx-auto mt-4 max-w-xl text-ink-muted">
-        The team was notified. You can retry, or head back to the snow report.
-      </p>
+      <h1 className="font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{t("errorTitle")}</h1>
+      <p className="mx-auto mt-4 max-w-xl text-ink-muted">{t("errorBody")}</p>
       <div className="mt-6 flex justify-center gap-3">
-        <Button onClick={reset} variant="primary">Try again</Button>
-        <LinkButton href="/snow-report" variant="outline">Snow report</LinkButton>
+        <Button onClick={reset} variant="cta">{t("retry")}</Button>
+        <LinkButton href="/" variant="outline">{t("home")}</LinkButton>
       </div>
-      {error.digest ? (
-        <p className="mt-6 text-small text-ink-muted tabular">ref {error.digest}</p>
-      ) : null}
+      {error.digest ? <p className="mt-6 text-small text-ink-muted tabular">{error.digest}</p> : null}
     </div>
   );
 }

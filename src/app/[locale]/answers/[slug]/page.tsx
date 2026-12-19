@@ -7,7 +7,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { articles } from "@/content/articles";
 import { findResort } from "@/content/resorts";
-import { findRoute } from "@/content/routes";
+import { getRoute } from "@/lib/catalog";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForArticle } from "@/lib/related";
 import { pageMetadata } from "@/lib/metadata";
@@ -61,7 +61,7 @@ export default async function AnswerPage({
   if (!a) notFound();
 
   const resort = a.resort ? findResort(a.resort) : undefined;
-  const ctaRoute = a.ctaRoute ? findRoute(a.ctaRoute) : undefined;
+  const ctaRoute = a.ctaRoute ? await getRoute(a.ctaRoute) : undefined;
   const ctaResort = a.ctaResort ? findResort(a.ctaResort) : resort;
   const siblings = answers()
     .filter((x) => x.slug !== a.slug && x.topic === a.topic)
@@ -103,7 +103,7 @@ export default async function AnswerPage({
         />
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 text-small">
-            <span className="text-primary">Answer</span>
+            <span className="text-link">Answer</span>
             {a.topic ? (
               <span className="rounded-pill border border-line bg-surface-raised px-2 py-0.5 tabular text-ink-muted">
                 {a.topic.replace("-", " ")}
@@ -179,7 +179,7 @@ export default async function AnswerPage({
               {siblings.map((x) => (
                 <Link key={x.slug} href={`/answers/${x.slug}` as never} className="group">
                   <Card interactive className="h-full">
-                    <p className="text-small text-primary">{x.topic?.replace("-", " ") ?? "Answer"}</p>
+                    <p className="text-small text-ink-muted">{x.topic?.replace("-", " ") ?? "Answer"}</p>
                     <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">{x.title[l]}</h3>
                     <p className="mt-2 line-clamp-2 text-small text-ink-muted">
                       {x.oneSentenceAnswer?.[l] ?? x.excerpt[l]}
@@ -192,7 +192,7 @@ export default async function AnswerPage({
         ) : null}
       </article>
 
-      <RelatedStrip items={relatedForArticle(a.slug, l)} title="Related" />
+      <RelatedStrip items={await relatedForArticle(a.slug, l)} title="Related" />
     </>
   );
 }

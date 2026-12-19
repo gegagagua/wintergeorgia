@@ -77,3 +77,10 @@ export const events: EventItem[] = [
     ticketPriceGel: 8500,
   },
 ];
+
+/** Events that have not ended yet, soonest first. */
+export function upcomingEvents(now = new Date()): EventItem[] {
+  return events
+    .filter((e) => new Date(e.endsAt ?? e.startsAt) >= now)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}

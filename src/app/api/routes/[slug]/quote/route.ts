@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { findRoute } from "@/content/routes";
+import { getRoute } from "@/lib/catalog";
 import { EXTRA_CHILD_SEAT_GEL, EXTRA_SKI_RACK_GEL, RETURN_MULTIPLIER, quoteRoute } from "@/lib/pricing";
 
 const querySchema = z.object({
@@ -20,7 +20,7 @@ export async function GET(
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
-  const route = findRoute(slug);
+  const route = await getRoute(slug);
   if (!route) return NextResponse.json({ error: "route_not_found" }, { status: 404 });
 
   const { vehicleClass, pax, childSeat, skiRack, returnLeg } = parsed.data;

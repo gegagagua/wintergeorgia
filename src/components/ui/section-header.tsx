@@ -1,27 +1,25 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Section headers use serif and never all-caps. */
+/** Section headers use serif and never all-caps. The title stands alone, without a label above it. */
 export function SectionHeader({
-  kicker,
   title,
+  as: Heading = "h2",
   action,
   className,
 }: {
   kicker?: string;
   title: string;
+  as?: "h1" | "h2";
   action?: ReactNode;
   className?: string;
 }) {
   return (
-    <header className={cn("mb-6 flex items-end justify-between gap-4", className)}>
-      <div>
-        {kicker ? (
-          <p className="text-small text-primary tabular">{kicker}</p>
-        ) : null}
-        <h2 className="mt-1 font-serif text-[28px] leading-[36px] md:text-[32px] md:leading-[40px]">
+    <header className={cn("mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2", className)}>
+      <div className="min-w-0">
+        <Heading className="font-serif text-[28px] leading-[36px] md:text-[32px] md:leading-[40px]">
           {title}
-        </h2>
+        </Heading>
       </div>
       {action}
     </header>

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
 import { resorts } from "@/content/resorts";
-import { snow, findSnow } from "@/content/roads";
+import { getWeather } from "@/lib/weather";
+import { ResortThumb } from "@/components/resort-thumb";
+import { regionName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -45,6 +47,9 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
     ka: { crumb: "კურორტები", title: "ექვსი კურორტი, ერთი ქვეყანა" },
   }[l];
 
+  const t = await getTranslations("pages");
+  const weather = await Promise.all(resorts.map((r) => getWeather(r)));
+
   return (
     <div className="site-container py-10 md:py-14">
       <script
@@ -54,19 +59,21 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
         }}
       />
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <SectionHeader kicker="Georgia" title={label.title} />
+      <h1 className="font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{label.title}</h1>
+      <p className="mb-6 mt-3 max-w-2xl text-ink-muted">{t("resortsBody")}</p>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {resorts.map((r) => {
-          const s = findSnow(r.slug);
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {resorts.map((r, i) => {
+          const w = weather[i];
           return (
             <Link key={r.slug} href={`/resorts/${r.slug}` as never} className="group">
               <Card interactive className="h-full">
-                <div className="flex items-center gap-2 text-small text-primary">
-                  <span>{r.region}</span>
+                <ResortThumb slug={r.slug} />
+                <div className="mt-4 flex items-center gap-2 text-small text-ink-muted">
+                  <span>{regionName(r.region, l)}</span>
                   {!r.isLiftResort ? (
-                    <span className="rounded-pill border border-status-limited/30 bg-status-limited/10 px-2 py-0.5 text-status-limited">
-                      Backcountry
+                    <span className="rounded-pill border border-line px-2">
+                      {t("backcountry")}
                     </span>
                   ) : null}
                 </div>
@@ -75,9 +82,9 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
                 </h2>
                 <p className="mt-2 line-clamp-3 text-ink-muted">{r.description[l]}</p>
                 <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-line pt-4 text-small">
-                  <div><dt className="text-ink-muted">Altitude</dt><dd className="mt-0.5 tabular">{r.altMinM}–{r.altMaxM} m</dd></div>
-                  <div><dt className="text-ink-muted">Lifts</dt><dd className="mt-0.5 tabular">{r.liftsTotal}</dd></div>
-                  <div><dt className="text-ink-muted">Today</dt><dd className="mt-0.5 tabular">{s ? `${s.topCm} cm` : "—"}</dd></div>
+                  <div><dt className="text-ink-muted">{t("altitude")}</dt><dd className="mt-0.5 tabular">{t("metres", { min: r.altMinM, max: r.altMaxM })}</dd></div>
+                  <div><dt className="text-ink-muted">{t("lifts")}</dt><dd className="mt-0.5 tabular">{r.liftsTotal}</dd></div>
+                  <div><dt className="text-ink-muted">{t("today")}</dt><dd className="mt-0.5 tabular">{w ? `${w.tempC > 0 ? "+" : ""}${w.tempC}°C` : "—"}</dd></div>
                 </dl>
               </Card>
             </Link>
@@ -86,11 +93,10 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
       </div>
 
       <div className="mt-10 rounded-lg border border-line bg-surface-raised p-6">
-        <SectionHeader kicker="Getting there" title="Every resort has a transfer route" />
-        <p className="text-ink-muted">Fixed price, refunded if the road closes, driver details sent 12 hours before departure.</p>
-        <div className="mt-4"><LinkButton href="/transfers" variant="cta">Book a transfer</LinkButton></div>
+        <SectionHeader title={t("ctaTitle")} />
+        <p className="text-ink-muted">{t("ctaBody")}</p>
+        <div className="mt-4"><LinkButton href="/transfers" variant="cta">{t("ctaTitle")}</LinkButton></div>
       </div>
-      {snow.length > 0 ? null : null}
     </div>
   );
 }

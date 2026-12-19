@@ -23,7 +23,7 @@ export function LocaleSwitcher() {
       <span className="sr-only">{t("switch")}</span>
       <select
         aria-label={t("switch")}
-        className="cursor-pointer rounded-sm border border-line bg-surface px-2 py-1 text-small text-ink"
+        className="cursor-pointer h-[44px] rounded-sm border border-line bg-surface px-2 text-small text-ink"
         value={active}
         onChange={(e) => onChange(e.target.value as Locale)}
         disabled={pending}

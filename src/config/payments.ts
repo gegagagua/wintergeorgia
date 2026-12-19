@@ -8,6 +8,8 @@ import type { Locale } from "@/i18n/routing";
 type I18n = Record<Locale, string>;
 
 export type PaymentConfig = {
+  /** Off until a real processor takes cards. While off, the site must not mention card payment. */
+  cardsLive: boolean;
   /** The processor that actually clears the card. */
   provider: {
     name: string;
@@ -29,6 +31,7 @@ export type PaymentConfig = {
  * nothing invented ships to users.
  */
 export const payments: PaymentConfig = {
+  cardsLive: false,
   provider: {
     name: "card_processor",
     publicLabel: "a certified Georgian card processor",

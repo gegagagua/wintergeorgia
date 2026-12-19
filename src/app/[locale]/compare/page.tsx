@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -43,6 +43,7 @@ export default async function CompareIndex({ params }: { params: Promise<{ local
   const l = locale as Locale;
   setRequestLocale(l);
   const t = PAGE[l];
+  const tp = await getTranslations("pages");
 
   return (
     <div className="site-container py-10 md:py-14">
@@ -53,13 +54,13 @@ export default async function CompareIndex({ params }: { params: Promise<{ local
         }}
       />
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: t.label }]} />
-      <SectionHeader kicker={t.label} title={t.title} />
+      <SectionHeader as="h1" title={t.title} />
 
       <div className="grid gap-4 md:grid-cols-2">
         {comparisons.map((c) => (
           <Link key={c.slug} href={`/compare/${c.slug}` as never} className="group">
             <Card interactive className="h-full">
-              <p className="text-small text-primary">{c.topic.replace("-", " ")}</p>
+              <p className="text-small text-ink-muted">{tp(c.topic === "resort-vs" ? "resortVs" : c.topic === "best-for" ? "bestFor" : "when")}</p>
               <h2 className="mt-1 font-serif text-[22px] leading-[28px] group-hover:text-primary">{c.title[l]}</h2>
               <p className="mt-2 line-clamp-3 text-small text-ink-muted">{c.intro[l]}</p>
             </Card>

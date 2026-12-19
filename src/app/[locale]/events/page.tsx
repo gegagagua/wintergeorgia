@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale, getFormatter } from "next-intl/server";
+import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -8,8 +8,8 @@ import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { EventFilters } from "@/components/event-filters";
 import { EventMonth } from "@/components/event-month";
-import { events } from "@/content/events";
-import { findResort } from "@/content/resorts";
+import { upcomingEvents } from "@/content/events";
+import { findResort, resorts } from "@/content/resorts";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -40,16 +40,16 @@ export default async function EventsIndex({
   const l = locale as Locale;
   setRequestLocale(l);
   const fmt = await getFormatter();
+  const t = await getTranslations("pages");
   const sp = await searchParams;
 
   const resort = str(sp.resort) ?? "all";
   const category = str(sp.category) ?? "all";
   const view = str(sp.view) ?? "list";
 
-  let filtered = [...events];
+  let filtered = upcomingEvents();
   if (resort !== "all") filtered = filtered.filter((e) => e.resort === resort);
   if (category !== "all") filtered = filtered.filter((e) => e.category === category);
-  filtered.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 
   return (
     <div className="site-container py-10 md:py-14">
@@ -61,15 +61,18 @@ export default async function EventsIndex({
       />
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Events" }]} />
       <SectionHeader
-        kicker="This season"
-        title="Events across Georgia"
-        action={<LinkButton href="/events/submit" variant="outline" size="sm">Submit an event</LinkButton>}
+        as="h1"
+        title={t("eventsTitle")}
+        action={<LinkButton href="/events/submit" variant="outline" size="sm">{t("submitEvent")}</LinkButton>}
       />
 
-      <EventFilters current={{ resort, category, view }} />
+      <EventFilters
+        current={{ resort, category, view }}
+        resorts={resorts.map((r) => ({ slug: r.slug, name: r.name[l] }))}
+      />
 
       {filtered.length === 0 ? (
-        <EmptyState title="No events match those filters" description="Try widening the resort or category." />
+        <EmptyState title={t("noMatches")} description={t("noEventsBody")} />
       ) : view === "month" ? (
         <EventMonth events={filtered} locale={l} />
       ) : (
@@ -79,14 +82,14 @@ export default async function EventsIndex({
             return (
               <Link key={e.slug} href={`/events/${e.slug}` as never} className="group">
                 <Card interactive className="h-full">
-                  <p className="text-small tabular text-primary">
-                    {fmt.dateTime(new Date(e.startsAt), { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
+                  <p className="text-small tabular text-link">
+                    {fmt.dateTime(new Date(e.startsAt), { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tbilisi" })}
                   </p>
                   <h2 className="mt-1 font-serif text-[24px] leading-[32px] group-hover:text-primary">{e.title[l]}</h2>
                   <p className="mt-2 line-clamp-3 text-small text-ink-muted">{e.body[l]}</p>
                   <div className="mt-4 flex items-center gap-3 text-small">
                     {r ? <span className="text-ink-muted">{r.name[l]}</span> : null}
-                    <span className="text-primary">Event page →</span>
+                    <span className="text-link">{t("eventPage")}</span>
                   </div>
                 </Card>
               </Link>

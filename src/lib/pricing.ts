@@ -11,7 +11,7 @@ export type Quote =
   | { valid: false; reason: "class_unavailable" | "over_capacity"; maxPax: number };
 
 export function quoteRoute(
-  route: Route,
+  route: Pick<Route, "prices">,
   vehicleClass: VehicleClass,
   pax: number,
   extras: Extras = {},

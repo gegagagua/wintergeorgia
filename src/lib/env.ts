@@ -26,6 +26,8 @@ export const env = createEnv({
     PAYLOAD_SECRET: z.string().optional(),
     ADMIN_ALLOWED_EMAILS: z.string().optional(),
     INDEXNOW_KEY: z.string().optional(),
+    ANTHROPIC_API_KEY: z.string().optional(),
+    CRON_SECRET: z.string().min(16).optional(),
   },
   client: {
     NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
@@ -55,6 +57,8 @@ export const env = createEnv({
     PAYLOAD_SECRET: process.env.PAYLOAD_SECRET,
     ADMIN_ALLOWED_EMAILS: process.env.ADMIN_ALLOWED_EMAILS,
     INDEXNOW_KEY: process.env.INDEXNOW_KEY,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    CRON_SECRET: process.env.CRON_SECRET,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_MAPTILER_KEY: process.env.NEXT_PUBLIC_MAPTILER_KEY,
   },

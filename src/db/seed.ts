@@ -143,6 +143,7 @@ async function main() {
     { slug: "mestia-tetnuldi", from: "mestia", to: "tetnuldi", km: 15, min: 50, r4x4: true, scheduled: true },
     { slug: "mestia-hatsvali", from: "mestia", to: "hatsvali", km: 8, min: 20, r4x4: true },
     { slug: "batumi-goderdzi", from: "batumi", to: "goderdzi", km: 110, min: 210, r4x4: true },
+    { slug: "tbilisi-airport-batumi", from: "tbilisi-airport", to: "batumi", km: 380, min: 330 },
   ];
 
   for (const r of routeSeeds) {
@@ -204,6 +205,10 @@ async function main() {
     "batumi-goderdzi": {
       suv4x4: { tetri: 30000, pax: 5 },
     },
+    "tbilisi-airport-batumi": {
+      sedan: { tetri: 38000, pax: 3 },
+      minivan: { tetri: 52000, pax: 7 },
+    },
   };
 
   for (const [slug, prices] of Object.entries(priceGrid)) {
@@ -223,7 +228,7 @@ async function main() {
     INSERT INTO schedules (route_id, depart_time, days_of_week, seats_total, active)
     SELECT id, TIME '09:00', ARRAY[1,2,3,4,5,6,7], 12, true
     FROM routes WHERE slug = 'mestia-tetnuldi'
-    ON CONFLICT DO NOTHING;
+      AND NOT EXISTS (SELECT 1 FROM schedules s WHERE s.route_id = routes.id);
   `);
 
   await client.end();

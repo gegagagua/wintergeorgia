@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ExternalLink, Video } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -86,6 +86,7 @@ export default async function WebcamsPage({
     },
   }[l];
 
+  const t = await getTranslations("pages");
   const grouped = resorts.map((r) => ({
     resort: r,
     cams: webcams.filter((w) => w.resort === r.slug),
@@ -106,7 +107,7 @@ export default async function WebcamsPage({
       />
 
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <SectionHeader kicker={label.kicker} title={label.title} />
+      <SectionHeader as="h1" title={label.title} />
 
       <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
         <div>
@@ -116,7 +117,7 @@ export default async function WebcamsPage({
             <div className="mt-6">
               <EmptyState
                 title={label.offline}
-                description="Webcam URLs are being confirmed with each resort operator."
+                description={t("camsNote")}
               />
             </div>
           ) : (
@@ -161,7 +162,7 @@ export default async function WebcamsPage({
                               href={cam.url}
                               target="_blank"
                               rel="noopener"
-                              className="inline-flex items-center gap-1 text-small text-primary hover:underline"
+                              className="inline-flex items-center gap-1 text-small text-link hover:underline"
                             >
                               {label.viewLink}
                               <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
@@ -192,17 +193,17 @@ export default async function WebcamsPage({
 
         <aside className="space-y-6">
           <div>
-            <p className="text-small text-primary">{label.conditions}</p>
+            <p className="text-small text-ink-muted">{label.conditions}</p>
             <div className="mt-3">
               <StatusBoard locale={l} />
             </div>
           </div>
           <div className="rounded-lg border border-line bg-surface-raised p-5">
             <p className="font-serif text-[20px] leading-[28px]">{label.bookCta}</p>
-            <p className="mt-2 text-small text-ink-muted">Fixed price. Refund if the road closes.</p>
+            <p className="mt-2 text-small text-ink-muted">{t("ctaBody")}</p>
             <div className="mt-4">
               <LinkButton href="/transfers" variant="cta" className="w-full justify-center">
-                {label.bookCta} →
+                {label.bookCta}
               </LinkButton>
             </div>
           </div>

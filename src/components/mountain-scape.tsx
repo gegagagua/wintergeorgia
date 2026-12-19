@@ -74,7 +74,7 @@ export function MountainScape({
       <path
         d={`M340 ${h - 150} L470 ${h - 100} L600 ${h - 160}`}
         fill="none"
-        stroke="#D98436"
+        stroke="var(--gw-dawn)"
         strokeWidth="1.5"
         strokeLinecap="round"
       />

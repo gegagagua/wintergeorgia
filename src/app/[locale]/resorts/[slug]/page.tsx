@@ -8,25 +8,27 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Price } from "@/components/ui/price";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
-import { PeakArt } from "@/components/peaks";
 import { Link } from "@/i18n/navigation";
 import { findResort, resorts } from "@/content/resorts";
-import { routes } from "@/content/routes";
+import { getRoutes } from "@/lib/catalog";
 import { routeFromPrice } from "@/lib/route-pricing";
-import { events } from "@/content/events";
-import { articles } from "@/content/articles";
+import { upcomingEvents } from "@/content/events";
+import { getArticles, getResortVideos } from "@/lib/news";
 import { places } from "@/content/places";
-import { findSnow } from "@/content/roads";
+import { getSnow } from "@/lib/conditions";
+import { getWeather } from "@/lib/weather";
 import { prices } from "@/content/prices";
 import { seasonStateFor } from "@/config/season";
 import { SeasonAlertForm } from "@/components/season-alert-form";
-import { GallerySlider } from "@/components/gallery-slider";
+import { resortImages } from "@/lib/images";
 import { ResortVideos } from "@/components/resort-videos";
 import { ResortMap } from "@/components/resort-map";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForResort } from "@/lib/related";
+import { categoryName } from "@/lib/section-names";
+import { siteUrl } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
-import { breadcrumbLd, touristAttractionLd, faqLd, imageObjectLd } from "@/lib/jsonld";
+import { breadcrumbLd, videoObjectLd, touristAttractionLd, faqLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -42,11 +44,12 @@ export async function generateMetadata({
   const l = locale as Locale;
   const r = findResort(slug);
   if (!r) return {};
+  const t = await getTranslations({ locale: l, namespace: "resort" });
   return pageMetadata({
     locale: l,
     path: `/resorts/${slug}`,
-    title: `${r.name[l]} — ski resort guide`,
-    description: r.description[l].slice(0, 160),
+    title: t("guideTitle", { name: r.name[l] }),
+    description: r.description[l],
     ogKicker: r.region,
     ogTitle: r.name[l],
   });
@@ -60,17 +63,21 @@ export default async function ResortPage({
   const { locale, slug } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
+  const routes = await getRoutes();
   const fmt = await getFormatter();
   const t = await getTranslations("resort");
+  const tc = await getTranslations("conditions");
+  const tr = await getTranslations("route");
 
   const r = findResort(slug);
   if (!r) notFound();
 
   const season = seasonStateFor(r);
-  const snow = season.state === "open" ? findSnow(r.slug) : null;
+  const [snow, weather] = await Promise.all([getSnow(r.slug), getWeather(r)]);
   const resortRoutes = routes.filter((rt) => rt.toResort === r.slug);
-  const resortEvents = events.filter((e) => e.resort === r.slug);
-  const resortArticles = articles.filter((a) => a.resort === r.slug);
+  const resortEvents = upcomingEvents().filter((e) => e.resort === r.slug);
+  const videos = await getResortVideos(r.slug);
+  const resortArticles = (await getArticles()).filter((a) => a.resort === r.slug);
   const resortPlaces = places.filter((p) => p.resort === r.slug);
   const resortPrice = prices.find((p) => p.resort === r.slug);
 
@@ -93,39 +100,35 @@ export default async function ResortPage({
               { name: t("resorts"), path: "/resorts" },
               { name: r.name[l], path: `/resorts/${r.slug}` },
             ]),
+            ...videos.map((v) =>
+              videoObjectLd({ youtubeId: v.youtubeId, name: v.title[l], description: v.description?.[l], uploadDate: v.at }),
+            ),
             touristAttractionLd({
               locale: l,
               slug: r.slug,
               name: r.name[l],
               description: r.description[l],
+              image: `${siteUrl()}${resortImages[r.slug].src}`,
               lat: r.lat,
               lng: r.lng,
             }),
             faqLd([
-              { q: `How do I get to ${r.name.en}?`, a: `Book a transfer from Tbilisi, Kutaisi Airport, or the nearest major city. Fixed price, refunded if the road closes.` },
-              { q: `When does ${r.name.en} open?`, a: r.seasonFrom ? `Season runs from ${r.seasonFrom} to ${r.seasonTo}. Dates depend on snowfall.` : `Season timing depends on snowfall each year.` },
-              { q: `Is ${r.name.en} good for beginners?`, a: bestFor },
+              { q: t("faqGetQ", { name: r.name[l] }), a: t("faqGetA") },
+              ...(r.seasonFrom && r.seasonTo
+                ? [{ q: t("faqOpenQ", { name: r.name[l] }), a: t("faqOpenA", { from: r.seasonFrom, to: r.seasonTo }) }]
+                : []),
+              { q: t("faqBeginQ", { name: r.name[l] }), a: bestFor },
               ...(r.faqs ?? []).map((f) => ({ q: f.q[l], a: f.a[l] })),
             ]),
-            ...(r.images && r.images.length > 0
-              ? r.images.slice(0, 3).map((img) =>
-                  imageObjectLd({
-                    url: img.src,
-                    caption: img.caption?.[l],
-                    width: img.width,
-                    height: img.height,
-                  }),
-                )
-              : []),
           ]),
         }}
       />
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-line contour text-snow">
-        <PeakArt slug={r.slug} className="pointer-events-none absolute inset-x-0 top-0 h-40 w-full text-dawn-soft opacity-80" />
         <div className="relative site-container py-10 md:py-16">
           <Breadcrumb
+            tone="dark"
             items={[
               { name: t("home"), path: "/" },
               { name: t("resorts"), path: "/resorts" },
@@ -134,22 +137,21 @@ export default async function ResortPage({
           />
           <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
             <div>
-              <p className="text-small text-dawn-soft">{r.region}</p>
               <h1 className="mt-2 font-serif text-[40px] leading-[48px] md:text-[60px] md:leading-[64px]">
                 {r.name[l]}
               </h1>
               <p className="mt-6 max-w-[62ch] text-white/85">{r.description[l]}</p>
               <div className="mt-6 flex flex-wrap gap-2 text-small">
                 <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1">
-                  {r.altMinM}–{r.altMaxM} m
+                  {t("altitudeRange", { min: r.altMinM, max: r.altMaxM })}
                 </span>
                 {r.slopeKm ? (
                   <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1">
-                    {r.slopeKm} km slopes
+                    {t("slopes", { n: r.slopeKm })}
                   </span>
                 ) : null}
                 <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1">
-                  {r.liftsTotal} lifts
+                  {t("liftsCount", { n: r.liftsTotal })}
                 </span>
                 {r.seasonFrom ? (
                   <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1 tabular">
@@ -164,19 +166,31 @@ export default async function ResortPage({
               <p className="text-small text-white/70">
                 {season.state === "open" ? t("liveAt", { name: r.name[l] }) : season.state === "preseason" ? t("preseason") : t("seasonClosed")}
               </p>
-              {season.state === "open" && snow ? (
+              {season.state === "open" ? (
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <Stat label={t("topSnow")} value={`${snow.topCm} cm`} />
-                  <Stat label={t("baseSnow")} value={`${snow.baseCm} cm`} />
-                  <Stat label={t("new24h")} value={`+${snow.new24hCm} cm`} />
-                  <Stat label={t("temperature")} value={`${snow.tempC > 0 ? "+" : ""}${snow.tempC}°C`} />
-                  <Stat label={t("liftsHeading")} value={`${snow.liftsOpen}/${snow.liftsTotal}`} />
-                  <Stat label={t("wind")} value={`${snow.windMs} m/s`} />
+                  {weather ? (
+                    <>
+                      <Stat label={t("temperature")} value={`${weather.tempC > 0 ? "+" : ""}${weather.tempC}°C`} />
+                      <Stat label={t("wind")} value={tc("windValue", { n: weather.windMs })} />
+                    </>
+                  ) : null}
+                  {snow ? (
+                    <>
+                      <Stat label={t("topSnow")} value={`${snow.topCm} cm`} />
+                      <Stat label={t("baseSnow")} value={`${snow.baseCm} cm`} />
+                      <Stat label={t("new24h")} value={`+${snow.new24hCm} cm`} />
+                      <Stat label={t("liftsHeading")} value={`${snow.liftsOpen}/${snow.liftsTotal}`} />
+                    </>
+                  ) : (
+                    <p className="col-span-2 text-small text-white/70">{t("notMeasuredYet")}</p>
+                  )}
                 </div>
               ) : season.state === "preseason" ? (
                 <div className="mt-3">
                   <p className="font-serif text-[22px] leading-[28px] text-snow">
-                    {season.daysToOpen === 0
+                    {season.daysToOpen === undefined
+                      ? t("preseason")
+                      : season.daysToOpen === 0
                       ? t("opensToday")
                       : season.daysToOpen === 1
                         ? t("opensTomorrow")
@@ -206,19 +220,17 @@ export default async function ResortPage({
         </div>
       </section>
 
-      {/* Gallery slider */}
-      {r.images && r.images.length > 0 ? (
-        <section className="site-container pt-10">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-small text-primary">{t("gallery")}</p>
-              <h2 className="mt-1 font-serif text-[28px] leading-[36px]">{r.name[l]}</h2>
-            </div>
-            <p className="hidden text-small text-ink-muted sm:block">{t("gallerySubtitle")}</p>
-          </div>
-          <GallerySlider images={r.images} locale={l} heroPriority />
-        </section>
-      ) : null}
+      <div className="site-container pt-10">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-glacier md:aspect-[21/9]">
+          <Image
+            src={resortImages[r.slug].src}
+            alt={resortImages[r.slug].alt}
+            fill
+            sizes="(max-width: 1240px) 94vw, 1176px"
+            className="object-cover"
+          />
+        </div>
+      </div>
 
       {/* Highlights + best for */}
       <section className="site-container py-12">
@@ -235,7 +247,7 @@ export default async function ResortPage({
             </ul>
           </div>
           <aside className="rounded-lg border border-line bg-surface-raised p-5">
-            <p className="text-small text-primary">{t("bestFor")}</p>
+            <p className="text-small text-ink-muted">{t("bestFor")}</p>
             <p className="mt-2 text-ink">{bestFor}</p>
             {resortPrice && resortPrice.liftPassDayGel > 0 ? (
               <div className="mt-5 border-t border-line pt-4">
@@ -257,26 +269,26 @@ export default async function ResortPage({
                 <h2 className="font-serif text-[24px] leading-[32px]">{t("terrainSplit")}</h2>
                 <dl className="mt-4 grid grid-cols-3 gap-3">
                   {r.terrain.beginner !== undefined ? (
-                    <TerrainStat label={t("beginner")} value={`${r.terrain.beginner}%`} tone="open" />
+                    <TerrainStat label={t("beginner")} value={`${r.terrain.beginner}%`} />
                   ) : null}
                   {r.terrain.intermediate !== undefined ? (
-                    <TerrainStat label={t("intermediate")} value={`${r.terrain.intermediate}%`} tone="limited" />
+                    <TerrainStat label={t("intermediate")} value={`${r.terrain.intermediate}%`} />
                   ) : null}
                   {r.terrain.advanced !== undefined ? (
-                    <TerrainStat label={t("advanced")} value={`${r.terrain.advanced}%`} tone="closed" />
+                    <TerrainStat label={t("advanced")} value={`${r.terrain.advanced}%`} />
                   ) : null}
                 </dl>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-small">
                   {r.longestRunKm ? (
                     <div className="rounded-md border border-line bg-surface-raised p-3">
                       <dt className="text-ink-muted">{t("longestRun")}</dt>
-                      <dd className="mt-1 font-serif text-[22px] leading-[28px] tabular">{r.longestRunKm} km</dd>
+                      <dd className="mt-1 font-serif text-[22px] leading-[28px] tabular">{tr("distance", { km: r.longestRunKm })}</dd>
                     </div>
                   ) : null}
                   {r.verticalDropM ? (
                     <div className="rounded-md border border-line bg-surface-raised p-3">
                       <dt className="text-ink-muted">{t("verticalDrop")}</dt>
-                      <dd className="mt-1 font-serif text-[22px] leading-[28px] tabular">{r.verticalDropM} m</dd>
+                      <dd className="mt-1 font-serif text-[22px] leading-[28px] tabular">{t("metres", { n: r.verticalDropM })}</dd>
                     </div>
                   ) : null}
                 </dl>
@@ -295,11 +307,11 @@ export default async function ResortPage({
                       <span>
                         {lift.name}
                         <span className="ml-2 text-ink-muted">
-                          · {lift.kind.replace("_", " ")}
+                          {categoryName(lift.kind, l)}
                         </span>
                       </span>
                       <span className="tabular text-ink-muted">
-                        {lift.capacity ? `${lift.capacity}/h` : ""}
+                        {lift.capacity ? t("perHour", { n: lift.capacity }) : ""}
                         {lift.hours ? ` · ${lift.hours}` : ""}
                       </span>
                     </li>
@@ -320,7 +332,7 @@ export default async function ResortPage({
                 key={b.key}
                 className="rounded-xl border border-line bg-surface p-6"
               >
-                <p className="text-small text-primary">{b.title}</p>
+                <p className="text-small text-ink-muted">{b.title}</p>
                 <p className="mt-2 text-ink leading-[1.65]">{b.body}</p>
               </article>
             ))}
@@ -329,16 +341,16 @@ export default async function ResortPage({
       ) : null}
 
       {/* YouTube videos */}
-      {r.videos && r.videos.length > 0 ? (
+      {videos.length > 0 ? (
         <section className="border-t border-line bg-surface-raised py-12">
           <div className="site-container">
             <div className="mb-6 flex items-end justify-between gap-4">
               <div>
-                <p className="text-small text-primary">{t("videos")}</p>
+                <p className="text-small text-ink-muted">{t("videos")}</p>
                 <h2 className="mt-1 font-serif text-[28px] leading-[36px]">{t("videosSubtitle", { name: r.name[l] })}</h2>
               </div>
             </div>
-            <ResortVideos videos={r.videos} locale={l} />
+            <ResortVideos videos={videos} locale={l} />
           </div>
         </section>
       ) : null}
@@ -352,12 +364,12 @@ export default async function ResortPage({
           </div>
           {r.parkingNote ? (
             <aside className="rounded-lg border border-line bg-surface p-5">
-              <p className="text-small text-primary">{t("parking")}</p>
+              <p className="text-small text-ink-muted">{t("parking")}</p>
               <p className="mt-2 text-ink">{r.parkingNote[l]}</p>
             </aside>
           ) : (
             <aside className="rounded-lg border border-line bg-surface p-5">
-              <p className="text-small text-primary">{t("coordinates")}</p>
+              <p className="text-small text-ink-muted">{t("coordinates")}</p>
               <p className="mt-2 tabular text-ink">{r.lat.toFixed(4)}, {r.lng.toFixed(4)}</p>
               <p className="mt-2 text-small text-ink-muted">{t("pinNote")}</p>
             </aside>
@@ -389,10 +401,10 @@ export default async function ResortPage({
               <THead>
                 <TR>
                   <TH>{t("fromCol")}</TH>
-                  <TH>{t("distance")}</TH>
-                  <TH>{t("time")}</TH>
-                  <TH align="right">{t("fromCol")}</TH>
-                  <TH>{" "}</TH>
+                  <TH align="right">{t("distance")}</TH>
+                  <TH align="right">{t("time")}</TH>
+                  <TH align="right">{tr("price")}</TH>
+                  <TH><span className="sr-only">{t("book")}</span></TH>
                 </TR>
               </THead>
               <tbody>
@@ -401,8 +413,8 @@ export default async function ResortPage({
                   return (
                     <TR key={rt.slug}>
                       <TD>{rt.from[l]}</TD>
-                      <TD align="right">{rt.distanceKm} km</TD>
-                      <TD align="right">{Math.round(rt.durationMin / 15) * 15}m</TD>
+                      <TD align="right">{tr("distance", { km: rt.distanceKm })}</TD>
+                      <TD align="right">{tr("hours", { h: rt.durationMin / 60 })}</TD>
                       <TD align="right">
                         {from ? (
                           <>
@@ -414,7 +426,7 @@ export default async function ResortPage({
                         ) : "—"}
                       </TD>
                       <TD align="right">
-                        <Link href={`/transfers/${rt.slug}` as never} className="text-small text-primary hover:underline">
+                        <Link href={`/transfers/${rt.slug}` as never} className="text-small text-link hover:underline">
                           {t("book")}
                         </Link>
                       </TD>
@@ -435,7 +447,7 @@ export default async function ResortPage({
             {resortPlaces.slice(0, 3).map((p) => (
               <Link key={p.slug} href={`/things-to-do/${r.slug}/${p.slug}` as never} className="group">
                 <Card interactive className="h-full">
-                  <p className="text-small text-primary">{p.category}</p>
+                  <p className="text-small text-ink-muted">{categoryName(p.category, l)}</p>
                   <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">{p.name[l]}</h3>
                   <p className="mt-2 line-clamp-2 text-small text-ink-muted">{p.description[l]}</p>
                   {p.priceFromGel ? <div className="mt-4"><Price gel={p.priceFromGel} from /></div> : null}
@@ -460,7 +472,7 @@ export default async function ResortPage({
               {resortEvents.map((e) => (
                 <Link key={e.slug} href={`/events/${e.slug}` as never} className="group">
                   <Card interactive className="h-full">
-                    <p className="text-small text-primary tabular">
+                    <p className="text-small text-ink-muted tabular">
                       {fmt.dateTime(new Date(e.startsAt), { day: "numeric", month: "long", weekday: "short" })}
                     </p>
                     <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">{e.title[l]}</h3>
@@ -479,7 +491,7 @@ export default async function ResortPage({
           <h2 className="mb-6 font-serif text-[28px] leading-[36px]">{t("fromNews")}</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {resortArticles.slice(0, 6).map((a) => (
-              <Link key={a.slug} href={`/journal/${a.slug}` as never} className="group">
+              <Link key={a.slug} href={`/${a.template === "qa" ? "answers" : "journal"}/${a.slug}` as never} className="group">
                 <Card interactive className="flex h-full flex-col overflow-hidden !p-0">
                   {a.cover ? (
                     <div className="relative aspect-[16/9] w-full overflow-hidden">
@@ -494,7 +506,7 @@ export default async function ResortPage({
                   ) : null}
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-center gap-2 text-small">
-                      <span className="text-primary">{a.category}</span>
+                      <span className="text-ink-muted">{categoryName(a.category, l)}</span>
                       {a.isAlert ? <StatusPill status="closed" label={t("alert")} /> : null}
                       <span className="ml-auto tabular text-ink-muted">
                         {fmt.dateTime(new Date(a.publishedAt), { day: "numeric", month: "short" })}
@@ -511,7 +523,7 @@ export default async function ResortPage({
       ) : null}
 
       {/* Related */}
-      <RelatedStrip items={relatedForResort(r.slug, l)} title={`More for ${r.name[l]}`} />
+      <RelatedStrip items={await relatedForResort(r.slug, l)} title={t("more", { name: r.name[l] })} />
 
       {/* CTA */}
       <section className="border-y border-line bg-glacier text-snow">
@@ -532,21 +544,17 @@ export default async function ResortPage({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-small text-white/60">{label}</div>
+      <div className="text-small text-white/75">{label}</div>
       <div className="mt-0.5 font-serif text-[20px] leading-[28px] tabular text-snow">{value}</div>
     </div>
   );
 }
 
-function TerrainStat({ label, value, tone }: { label: string; value: string; tone: "open" | "limited" | "closed" }) {
-  const bar = tone === "open" ? "bg-status-open" : tone === "limited" ? "bg-status-limited" : "bg-status-closed";
+function TerrainStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border border-line bg-surface-raised p-3">
-      <div className="flex items-center justify-between">
-        <span className="text-small text-ink-muted">{label}</span>
-        <span className="font-serif text-[20px] leading-[26px] tabular">{value}</span>
-      </div>
-      <div className={`mt-2 h-1 rounded-full ${bar}`} style={{ width: value }} />
+      <dt className="text-small text-ink-muted">{label}</dt>
+      <dd className="mt-1 font-serif text-[20px] leading-[26px] tabular">{value}</dd>
     </div>
   );
 }

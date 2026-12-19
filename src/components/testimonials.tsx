@@ -70,7 +70,7 @@ export function Testimonials({
   if (reviews.length === 0) {
     return (
       <section className="site-container py-16">
-        <p className="text-small text-primary">{s.kicker}</p>
+        <p className="text-small text-ink-muted">{s.kicker}</p>
         <h2 className="mt-1 font-serif text-[28px] leading-[36px] md:text-[32px] md:leading-[40px]">
           {s.titleWithoutRating}
         </h2>
@@ -87,7 +87,7 @@ export function Testimonials({
     >
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <p className="text-small text-primary">{s.kicker}</p>
+          <p className="text-small text-ink-muted">{s.kicker}</p>
           <h2 className="mt-1 font-serif text-[28px] leading-[36px] md:text-[32px] md:leading-[40px]">
             {rating
               ? s.titleWithRating(rating.count, rating.value)
