@@ -11,6 +11,7 @@
 }
 
 @theme inline {
+  --color-link: var(--link);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
@@ -68,6 +69,15 @@
   --container-site: var(--container);
 }
 
+/* Text links. Ice on white is 4.46:1, just under AA, so light mode uses glacier. */
+:root { --link: var(--gw-glacier); }
+:root[data-theme="dark"] { --link: var(--primary); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --link: var(--primary); }
+}
+
+h1, h2, h3 { overflow-wrap: break-word; }
+
 /* Focus ring — WCAG 2.2 AA. Never rely on outline: none anywhere. */
 :where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
   outline: 2px solid var(--primary-hover);
@@ -77,6 +87,11 @@
 
 :lang(ka) {
   line-height: 1.65;
+}
+/* 1.65 is for reading text; headings and controls need to hold together. */
+:lang(ka):is(h1, h2, h3, .font-serif),
+:lang(ka):is(h1, h2, h3, .font-serif) :lang(ka) {
+  line-height: 1.32;
 }
 
 .tabular {
@@ -92,80 +107,12 @@
   animation: gw-rise var(--dur-base) var(--ease) both;
 }
 
-/* Horizontal marquee for the activity ticker */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-/* Falling snow — vertical drift with a subtle horizontal wander. */
-@keyframes gw-snow {
-  0%   { transform: translate3d(0, -10vh, 0); opacity: 0; }
-  8%   { opacity: var(--gw-flake-opacity, 0.5); }
-  92%  { opacity: var(--gw-flake-opacity, 0.5); }
-  100% { transform: translate3d(var(--gw-drift, 0), 110vh, 0); opacity: 0; }
-}
-
-/* Gondola cabins glide along the cable in the hero scene */
-@keyframes gw-gondola-along {
-  0%   { transform: translate(620px, 302px); }
-  100% { transform: translate(1040px, 352px); }
-}
-@keyframes gw-gondola-along-back {
-  0%   { transform: translate(1040px, 352px); }
-  100% { transform: translate(620px, 302px); }
-}
-.gw-gondola-1 { animation: gw-gondola-along 22s linear infinite; }
-.gw-gondola-2 { animation: gw-gondola-along-back 22s linear infinite; animation-delay: -11s; }
-
-/* Distant skier glides down the slope on a loop */
-@keyframes gw-skier-glide {
-  0%   { transform: translate(0, 0); opacity: 0; }
-  10%  { opacity: 1; }
-  90%  { opacity: 1; }
-  100% { transform: translate(60px, 110px); opacity: 0; }
-}
-.gw-skier { animation: gw-skier-glide 9s ease-in infinite; transform-origin: center; }
-
-@media (prefers-reduced-motion: reduce) {
-  .gw-gondola-1, .gw-gondola-2, .gw-skier { animation: none !important; }
-}
-
-/* Modern button glow — dawn-tinted, subtle */
-.gw-glow-cta {
-  box-shadow: 0 10px 30px -12px rgba(217, 132, 54, 0.55), 0 2px 0 0 rgba(255, 255, 255, 0.08) inset;
-}
-.gw-glow-cta:hover {
-  box-shadow: 0 16px 40px -14px rgba(217, 132, 54, 0.7), 0 2px 0 0 rgba(255, 255, 255, 0.12) inset;
-}
-
-/* Unified hover kit — apply .gw-lift to any card / anchor for a
-   consistent lift + border-tint + soft shadow response. */
+/* Cards and rows answer a hover with their border only. */
 .gw-lift {
-  transition:
-    transform 220ms var(--ease),
-    box-shadow 220ms var(--ease),
-    border-color 220ms var(--ease),
-    background-color 220ms var(--ease);
-  will-change: transform;
+  transition: border-color var(--dur-fast) var(--ease);
 }
 .gw-lift:hover {
-  transform: translateY(-3px);
   border-color: var(--primary);
-  box-shadow: 0 18px 40px -22px rgba(14, 22, 32, 0.35), 0 2px 0 0 rgba(255, 255, 255, 0.6) inset;
-}
-:root[data-theme="dark"] .gw-lift:hover {
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6), 0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
-}
-
-/* Image zoom inside a hovered ancestor with .group */
-.gw-zoom {
-  transition: transform 500ms var(--ease), filter 300ms var(--ease);
-  will-change: transform;
-}
-.group:hover .gw-zoom {
-  transform: scale(1.06);
-  filter: saturate(115%);
 }
 
 /* Underline slide for inline links */
@@ -183,33 +130,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gw-lift, .gw-zoom, .gw-underline { transition: none !important; }
-  .gw-lift:hover { transform: none !important; }
-  .group:hover .gw-zoom { transform: none !important; }
-}
-
-/* Glass surface used on the hero booking widget */
-.gw-glass {
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: saturate(130%) blur(10px);
-  -webkit-backdrop-filter: saturate(130%) blur(10px);
-}
-
-/* Scroll-in reveal — cards drift up + fade as they enter viewport */
-@keyframes gw-reveal {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.gw-reveal {
-  animation: gw-reveal 400ms var(--ease) both;
-  animation-timeline: view();
-  animation-range: entry 5% cover 30%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gw-rise,
-  .gw-reveal { animation: none !important; }
-  [class*="animate-"] { animation: none !important; }
+  .gw-lift, .gw-underline { transition: none !important; }
+  .gw-rise { animation: none !important; }
 }
 
 /* Site-wide utility: content section padding. */

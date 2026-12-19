@@ -28,8 +28,8 @@ export default async function BookingsAdmin({ searchParams }: { searchParams: Pr
             </summary>
             <div className="grid gap-6 border-t border-line p-5 lg:grid-cols-2">
               <dl className="grid grid-cols-2 gap-3 text-small">
-                <Row label="ტელეფონი"><a className="text-primary" href={`tel:${b.phone}`}>{b.phone}</a></Row>
-                <Row label="ელფოსტა"><a className="text-primary" href={`mailto:${b.email}`}>{b.email}</a></Row>
+                <Row label="ტელეფონი"><a className="text-link" href={`tel:${b.phone}`}>{b.phone}</a></Row>
+                <Row label="ელფოსტა"><a className="text-link" href={`mailto:${b.email}`}>{b.email}</a></Row>
                 <Row label="მანქანის კლასი">{VEHICLE_CLASS[b.vehicleClass]}</Row>
                 <Row label="მგზავრები">{b.pax}</Row>
                 <Row label="ბარგი / თხილამური">{b.luggage} / {b.skiCount}</Row>

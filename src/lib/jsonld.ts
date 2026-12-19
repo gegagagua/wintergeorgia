@@ -1,3 +1,5 @@
+import { company } from "@/config/company";
+import { sectionName } from "./section-names";
 import { localeUrl, siteUrl } from "./site";
 import type { Locale } from "@/i18n/routing";
 
@@ -10,7 +12,7 @@ export function organizationLd(): Json {
     name: "georgiawinter",
     url: siteUrl(),
     logo: `${siteUrl()}/favicon.svg`,
-    sameAs: [],
+    sameAs: Object.values(company.socials).filter(Boolean),
   };
 }
 
@@ -22,14 +24,6 @@ export function webSiteLd(locale: Locale): Json {
     url: localeUrl(locale, "/"),
     inLanguage: locale,
     publisher: { "@type": "Organization", name: "georgiawinter" },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${localeUrl(locale, "/transfers")}?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 
@@ -43,7 +37,7 @@ export function breadcrumbLd(
     itemListElement: items.map((item, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
-      name: item.name,
+      name: sectionName(item, locale),
       item: localeUrl(locale, item.path),
     })),
   };

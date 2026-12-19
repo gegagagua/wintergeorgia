@@ -14,12 +14,12 @@ const U = (id: string, w = 1200, h = 800) =>
 
 export const resortImages: Record<ResortSlug, { src: string; alt: string; blur?: string }> = {
   gudauri: {
-    src: U("1551698618-1dfe5d97d256"),
-    alt: "Snow-covered ridges of Gudauri with a lone skier",
+    src: "/routes/tbilisi-gudauri.jpg",
+    alt: "Chair lifts and snowy slopes at Gudauri",
   },
   bakuriani: {
-    src: U("1517299321609-52687d1bc55a"),
-    alt: "Chalet village at Bakuriani with snow-covered pines",
+    src: "/routes/tbilisi-bakuriani.jpg",
+    alt: "Bakuriani village below snowy forested mountains",
   },
   tetnuldi: {
     src: "/routes/mestia-tetnuldi.jpg",
@@ -34,8 +34,8 @@ export const resortImages: Record<ResortSlug, { src: string; alt: string; blur?:
     alt: "Fresh powder tracks across a Georgian slope",
   },
   kazbegi: {
-    src: U("1519681393784-d120267933ba"),
-    alt: "Mount Kazbek towering over Stepantsminda",
+    src: "/routes/tbilisi-kazbegi.jpg",
+    alt: "Gergeti Trinity Church with snow-covered Mount Kazbek behind",
   },
 };
 

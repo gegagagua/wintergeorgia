@@ -34,7 +34,7 @@ export function LogoMark(props: SVGProps<SVGSVGElement>) {
 export function LogoLockup({ className }: { className?: string }) {
   return (
     <span className={className}>
-      <LogoMark className="mr-2 inline-block h-6 w-8 align-[-4px] text-ice dark:text-primary" />
+      <LogoMark className="mr-2 inline-block h-[22px] w-[28px] align-[-4px] text-ice" />
       <span className="font-sans text-[17px] tracking-tight">
         <span className="font-bold">georgia</span>
         <span className="font-light">winter</span>

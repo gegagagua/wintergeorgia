@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { and, eq, gte, inArray, isNull, ne, or } from "drizzle-orm";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -9,6 +10,7 @@ import { roads } from "@/content/roads";
 import { updateBooking } from "@/lib/booking-store";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { CONDITIONS_TAG } from "@/lib/conditions";
+import { pingPaths } from "@/lib/indexnow";
 import { tbilisiDate } from "@/lib/dates";
 
 const CLASSES = ["shared", "sedan", "minivan", "suv4x4"] as const;
@@ -174,6 +176,8 @@ export async function saveRoute(form: FormData) {
   });
   await audit("update", "route", r.id, { ...r, prices: prices.data });
   publishCatalog();
+  const [saved] = await db.select({ slug: routes.slug }).from(routes).where(eq(routes.id, r.id));
+  if (saved && r.active) after(() => pingPaths([`/transfers/${saved.slug}`, "/transfers", "/prices"]));
   done("routes");
 }
 
@@ -307,6 +311,7 @@ export async function saveRoadStatus(form: FormData) {
   });
   await audit("update", "road", undefined, { ...parsed.data, affected: affected.map((b) => b.ref) });
   publishConditions();
+  after(() => pingPaths(["/road-status", "/snow-report"]));
   done("road-status");
 }
 
@@ -333,5 +338,6 @@ export async function saveSnow(form: FormData) {
   await db.insert(schema.snowReports).values({ ...report, resortId: row.id, source: "operator" });
   await audit("create", "snow_report", row.id, parsed.data);
   publishConditions();
+  after(() => pingPaths(["/road-status", "/snow-report"]));
   done("road-status");
 }

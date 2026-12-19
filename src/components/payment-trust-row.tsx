@@ -60,7 +60,7 @@ export function PaymentTrustRow({ locale, compact, tone = "light", className }: 
 
   return (
     <section
-      aria-label="Payment and refund trust information"
+      aria-label={s.cancel}
       className={cn(
         "rounded-lg border p-4 text-small md:p-5",
         dark
@@ -69,11 +69,12 @@ export function PaymentTrustRow({ locale, compact, tone = "light", className }: 
         className,
       )}
     >
+      {payments.cardsLive ? (<>
       <div className={cn("flex flex-wrap items-center gap-3", compact ? "md:gap-4" : "md:gap-5")}>
         <div className="flex items-center gap-2">
           <Lock
             aria-hidden="true"
-            className={cn("h-4 w-4", dark ? "text-dawn-soft" : "text-primary")}
+            className={cn("h-4 w-4", dark ? "text-dawn-soft" : "text-link")}
             strokeWidth={1.75}
           />
           <span className={cn("tabular", dark ? "text-white/85" : "text-ink")}>
@@ -104,18 +105,19 @@ export function PaymentTrustRow({ locale, compact, tone = "light", className }: 
       >
         {payments.secure3dsNote[locale]}
       </p>
+      </>) : null}
 
       {!compact ? (
         <ul
           className={cn(
-            "mt-3 grid gap-2 border-t pt-3 text-small md:grid-cols-2",
-            dark ? "border-white/10" : "border-line",
+            "grid gap-2 text-small md:grid-cols-2",
+            payments.cardsLive && (dark ? "mt-3 border-t border-white/10 pt-3" : "mt-3 border-t border-line pt-3"),
           )}
         >
           <li className="flex items-start gap-2">
             <RotateCcw
               aria-hidden="true"
-              className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", dark ? "text-dawn-soft" : "text-primary")}
+              className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", dark ? "text-dawn-soft" : "text-link")}
               strokeWidth={1.75}
             />
             <span>
@@ -126,7 +128,7 @@ export function PaymentTrustRow({ locale, compact, tone = "light", className }: 
           <li className="flex items-start gap-2">
             <ShieldCheck
               aria-hidden="true"
-              className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", dark ? "text-dawn-soft" : "text-primary")}
+              className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", dark ? "text-dawn-soft" : "text-link")}
               strokeWidth={1.75}
             />
             <span>
@@ -140,9 +142,9 @@ export function PaymentTrustRow({ locale, compact, tone = "light", className }: 
       <p className="mt-3">
         <Link
           href="/cancellation"
-          className={cn("underline-offset-4 hover:underline", dark ? "text-dawn-soft" : "text-primary")}
+          className={cn("underline-offset-4 hover:underline", dark ? "text-dawn-soft" : "text-link")}
         >
-          {s.cancelLink} →
+          {s.cancelLink}
         </Link>
       </p>
     </section>

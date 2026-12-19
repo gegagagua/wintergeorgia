@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PlacesFilters } from "@/components/places-filters";
 import { findResort, resorts } from "@/content/resorts";
 import { places } from "@/content/places";
+import { categoryName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -51,6 +52,7 @@ export default async function ThingsResort({
   const r = findResort(resort);
   if (!r) notFound();
 
+  const t = await getTranslations("pages");
   const sp = await searchParams;
   const category = str(sp.category) ?? "all";
   const q = str(sp.q) ?? "";
@@ -83,23 +85,23 @@ export default async function ThingsResort({
         { name: "Things to do", path: "/things-to-do" },
         { name: r.name[l] },
       ]} />
-      <SectionHeader kicker={r.region} title={`Things to do in ${r.name[l]}`} action={<LinkButton href={`/transfers`} variant="cta" size="sm">Book a transfer</LinkButton>} />
+      <SectionHeader as="h1" title={t("thingsIn", { name: r.name[l] })} action={<LinkButton href="/transfers" variant="cta" size="sm">{t("ctaTitle")}</LinkButton>} />
 
       <PlacesFilters category={category} q={q} />
 
       {list.length === 0 ? (
-        <EmptyState title="No matches" description="Try clearing the search or picking another category." />
+        <EmptyState title={t("noMatches")} description={t("noMatchesBody")} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {list.map((p) => (
             <Link key={p.slug} href={`/things-to-do/${r.slug}/${p.slug}` as never} className="group">
               <Card interactive className="h-full">
-                <p className="text-small text-primary">{p.category}</p>
+                <p className="text-small text-ink-muted">{categoryName(p.category, l)}</p>
                 <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">{p.name[l]}</h3>
                 <p className="mt-2 line-clamp-2 text-small text-ink-muted">{p.description[l]}</p>
                 <div className="mt-4 flex items-end justify-between">
-                  {p.priceFromGel ? <Price gel={p.priceFromGel} from /> : <span className="text-small text-ink-muted">Contact for price</span>}
-                  <span className="text-small text-primary">Details →</span>
+                  {p.priceFromGel ? <Price gel={p.priceFromGel} from /> : <span className="text-small text-ink-muted">{t("askPrice")}</span>}
+                  <span className="text-small text-link">{t("details")}</span>
                 </div>
               </Card>
             </Link>

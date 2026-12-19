@@ -7,7 +7,6 @@ import { getRoads } from "@/lib/conditions";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/metadata";
 import { RESTRICTION_KEY } from "@/lib/restrictions";
-import { localePath } from "@/lib/site";
 import type { Locale } from "@/i18n/routing";
 
 export const revalidate = 900;
@@ -62,7 +61,7 @@ export default async function RoadStatusPage({ params }: Props) {
       </ul>
       <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-lg border border-line bg-surface-raised p-6 sm:flex-row sm:items-center">
         <p>{t("bookNote")}</p>
-        <LinkButton href={localePath(l, "/transfers")} variant="cta">{t("book")}</LinkButton>
+        <LinkButton href="/transfers" variant="cta">{t("book")}</LinkButton>
       </div>
     </div>
   );

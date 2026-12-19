@@ -12,6 +12,7 @@ import { findResort } from "@/content/resorts";
 import { getRoute } from "@/lib/catalog";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForArticle } from "@/lib/related";
+import { categoryName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, newsArticleLd, faqLd, qaPageLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -114,7 +115,7 @@ export default async function ArticlePage({
         />
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 text-small">
-            <span className="text-primary">{template === "qa" ? "Q&A" : template}</span>
+            <span className="text-link">{template === "qa" ? "Q&A" : template}</span>
             {a.isAlert ? <StatusPill status="closed" label="Alert" /> : null}
             {a.draft ? (
               <span className="rounded-pill border border-status-limited/40 bg-status-limited/10 px-2 py-0.5 text-status-limited">
@@ -155,7 +156,7 @@ export default async function ArticlePage({
 
           {a.targetQuery ? (
             <p className="mt-3 text-small text-ink-muted">
-              <span className="text-primary">Target query:</span>{" "}
+              <span className="text-link">Target query:</span>{" "}
               <span className="tabular">{a.targetQuery}</span>
             </p>
           ) : null}
@@ -267,8 +268,8 @@ export default async function ArticlePage({
                   className="group"
                 >
                   <Card interactive className="h-full">
-                    <p className="text-small text-primary">
-                      {x.template ?? x.category}
+                    <p className="text-small text-ink-muted">
+                      {categoryName(x.category, l)}
                     </p>
                     <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">
                       {x.title[l]}

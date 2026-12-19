@@ -26,7 +26,7 @@ export function RelatedStrip({
                 className="group block rounded-lg border border-line bg-surface-raised p-4 hover:border-primary-hover"
               >
                 {i.kicker ? (
-                  <p className="text-small text-primary">{i.kicker}</p>
+                  <p className="text-small text-ink-muted">{i.kicker}</p>
                 ) : null}
                 <p className="mt-1 font-serif text-[18px] leading-[26px] group-hover:text-primary">
                   {i.title}

@@ -7,12 +7,13 @@ import { AttributionCapture } from "@/components/attribution-capture";
 import { PageViewBeacon } from "@/components/page-view-beacon";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { MuiProvider } from "@/mui/provider";
+import { MessengerButton } from "@/components/messenger-button";
 import { themeInitScript } from "@/components/theme-toggle";
 import { organizationLd, webSiteLd, localBusinessLd } from "@/lib/jsonld";
 import { company } from "@/config/company";
 import { aggregateRating } from "@/config/reviews";
 import { sans, serif } from "@/lib/fonts";
+import { OG_LOCALE } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 import { routing, isRtl, type Locale } from "@/i18n/routing";
 import "../globals.css";
@@ -46,8 +47,8 @@ export async function generateMetadata({
       description: t("tagline"),
       url: path,
       siteName: "georgiawinter",
-      locale,
-      alternateLocale: routing.locales.filter((l) => l !== locale),
+      locale: OG_LOCALE[locale as Locale],
+      alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
       type: "website",
       images: [`/api/og/home?locale=${locale}`],
     },
@@ -56,6 +57,11 @@ export async function generateMetadata({
       title: t("name"),
       description: t("tagline"),
       images: [`/api/og/home?locale=${locale}`],
+    },
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION,
+      yandex: process.env.YANDEX_VERIFICATION,
+      ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
     },
     icons: {
       icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
@@ -77,6 +83,9 @@ export default async function LocaleLayout({
   const typedLocale = locale as Locale;
   setRequestLocale(typedLocale);
   const messages = await getMessages();
+  // Only what client components read; everything else stays on the server.
+  const { nav, quickBook, subscribe, theme, forms, pages, locale: localeNames } = messages;
+  const clientPages = { errorTitle: pages.errorTitle, errorBody: pages.errorBody, retry: pages.retry, home: pages.home };
 
   return (
     <html
@@ -109,14 +118,13 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="bg-bg text-ink antialiased">
-        <NextIntlClientProvider messages={messages}>
-          <MuiProvider>
+        <NextIntlClientProvider messages={{ nav, quickBook, subscribe, theme, forms, pages: clientPages, locale: localeNames }}>
             <div className="flex min-h-screen flex-col">
               <a
                 href="#main"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:text-white"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:text-night"
               >
-                Skip to content
+                {messages.nav.skip}
               </a>
               <Header />
               <main id="main" className="flex-1">
@@ -124,10 +132,10 @@ export default async function LocaleLayout({
               </main>
               <Footer />
             </div>
+            <MessengerButton />
             <Analytics />
             <AttributionCapture />
             <PageViewBeacon />
-          </MuiProvider>
         </NextIntlClientProvider>
       </body>
     </html>

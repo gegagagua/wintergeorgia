@@ -40,7 +40,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={t("toggle")}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-line text-ink transition-colors hover:border-primary-hover"
+      className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-sm border border-line text-ink transition-colors hover:border-primary-hover"
     >
       {mounted && theme === "dark" ? (
         <Sun className="h-4 w-4" strokeWidth={1.75} />

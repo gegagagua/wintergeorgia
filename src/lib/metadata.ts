@@ -7,6 +7,15 @@ import { localePath, siteUrl } from "./site";
  * helper simply omits the field if the env var is unset so Vercel can
  * provision them without a code change.
  */
+export const OG_LOCALE: Record<Locale, string> = { en: "en_US", ru: "ru_RU", ka: "ka_GE" };
+
+/** Cut at a word, so a description never ends halfway through one. */
+export function clip(text: string, max = 160): string {
+  if (text.length <= max) return text;
+  const head = text.slice(0, max - 1);
+  return `${head.slice(0, head.lastIndexOf(" ")).replace(/[\s,.;:—–-]+$/, "")}…`;
+}
+
 const TWITTER_SITE = process.env.GW_TWITTER_SITE ?? undefined; // e.g. "@georgiawinter"
 const TWITTER_CREATOR = process.env.GW_TWITTER_CREATOR ?? undefined;
 const FB_PUBLISHER = process.env.GW_FACEBOOK_PUBLISHER ?? undefined; // facebook page URL
@@ -25,7 +34,7 @@ export function pageMetadata({
   locale,
   path,
   title,
-  description,
+  description: fullDescription,
   ogTitle,
   ogKicker,
   ogImage,
@@ -60,6 +69,7 @@ export function pageMetadata({
   section?: string;
   tags?: string[];
 }): Metadata {
+  const description = clip(fullDescription);
   const canonical = localePath(locale, path);
   const languages = Object.fromEntries(
     routing.locales.map((l) => [l, localePath(l as Locale, path)]),
@@ -79,8 +89,8 @@ export function pageMetadata({
     description,
     url: canonical,
     siteName: "georgiawinter",
-    locale,
-    alternateLocale: routing.locales.filter((l) => l !== locale),
+    locale: OG_LOCALE[locale],
+    alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
     images: [image],
   };
 

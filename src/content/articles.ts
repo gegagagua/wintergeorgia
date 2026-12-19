@@ -71,30 +71,6 @@ const seedArticles: Article[] = [
     publishedAt: "2026-07-12T09:00:00Z",
   },
   {
-    slug: "jvari-pass-closed-avalanche",
-    locale: "all",
-    title: {
-      en: "Alert: Jvari Pass closed — avalanche risk",
-      ru: "Оповещение: Крестовый перевал закрыт — лавинная опасность",
-      ka: "შეტყობინება: ჯვრის უღელტეხილი დაკეტილია — ზვავის რისკი",
-    },
-    excerpt: {
-      en: "Closed both directions until the morning inspection. All Gudauri transfers today are being rescheduled or refunded automatically.",
-      ru: "Закрыт в обе стороны до утренней проверки. Все сегодняшние трансферы в Гудаури автоматически переносятся или возвращаются.",
-      ka: "დაკეტილია ორივე მიმართულებით დილის შემოწმებამდე. დღევანდელი ყველა გუდაურის ტრანსფერი ავტომატურად გადაინაცვლებს ან დაბრუნდება.",
-    },
-    body: {
-      en: "The Roads Department closed the Jvari Pass at 14:00 today after fresh avalanche activity above Kobi. Reopen decision at 08:00 tomorrow after the morning inspection.\n\nIf you have a booking with georgiawinter for today or tomorrow morning, we have already emailed and WhatsApped the two options: reschedule (no fee) or full refund (no fee). No action needed from you if you take the refund.",
-      ru: "Дорожный департамент закрыл Крестовый перевал в 14:00 сегодня из-за свежего лавинного схода выше Коби. Решение об открытии — в 08:00 завтра после утренней проверки.\n\nЕсли у вас бронирование в georgiawinter на сегодня или завтра до обеда, мы уже отправили письмо и WhatsApp с двумя опциями: перенос (бесплатно) или полный возврат (бесплатно). Для возврата ничего делать не нужно.",
-      ka: "საგზაო დეპარტამენტმა ჯვრის უღელტეხილი დღეს 14:00-ზე დახურა კობის ზემოთ ახალი ზვავური აქტივობის გამო. გახსნის გადაწყვეტილება ხვალ 08:00-ზე დილის შემოწმების შემდეგ.\n\nთუ georgiawinter-ში დაჯავშნა გაქვთ დღეს ან ხვალ დილას, უკვე გამოვგზავნეთ იმეილი და WhatsApp ორი ვარიანტით: გადაწევა (უფასოდ) ან სრული დაბრუნება (უფასოდ). დაბრუნებისთვის აქტიური მოქმედება არ სჭირდება.",
-    },
-    category: "alert",
-    author: "georgiawinter operations",
-    publishedAt: "2026-09-28T11:12:00Z",
-    isAlert: true,
-    resort: "gudauri",
-  },
-  {
     slug: "gudauri-new-kobi-gondola-section",
     locale: "all",
     title: {

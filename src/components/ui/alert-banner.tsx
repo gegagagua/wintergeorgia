@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 type Tone = "info" | "warning" | "danger";
 const tones: Record<Tone, { border: string; bg: string; icon: string; Icon: typeof Info }> = {
-  info: { border: "border-primary/30", bg: "bg-primary/5", icon: "text-primary", Icon: Info },
+  info: { border: "border-primary/30", bg: "bg-primary/5", icon: "text-link", Icon: Info },
   warning: {
     border: "border-status-limited/40",
     bg: "bg-status-limited/10",

@@ -112,7 +112,7 @@ export async function StatusBoard({
             <p
               className={cn(
                 "text-small tabular",
-                isDark ? "text-dawn-soft" : "text-primary",
+                isDark ? "text-dawn-soft" : "text-link",
               )}
             >
               {season.state === "preseason" ? sc.kicker : sc.seasonOver}
@@ -143,7 +143,7 @@ export async function StatusBoard({
                 <span className={isDark ? "text-white/85" : "text-ink"}>
                   {road.name[locale]} · {t(road.report.status)}
                 </span>
-                <span className={isDark ? "text-white/50" : "text-ink-muted"}>
+                <span className={isDark ? "text-white/75" : "text-ink-muted"}>
                   · {t("updatedAt", { when: updated(road.report.at) })}
                 </span>
               </div>
@@ -184,34 +184,41 @@ export async function StatusBoard({
           ? tc(RESTRICTION_KEY[road.report.restriction])
           : undefined,
     },
-    {
-      label: t("snow"),
-      value: snowReport ? `${snowReport.topCm} cm` : tc("noReport"),
-      meta: snowReport
-        ? `${resort.name[locale]} · +${snowReport.new24hCm} cm 24h · ${updated(snowReport.at)}`
-        : resort.name[locale],
-    },
+    snowReport
+      ? {
+          label: t("snow"),
+          value: `${snowReport.topCm} cm`,
+          meta: `${resort.name[locale]} · +${snowReport.new24hCm} cm 24h · ${updated(snowReport.at)}`,
+        }
+      : {
+          label: tc("precipTomorrow"),
+          value: weather?.days[1] ? tc("precip", { n: weather.days[1].precipMm }) : tc("noReport"),
+          meta: resort.name[locale],
+        },
     {
       label: t("temperature"),
       value: weather ? `${weather.tempC > 0 ? "+" : ""}${weather.tempC}°C` : tc("noReport"),
       meta: weather
-        ? `${resort.name[locale]} · ${tc("wind", { n: weather.windMs })} · MET Norway`
+        ? `${resort.name[locale]}, MET Norway`
         : resort.name[locale],
     },
-    {
-      label: t("lifts"),
-      value: snowReport ? `${snowReport.liftsOpen}/${snowReport.liftsTotal}` : tc("noReport"),
-      status: snowReport
-        ? snowReport.liftsOpen === 0
-          ? "closed"
-          : snowReport.liftsOpen < snowReport.liftsTotal
-            ? "limited"
-            : "open"
-        : undefined,
-      meta: snowReport
-        ? tc("reported", { when: updated(snowReport.at) })
-        : resort.name[locale],
-    },
+    snowReport
+      ? {
+          label: t("lifts"),
+          value: `${snowReport.liftsOpen}/${snowReport.liftsTotal}`,
+          status:
+            snowReport.liftsOpen === 0
+              ? "closed"
+              : snowReport.liftsOpen < snowReport.liftsTotal
+                ? "limited"
+                : "open",
+          meta: tc("reported", { when: updated(snowReport.at) }),
+        }
+      : {
+          label: tc("windCol"),
+          value: weather ? tc("windValue", { n: weather.windMs }) : tc("noReport"),
+          meta: resort.name[locale],
+        },
   ];
 
   return (
@@ -226,7 +233,7 @@ export async function StatusBoard({
         <div
           key={c.label}
           className={cn(
-            "gw-rise flex min-h-[152px] flex-col p-5 md:p-6",
+            "gw-rise flex min-h-[132px] flex-col p-5 md:p-6",
             isDark ? "bg-glacier text-snow" : "bg-surface text-ink",
           )}
           style={{ animationDelay: `${i * 130}ms` }}
@@ -234,7 +241,7 @@ export async function StatusBoard({
           <div
             className={cn(
               "text-small",
-              isDark ? "text-white/60" : "text-ink-muted",
+              isDark ? "text-white/75" : "text-ink-muted",
             )}
           >
             {c.label}
@@ -266,7 +273,7 @@ export async function StatusBoard({
           <div
             className={cn(
               "mt-auto pt-4 text-small",
-              isDark ? "text-white/55" : "text-ink-muted",
+              isDark ? "text-white/75" : "text-ink-muted",
             )}
           >
             {c.meta}

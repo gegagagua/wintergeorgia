@@ -42,7 +42,7 @@ export default async function AdminHome() {
           <span>{s.series.at(-1)?.day}</span>
         </div>
         <details className="mt-3 text-small">
-          <summary className="min-h-11 cursor-pointer py-2 text-primary">ციფრები ცხრილად</summary>
+          <summary className="min-h-11 cursor-pointer py-2 text-link">ციფრები ცხრილად</summary>
           <table className="w-full tabular">
             <thead>
               <tr className="text-left text-ink-muted">

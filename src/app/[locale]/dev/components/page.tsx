@@ -56,18 +56,18 @@ export default async function Components({ params }: { params: Promise<{ locale:
       <Group title="Card">
         <div className="grid gap-4 md:grid-cols-3">
           <Card interactive>
-            <p className="text-small text-primary">Route</p>
+            <p className="text-small text-ink-muted">Route</p>
             <h3 className="mt-1 font-serif text-[20px] leading-[28px]">Tbilisi → Gudauri</h3>
             <p className="mt-2 text-small text-ink-muted">2h 15m · Sedan or minivan</p>
             <div className="mt-4"><Price gel={160} /></div>
           </Card>
           <Card interactive>
-            <p className="text-small text-primary">Resort</p>
+            <p className="text-small text-ink-muted">Resort</p>
             <h3 className="mt-1 font-serif text-[20px] leading-[28px]">Bakuriani</h3>
             <p className="mt-2 text-small text-ink-muted">Beginner-friendly, four zones, real village.</p>
           </Card>
           <Card interactive>
-            <p className="text-small text-primary">Event</p>
+            <p className="text-small text-ink-muted">Event</p>
             <h3 className="mt-1 font-serif text-[20px] leading-[28px]">New Year in Gudauri</h3>
             <p className="mt-2 text-small text-ink-muted">Fireworks at midnight, torchlit descent 23:30.</p>
           </Card>

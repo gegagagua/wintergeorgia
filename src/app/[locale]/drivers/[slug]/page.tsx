@@ -170,7 +170,7 @@ export default async function DriverPage({
 
           {d.winterKit.length > 0 ? (
             <div className="mt-6">
-              <p className="text-small text-primary">{label.kit}</p>
+              <p className="text-small text-ink-muted">{label.kit}</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {d.winterKit.map((k) => (
                   <li
@@ -186,7 +186,7 @@ export default async function DriverPage({
 
           {servedRoutes.length > 0 ? (
             <section className="mt-8">
-              <p className="text-small text-primary">{label.routes}</p>
+              <p className="text-small text-ink-muted">{label.routes}</p>
               <ul className="mt-3 grid gap-2">
                 {servedRoutes.map((r) =>
                   r ? (

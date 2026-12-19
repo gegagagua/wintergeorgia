@@ -67,12 +67,12 @@ export default async function PlacePage({
       ]} />
       <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
         <div>
-          <p className="text-small text-primary">{p.category}</p>
+          <p className="text-small text-ink-muted">{p.category}</p>
           <h1 className="mt-1 font-serif text-[40px] leading-[48px] md:text-[52px] md:leading-[60px]">{p.name[l]}</h1>
           <p className="mt-4 text-ink">{p.description[l]}</p>
           <dl className="mt-6 grid gap-3 text-small">
             {p.hours ? <div><dt className="text-ink-muted">Hours</dt><dd className="mt-0.5">{p.hours[l]}</dd></div> : null}
-            <div><dt className="text-ink-muted">Phone</dt><dd className="mt-0.5"><a href={`tel:${p.phone}`} className="text-primary">{p.phone}</a></dd></div>
+            <div><dt className="text-ink-muted">Phone</dt><dd className="mt-0.5"><a href={`tel:${p.phone}`} className="text-link">{p.phone}</a></dd></div>
             {p.tags.length > 0 ? (
               <div>
                 <dt className="text-ink-muted">Notes</dt>

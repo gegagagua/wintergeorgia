@@ -15,7 +15,7 @@ export default function GlobalNotFound() {
       </head>
       <body className="bg-bg text-ink antialiased">
         <div className="mx-auto max-w-[var(--container-site)] px-4 py-24 md:px-6">
-          <p className="text-small text-primary">404</p>
+          <p className="text-small text-link">404</p>
           <h1 className="mt-2 font-serif text-[40px] leading-[48px]">
             Off-piste — page not found.
           </h1>

@@ -1,38 +1,15 @@
 "use client";
 
-import type { ChangeEvent, ComponentProps, ReactNode } from "react";
-import TextField, { type TextFieldProps } from "@mui/material/TextField";
-import MuiCheckbox from "@mui/material/Checkbox";
-import MuiRadio from "@mui/material/Radio";
-import MuiRadioGroup from "@mui/material/RadioGroup";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import type { SxProps, Theme } from "@mui/material/styles";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type Tone = "default" | "dark";
 
-const darkInputSx: SxProps<Theme> = {
-  "& .MuiOutlinedInput-root": {
-    minHeight: 46,
-    borderRadius: "10px",
-    backgroundColor: "rgba(255,255,255,0.08)",
-    backdropFilter: "blur(8px)",
-    color: "#FFFFFF",
-    "& fieldset": { borderColor: "rgba(255,255,255,0.35)" },
-    "&:hover fieldset": { borderColor: "rgba(255,255,255,0.6)" },
-    "&.Mui-focused fieldset": { borderColor: "#FFFFFF", borderWidth: 1 },
-  },
-  "& .MuiOutlinedInput-input": {
-    color: "#FFFFFF",
-    "&::placeholder": { color: "rgba(255,255,255,0.65)", opacity: 1 },
-  },
-};
-
-const defaultInputSx: SxProps<Theme> = {
-  "& .MuiOutlinedInput-root": {
-    minHeight: 46,
-    borderRadius: "10px",
-  },
+const control =
+  "w-full rounded-sm border px-3 text-[16px] transition-colors duration-150 disabled:opacity-60";
+const toneClass: Record<Tone, string> = {
+  default: "border-line bg-surface text-ink placeholder:text-ink-muted hover:border-ink-muted",
+  dark: "border-white/35 bg-white/10 text-snow placeholder:text-white/70 hover:border-white/60",
 };
 
 export function Field({
@@ -63,79 +40,23 @@ export function Field({
   );
 }
 
-type NativeInputProps = ComponentProps<"input"> & { tone?: Tone };
-
-export function Input({
-  className,
-  min,
-  max,
-  step,
-  minLength,
-  maxLength,
-  pattern,
-  size: _size,
-  type,
-  tone = "default",
-  ...rest
-}: NativeInputProps) {
-  return (
-    <TextField
-      type={type}
-      variant="outlined"
-      size="small"
-      fullWidth
-      className={cn(className)}
-      sx={tone === "dark" ? darkInputSx : defaultInputSx}
-      slotProps={{
-        htmlInput: { min, max, step, minLength, maxLength, pattern },
-      }}
-      {...(rest as Omit<TextFieldProps, "variant" | "size" | "fullWidth" | "slotProps" | "type" | "sx">)}
-    />
-  );
+export function Input({ className, tone = "default", ...rest }: ComponentProps<"input"> & { tone?: Tone }) {
+  return <input className={cn(control, "h-[46px]", toneClass[tone], className)} {...rest} />;
 }
 
-type NativeTextareaProps = ComponentProps<"textarea">;
-
-export function Textarea({
-  className,
-  rows,
-  minLength,
-  maxLength,
-  ...rest
-}: NativeTextareaProps) {
-  return (
-    <TextField
-      variant="outlined"
-      size="small"
-      fullWidth
-      multiline
-      minRows={rows ?? 4}
-      className={cn(className)}
-      slotProps={{
-        htmlInput: { minLength, maxLength },
-      }}
-      {...(rest as unknown as Omit<TextFieldProps, "variant" | "size" | "fullWidth" | "multiline" | "minRows" | "slotProps">)}
-    />
-  );
+export function Textarea({ className, rows = 4, ...rest }: ComponentProps<"textarea">) {
+  return <textarea rows={rows} className={cn(control, "py-2", toneClass.default, className)} {...rest} />;
 }
 
-type NativeSelectProps = ComponentProps<"select">;
-
-export function Select({ className, children, size: _size, ...rest }: NativeSelectProps) {
+export function Select({ className, children, ...rest }: ComponentProps<"select">) {
   return (
-    <TextField
-      variant="outlined"
-      size="small"
-      fullWidth
-      select
-      className={cn(className)}
-      slotProps={{ select: { native: true } }}
-      {...(rest as unknown as Omit<TextFieldProps, "variant" | "size" | "fullWidth" | "select" | "slotProps" | "children">)}
-    >
+    <select className={cn(control, "h-[46px]", toneClass.default, className)} {...rest}>
       {children}
-    </TextField>
+    </select>
   );
 }
+
+const tick = "mt-[5px] h-[18px] w-[18px] shrink-0 accent-[var(--primary)]";
 
 export function RadioGroup({
   name,
@@ -151,33 +72,30 @@ export function RadioGroup({
   className?: string;
 }) {
   return (
-    <MuiRadioGroup
-      name={name}
-      value={value ?? ""}
-      onChange={(_, v) => onChange?.(v)}
-      className={cn("grid gap-2", className)}
-    >
-      {options.map((o) => {
-        const checked = value === o.value;
-        return (
-          <label
-            key={o.value}
-            className={cn(
-              "flex cursor-pointer items-start gap-2 rounded-md border p-3.5 transition-[border-color,background-color,box-shadow] duration-150",
-              checked
-                ? "border-primary bg-primary/[0.06] shadow-[0_0_0_3px_rgba(44,127,168,0.12)]"
-                : "border-line hover:border-ink-muted/60 hover:bg-surface-raised",
-            )}
-          >
-            <MuiRadio value={o.value} size="small" sx={{ p: 0.5, mt: "2px" }} />
-            <span>
-              <span className="block text-ink">{o.label}</span>
-              {o.hint ? <span className="mt-0.5 block text-small text-ink-muted">{o.hint}</span> : null}
-            </span>
-          </label>
-        );
-      })}
-    </MuiRadioGroup>
+    <div role="radiogroup" className={cn("grid gap-2", className)}>
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className={cn(
+            "flex cursor-pointer items-start gap-3 rounded-md border p-3.5 transition-colors duration-150",
+            value === o.value ? "border-primary bg-primary/[0.06]" : "border-line hover:border-ink-muted",
+          )}
+        >
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={value === o.value}
+            onChange={() => onChange?.(o.value)}
+            className={tick}
+          />
+          <span>
+            <span className="block text-ink">{o.label}</span>
+            {o.hint ? <span className="mt-0.5 block text-small text-ink-muted">{o.hint}</span> : null}
+          </span>
+        </label>
+      ))}
+    </div>
   );
 }
 
@@ -185,37 +103,15 @@ export function Checkbox({
   label,
   hint,
   className,
-  checked,
-  defaultChecked,
-  onChange,
-  name,
-  value,
-  disabled,
-  id,
+  ...rest
 }: Omit<ComponentProps<"input">, "type"> & { label: string; hint?: string }) {
   return (
-    <FormControlLabel
-      className={cn("items-start", className)}
-      sx={{ ml: 0, alignItems: "flex-start" }}
-      control={
-        <MuiCheckbox
-          id={id}
-          name={name}
-          value={value}
-          checked={checked}
-          defaultChecked={defaultChecked}
-          disabled={disabled}
-          onChange={onChange as unknown as (e: ChangeEvent<HTMLInputElement>) => void}
-          size="small"
-          sx={{ p: 0.5, mt: "2px" }}
-        />
-      }
-      label={
-        <span>
-          <span className="block text-ink">{label}</span>
-          {hint ? <span className="mt-0.5 block text-small text-ink-muted">{hint}</span> : null}
-        </span>
-      }
-    />
+    <label className={cn("flex min-h-[44px] cursor-pointer items-start gap-3", className)}>
+      <input type="checkbox" className={tick} {...rest} />
+      <span>
+        <span className="block text-ink">{label}</span>
+        {hint ? <span className="mt-0.5 block text-small text-ink-muted">{hint}</span> : null}
+      </span>
+    </label>
   );
 }

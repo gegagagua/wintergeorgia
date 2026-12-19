@@ -55,7 +55,7 @@ export function EventMonth({ events, locale }: Props) {
               }
             >
               <div className="flex items-baseline justify-between text-small">
-                <span className={"tabular " + (isToday ? "text-primary font-semibold" : "text-ink-muted")}>
+                <span className={"tabular " + (isToday ? "text-link font-semibold" : "text-ink-muted")}>
                   {date.getDate()}
                 </span>
                 {isMonthStart ? (

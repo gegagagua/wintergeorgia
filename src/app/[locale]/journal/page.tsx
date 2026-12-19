@@ -75,7 +75,7 @@ export default async function JournalIndex({
       <nav aria-label={label} className="mb-6 flex flex-wrap gap-2">
         <Link
           href="/journal"
-          className={`rounded-pill border px-3 py-1 text-small ${activeCategory === "" ? "border-primary bg-primary/10 text-primary" : "border-line bg-surface text-ink-muted hover:text-ink"}`}
+          className={`rounded-pill border px-3 py-1 text-small ${activeCategory === "" ? "border-primary bg-primary/10 text-link" : "border-line bg-surface text-ink-muted hover:text-ink"}`}
         >
           {allLabel}
         </Link>
@@ -83,7 +83,7 @@ export default async function JournalIndex({
           <Link
             key={c}
             href={{ pathname: "/journal", query: { category: c } }}
-            className={`rounded-pill border px-3 py-1 text-small ${activeCategory === c ? "border-primary bg-primary/10 text-primary" : "border-line bg-surface text-ink-muted hover:text-ink"}`}
+            className={`rounded-pill border px-3 py-1 text-small ${activeCategory === c ? "border-primary bg-primary/10 text-link" : "border-line bg-surface text-ink-muted hover:text-ink"}`}
           >
             {categoryLabels[c]?.[l] ?? c}
           </Link>
@@ -107,7 +107,7 @@ export default async function JournalIndex({
               ) : null}
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-center gap-2 text-small">
-                  <span className="text-primary">{a.template === "qa" ? "Q&A" : a.template ?? a.category}</span>
+                  <span className="text-link">{categoryLabels[a.category]?.[l] ?? a.category}</span>
                   {a.isAlert ? <StatusPill status="closed" label={alertLabel} /> : null}
                   {a.draft ? (
                     <span className="rounded-pill border border-status-limited/40 bg-status-limited/10 px-2 py-0.5 text-small text-status-limited">

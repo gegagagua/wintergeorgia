@@ -28,15 +28,23 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "plus.unsplash.com", pathname: "/**" },
     ],
   },
-  experimental: {
-    typedRoutes: true,
-  },
+  typedRoutes: true,
+  // One round trip less before the first paint.
+  experimental: { inlineCss: true },
   async redirects() {
     const redirects: Array<{
       source: string;
       destination: string;
       permanent: boolean;
     }> = [];
+    // A one-day road alert that kept telling visitors the pass was closed.
+    for (const prefix of ["", "/ru", "/ka"]) {
+      redirects.push({
+        source: `${prefix}/journal/jvari-pass-closed-avalanche`,
+        destination: `${prefix}/road-status`,
+        permanent: true,
+      });
+    }
     for (const slug of QA_SLUGS) {
       redirects.push({
         source: `/journal/${slug}`,

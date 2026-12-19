@@ -25,7 +25,7 @@ test("book a Tbilisi Airport → Gudauri sedan transfer", async ({ page }) => {
 
   await Promise.all([
     page.waitForURL(/\/transfers\/confirmation\/GW-/),
-    page.getByRole("button", { name: /Continue to payment/i }).click(),
+    page.getByRole("button", { name: /Book the transfer/i }).click(),
   ]);
 
   await expect(page.getByText(/Booking confirmed/i)).toBeVisible();

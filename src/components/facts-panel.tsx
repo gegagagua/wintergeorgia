@@ -60,7 +60,7 @@ export async function FactsPanel({ locale }: { locale: Locale }) {
     <section className="site-container py-16">
       <div className="grid gap-10 md:grid-cols-[1fr_1.3fr]">
         <div>
-          <p className="text-small text-primary">{t.kicker}</p>
+          <p className="text-small text-ink-muted">{t.kicker}</p>
           <h2 className="mt-2 font-serif text-[28px] leading-[36px] md:text-[32px] md:leading-[40px]">
             {t.title}
           </h2>
@@ -124,7 +124,7 @@ function Stat({
         "flex items-start gap-4 rounded-lg border border-line bg-surface p-5 " + (className ?? "")
       }
     >
-      <span className="mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-primary">
+      <span className="mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-link">
         <Icon className="h-4 w-4" strokeWidth={1.75} />
       </span>
       <div>

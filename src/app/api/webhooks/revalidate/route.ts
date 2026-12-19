@@ -7,7 +7,7 @@ const secret = process.env.PAYMENT_WEBHOOK_SECRET ?? process.env.PAYLOAD_SECRET;
 
 export async function POST(request: NextRequest) {
   const provided = request.headers.get("x-revalidate-secret");
-  if (secret && provided !== secret) {
+  if (!secret || provided !== secret) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 

@@ -21,37 +21,39 @@ const paths: string[] = [
   "/answers",
   "/compare",
   "/partners",
+  "/about",
+  "/webcams",
   "/terms",
   "/privacy",
   "/cancellation",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
   const pushForAllLocales = (
     path: string,
-    priority = 0.7,
-    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly",
+    priority: number,
+    lastModified?: string,
   ) => {
     for (const locale of routing.locales) {
       entries.push({
         url: localeUrl(locale as Locale, path),
-        lastModified: now,
-        changeFrequency,
+        // Only a real date: a fake "now" teaches Google to ignore the field.
+        ...(lastModified ? { lastModified } : {}),
         priority,
         alternates: {
-          languages: Object.fromEntries(
-            routing.locales.map((l) => [l, localeUrl(l as Locale, path)]),
-          ),
+          languages: Object.fromEntries([
+            ...routing.locales.map((l) => [l, localeUrl(l as Locale, path)]),
+            ["x-default", localeUrl(routing.defaultLocale, path)],
+          ]),
         },
       });
     }
   };
 
   paths.forEach((p) =>
-    pushForAllLocales(p, p === "/" ? 1 : 0.7, p === "/" ? "daily" : "weekly"),
+    pushForAllLocales(p, p === "/" ? 1 : 0.7),
   );
 
   resorts.forEach((r) => pushForAllLocales(`/resorts/${r.slug}`, 0.9));
@@ -59,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   events.forEach((e) => pushForAllLocales(`/events/${e.slug}`, 0.7));
   articles.forEach((a) => {
     const base = a.template === "qa" ? "/answers" : "/journal";
-    pushForAllLocales(`${base}/${a.slug}`, 0.6);
+    pushForAllLocales(`${base}/${a.slug}`, 0.6, a.updatedAt ?? a.publishedAt);
   });
   comparisons.forEach((c) => pushForAllLocales(`/compare/${c.slug}`, 0.7));
   places.forEach((p) =>

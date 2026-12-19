@@ -98,14 +98,14 @@ export function FleetShowcase() {
             </div>
 
             <div className="flex flex-1 flex-col p-5">
-              <p className="text-small text-primary">{f.kicker}</p>
+              <p className="text-small text-ink-muted">{f.kicker}</p>
               <h3 className="mt-1 font-serif text-[22px] leading-[28px]">{f.name}</h3>
               <p className="mt-1 text-small text-ink-muted">{f.paxLine}</p>
 
               <ul className="mt-4 space-y-2 text-small text-ink">
                 {f.features.map((t) => (
                   <li key={t} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={1.75} />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-link" strokeWidth={1.75} />
                     <span>{t}</span>
                   </li>
                 ))}

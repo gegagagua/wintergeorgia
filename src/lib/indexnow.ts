@@ -1,4 +1,6 @@
 import "server-only";
+import { routing } from "@/i18n/routing";
+import { siteUrl } from "@/lib/site";
 
 /**
  * IndexNow: notify Bing (and others) of new/updated URLs. Uses the key set
@@ -17,7 +19,7 @@ export async function pingIndexNow(urls: string[]): Promise<{ ok: boolean; statu
       body: JSON.stringify({
         host,
         key,
-        keyLocation: `https://${host}/${key}.txt`,
+        keyLocation: `https://${host}/indexnow-key.txt`,
         urlList: urls,
       }),
     });
@@ -25,4 +27,11 @@ export async function pingIndexNow(urls: string[]): Promise<{ ok: boolean; statu
   } catch {
     return { ok: false };
   }
+}
+
+/** Same, for site paths: submits every language version. */
+export function pingPaths(paths: string[]) {
+  return pingIndexNow(
+    paths.flatMap((p) => routing.locales.map((l) => `${siteUrl()}${l === routing.defaultLocale ? "" : `/${l}`}${p}`)),
+  );
 }

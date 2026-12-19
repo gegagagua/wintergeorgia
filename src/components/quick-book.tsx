@@ -1,15 +1,13 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { Repeat } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { Route, VehicleClass } from "@/content/types";
 import { quoteRoute } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
-import type { Locale } from "@/i18n/routing";
 
-type Props = { routes: Route[] };
+type Props = { routes: QuickRoute[] };
 
 const tomorrow = () => {
   const d = new Date();
@@ -17,25 +15,13 @@ const tomorrow = () => {
   return d.toISOString().slice(0, 10);
 };
 
-const swapMap: Record<string, string> = {
-  "tbilisi-airport-gudauri": "gudauri",
-  "tbilisi-gudauri": "tbilisi",
-  "tbilisi-bakuriani": "tbilisi",
-  "tbilisi-kazbegi": "tbilisi",
-  "gudauri-kazbegi": "gudauri",
-  "kutaisi-airport-mestia": "kutaisi-airport",
-  "zugdidi-mestia": "zugdidi",
-  "mestia-tetnuldi": "mestia",
-  "mestia-hatsvali": "mestia",
-  "batumi-goderdzi": "batumi",
-};
+export type QuickRoute = Pick<Route, "slug" | "distanceKm" | "durationMin" | "requires4x4" | "prices"> & { label: string };
 
 /**
  * Inline quick-book widget for the hero. Live quote, feels like a booking
  * counter. Submits to the route page with pre-filled state.
  */
 export function QuickBookWidget({ routes }: Props) {
-  const locale = useLocale() as Locale;
   const t = useTranslations("quickBook");
   const router = useRouter();
   const [routeSlug, setRouteSlug] = useState(routes[0]?.slug ?? "tbilisi-airport-gudauri");
@@ -56,7 +42,8 @@ export function QuickBookWidget({ routes }: Props) {
 
   const goBook = () => {
     startTransition(() => {
-      router.push(`/transfers/${routeSlug}` as never);
+      const query = new URLSearchParams({ date: travelDate, pax: String(pax), vehicle: vc });
+      router.push(`/transfers/${routeSlug}?${query}#book` as never);
     });
   };
 
@@ -68,37 +55,27 @@ export function QuickBookWidget({ routes }: Props) {
   const vehicleLabel = (c: "shared" | "sedan" | "minivan" | "suv4x4") => t(c);
 
   return (
-    <div className="relative overflow-hidden rounded-lg border border-white/10 bg-surface p-5 shadow-[0_20px_60px_-30px_rgba(14,22,32,0.7)] md:p-6">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-small font-medium text-primary">{t("title")}</p>
-        <span className="inline-flex items-center gap-1.5 text-small tabular text-ink-muted">
-          <span aria-hidden="true" className="relative flex h-2 w-2">
-            <span className="absolute inset-0 animate-ping rounded-full bg-status-open opacity-70" />
-            <span className="relative inline-block h-2 w-2 rounded-full bg-status-open" />
-          </span>
-          {t("livePrices")}
-        </span>
-      </div>
+    <div className="relative overflow-hidden rounded-lg bg-surface p-5 text-ink">
+      <h2 className="mb-3 font-serif text-[22px] leading-[30px]">{t("title")}</h2>
 
       <label className="mb-3 block text-small">
         <span className="mb-1 block text-ink-muted">{t("route")}</span>
-        <div className="flex items-center gap-2 rounded-sm border border-line bg-surface-raised px-3 py-2">
+        <div>
           <select
             value={routeSlug}
             onChange={(e) => onRouteChange(e.target.value)}
-            className="flex-1 bg-transparent text-ink outline-none"
+            className="h-[46px] w-full rounded-sm border border-line bg-surface px-3 text-[16px] text-ink"
           >
             {routes.map((r) => (
               <option key={r.slug} value={r.slug}>
-                {r.from[locale]} → {r.to[locale]}
+                {r.label}
               </option>
             ))}
           </select>
-          <Repeat aria-hidden="true" className="h-4 w-4 text-ink-muted" strokeWidth={1.75} />
         </div>
         <p className="mt-1 text-small text-ink-muted tabular">
-          {activeRoute.distanceKm} km · {(activeRoute.durationMin / 60).toFixed(activeRoute.durationMin % 60 === 0 ? 0 : 1)}h
-          {activeRoute.requires4x4 ? ` · ${t("need4x4")}` : ""}
+          {t("facts", { km: activeRoute.distanceKm, h: Math.round(activeRoute.durationMin / 6) / 10 })}
+          {activeRoute.requires4x4 ? `, ${t("need4x4")}` : ""}
         </p>
       </label>
 
@@ -110,7 +87,7 @@ export function QuickBookWidget({ routes }: Props) {
             value={travelDate}
             min={tomorrow()}
             onChange={(e) => setTravelDate(e.target.value)}
-            className="block w-full rounded-sm border border-line bg-surface-raised px-3 py-2 text-ink"
+            className="block h-[46px] w-full rounded-sm border border-line bg-surface px-3 text-[16px] text-ink"
           />
         </label>
         <label className="text-small">
@@ -121,14 +98,14 @@ export function QuickBookWidget({ routes }: Props) {
             max={9}
             value={pax}
             onChange={(e) => setPax(Number(e.target.value))}
-            className="block w-full rounded-sm border border-line bg-surface-raised px-3 py-2 text-ink tabular"
+            className="block h-[46px] w-full rounded-sm border border-line bg-surface px-3 text-[16px] text-ink tabular"
           />
         </label>
       </div>
 
       <div className="mb-4">
         <span className="mb-1.5 block text-small text-ink-muted">{t("vehicle")}</span>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(["shared", "sedan", "minivan", "suv4x4"] as const).map((c) => {
             const avail = classes.find(([k]) => k === c);
             const active = vc === c;
@@ -136,15 +113,16 @@ export function QuickBookWidget({ routes }: Props) {
               <button
                 key={c}
                 type="button"
+                aria-pressed={active}
                 disabled={!avail}
                 onClick={() => setVc(c)}
                 className={
-                  "rounded-sm border px-2 py-1.5 text-small transition-colors duration-150 tabular " +
+                  "min-h-[44px] rounded-sm border px-2 text-small transition-colors duration-150 tabular " +
                   (active
-                    ? "border-primary bg-primary/10 text-primary"
+                    ? "border-primary bg-primary/10 font-semibold text-ink"
                     : avail
                       ? "border-line bg-surface text-ink hover:border-primary-hover"
-                      : "border-line bg-surface text-ink-muted opacity-40")
+                      : "border-line bg-surface text-ink-muted line-through opacity-60")
                 }
               >
                 {vehicleLabel(c)}
@@ -157,7 +135,7 @@ export function QuickBookWidget({ routes }: Props) {
       <div className="mb-4 flex items-baseline justify-between border-t border-line pt-4">
         <div>
           <p className="text-small text-ink-muted">{t("fixedPrice")}</p>
-          <p className="tabular text-[28px] leading-[32px] font-semibold text-accent">
+          <p className="tabular mt-1 inline-block rounded-sm bg-accent px-2 text-[26px] font-semibold leading-[36px] text-night">
             {quote.valid ? `${quote.amount.toLocaleString("en-US")} ₾` : "—"}
           </p>
         </div>
@@ -185,23 +163,11 @@ export function QuickBookWidget({ routes }: Props) {
         {pending ? t("opening") : t("continueBooking")}
       </Button>
 
-      <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-ink-muted">
-        <li className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-1 w-1 rounded-full bg-status-open" /> {t("trustFixedPrice")}
-        </li>
-        <li className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-1 w-1 rounded-full bg-status-open" /> {t("trustRefund")}
-        </li>
-        <li className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-1 w-1 rounded-full bg-status-open" /> {t("trustDriver")}
-        </li>
-      </ul>
-      {swapMap[routeSlug] ? null : null}
     </div>
   );
 }
 
-function pickDefaultClass(route: Route): VehicleClass {
+function pickDefaultClass(route: Pick<Route, "prices">): VehicleClass {
   if (route.prices.sedan) return "sedan";
   if (route.prices.minivan) return "minivan";
   if (route.prices.suv4x4) return "suv4x4";

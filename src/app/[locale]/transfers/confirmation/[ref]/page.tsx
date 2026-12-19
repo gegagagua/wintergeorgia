@@ -5,7 +5,6 @@ import { LinkButton } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { StatusPill } from "@/components/ui/status-pill";
 import { findRoute } from "@/content/routes";
-import { localePath } from "@/lib/site";
 import { extrasLabel, paidOnline, vehicleLabel } from "@/lib/booking-labels";
 import { getBooking } from "@/lib/booking-store";
 import { getRoute } from "@/lib/catalog";
@@ -59,7 +58,7 @@ export default async function ConfirmationPage({
       <div className="mt-8 grid items-start gap-6 md:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
           <section className="rounded-lg border border-line bg-surface p-6">
-            <p className="text-small text-primary">{t("trip")}</p>
+            <p className="text-small text-ink-muted">{t("trip")}</p>
             <h2 className="mt-1 font-serif text-[24px] leading-[32px]">
               {route ? `${route.from[l]} → ${route.to[l]}` : b.routeSlug}
             </h2>
@@ -108,11 +107,11 @@ export default async function ConfirmationPage({
 
           {confirmed ? (
             <div className="grid gap-3">
-              <LinkButton href={localePath(l, "/snow-report")} variant="outline">{t("snow")}</LinkButton>
-              <LinkButton href={localePath(l, "/things-to-do")} variant="ghost">{t("plan")}</LinkButton>
+              <LinkButton href="/snow-report" variant="outline">{t("snow")}</LinkButton>
+              <LinkButton href="/things-to-do" variant="ghost">{t("plan")}</LinkButton>
             </div>
           ) : (
-            <LinkButton href={localePath(l, "/transfers")} variant="cta" className="w-full">{t("again")}</LinkButton>
+            <LinkButton href="/transfers" variant="cta" className="w-full">{t("again")}</LinkButton>
           )}
         </aside>
       </div>

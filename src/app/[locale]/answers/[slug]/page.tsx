@@ -103,7 +103,7 @@ export default async function AnswerPage({
         />
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 text-small">
-            <span className="text-primary">Answer</span>
+            <span className="text-link">Answer</span>
             {a.topic ? (
               <span className="rounded-pill border border-line bg-surface-raised px-2 py-0.5 tabular text-ink-muted">
                 {a.topic.replace("-", " ")}
@@ -179,7 +179,7 @@ export default async function AnswerPage({
               {siblings.map((x) => (
                 <Link key={x.slug} href={`/answers/${x.slug}` as never} className="group">
                   <Card interactive className="h-full">
-                    <p className="text-small text-primary">{x.topic?.replace("-", " ") ?? "Answer"}</p>
+                    <p className="text-small text-ink-muted">{x.topic?.replace("-", " ") ?? "Answer"}</p>
                     <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">{x.title[l]}</h3>
                     <p className="mt-2 line-clamp-2 text-small text-ink-muted">
                       {x.oneSentenceAnswer?.[l] ?? x.excerpt[l]}

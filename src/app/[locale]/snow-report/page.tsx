@@ -7,7 +7,6 @@ import { Link } from "@/i18n/navigation";
 import { getSnow } from "@/lib/conditions";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/metadata";
-import { localePath } from "@/lib/site";
 import { getWeather } from "@/lib/weather";
 import type { Locale } from "@/i18n/routing";
 
@@ -94,7 +93,7 @@ export default async function SnowReportPage({ params }: Props) {
 
       <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-lg border border-line bg-surface-raised p-6 sm:flex-row sm:items-center">
         <p>{t("bookNote")}</p>
-        <LinkButton href={localePath(l, "/transfers")} variant="cta">{t("book")}</LinkButton>
+        <LinkButton href="/transfers" variant="cta">{t("book")}</LinkButton>
       </div>
     </div>
   );

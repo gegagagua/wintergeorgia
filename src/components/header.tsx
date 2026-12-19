@@ -16,10 +16,10 @@ export async function Header() {
     <div className="sticky top-0 z-40">
       <ConditionsBar locale={locale} />
       <header
-        className="border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75"
+        className="border-b border-line bg-surface"
         role="banner"
       >
-        <div className="site-container flex h-16 items-center gap-6">
+        <div className="site-container flex h-[64px] items-center gap-3 lg:gap-5">
           <Link href="/" className="shrink-0" aria-label="georgiawinter">
             <LogoLockup />
           </Link>
@@ -27,11 +27,13 @@ export async function Header() {
           <PrimaryNav />
 
           <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:gap-3">
-            <LocaleSwitcher />
-            <ThemeToggle />
+            <div className="hidden items-center gap-2 sm:flex">
+              <LocaleSwitcher />
+              <ThemeToggle />
+            </div>
             <LinkButton href="/transfers" variant="cta" size="sm">
               <span className="hidden lg:inline">{t("bookTransfer")}</span>
-              <span className="lg:hidden">Book</span>
+              <span className="lg:hidden">{t("book")}</span>
             </LinkButton>
             <MobileNav />
           </div>

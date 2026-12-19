@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
 export function SubscribeForm({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("subscribe");
+  const locale = useLocale();
   const [email, setEmail] = useState("");
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -20,7 +21,7 @@ export function SubscribeForm({ compact = false }: { compact?: boolean }) {
         body: JSON.stringify({
           channel: "email",
           address: email,
-          locales: ["en"],
+          locales: [locale],
           topics: ["snow", "road", "events"],
         }),
       });

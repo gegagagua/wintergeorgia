@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { Card } from "@/components/ui/card";
 import { resorts } from "@/content/resorts";
 import { places } from "@/content/places";
+import { regionName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -29,6 +29,7 @@ export default async function ThingsIndex({ params }: { params: Promise<{ locale
   const { locale } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
+  const t = await getTranslations("pages");
 
   return (
     <div className="site-container py-10 md:py-14">
@@ -39,7 +40,7 @@ export default async function ThingsIndex({ params }: { params: Promise<{ locale
         }}
       />
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Things to do" }]} />
-      <SectionHeader kicker="By resort" title="Pick your mountain" />
+      <h1 className="mb-6 font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{t("thingsTitle")}</h1>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {resorts.map((r) => {
@@ -47,9 +48,9 @@ export default async function ThingsIndex({ params }: { params: Promise<{ locale
           return (
             <Link key={r.slug} href={`/things-to-do/${r.slug}` as never} className="group">
               <Card interactive className="h-full">
-                <p className="text-small text-primary">{r.region}</p>
+                <p className="text-small text-ink-muted">{regionName(r.region, l)}</p>
                 <h2 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">{r.name[l]}</h2>
-                <p className="mt-2 text-small text-ink-muted">{count} {count === 1 ? "listing" : "listings"}</p>
+                <p className="mt-2 text-small text-ink-muted">{t("listings", { n: count })}</p>
               </Card>
             </Link>
           );

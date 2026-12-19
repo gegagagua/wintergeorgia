@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
 export function PartnerApplicationForm() {
+  const t = useTranslations("forms");
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -25,32 +27,31 @@ export function PartnerApplicationForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const body = (await res.json().catch(() => ({}))) as { message?: string };
-      setResult({ ok: res.ok, message: body.message ?? (res.ok ? "Received." : "Something went wrong.") });
+      setResult({ ok: res.ok, message: res.ok ? t("received") : t("failed") });
     });
   };
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <Field label="Partner type" htmlFor="type">
+      <Field label={t("partnerType")} htmlFor="type">
         <Select id="type" name="type" defaultValue="driver">
-          <option value="driver">Driver</option>
-          <option value="hotel">Hotel</option>
-          <option value="rental">Rental shop</option>
-          <option value="school">Ski school</option>
-          <option value="venue">Venue (bar / restaurant)</option>
-          <option value="organiser">Event organiser</option>
+          <option value="driver">{t("driver")}</option>
+          <option value="hotel">{t("hotel")}</option>
+          <option value="rental">{t("rental")}</option>
+          <option value="school">{t("school")}</option>
+          <option value="venue">{t("venue")}</option>
+          <option value="organiser">{t("organiser")}</option>
         </Select>
       </Field>
-      <Field label="Business name" htmlFor="name"><Input id="name" name="name" required /></Field>
-      <Field label="Contact name" htmlFor="contactName"><Input id="contactName" name="contactName" required /></Field>
+      <Field label={t("businessName")} htmlFor="name"><Input id="name" name="name" required /></Field>
+      <Field label={t("contactName")} htmlFor="contactName"><Input id="contactName" name="contactName" required /></Field>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Phone" htmlFor="phone"><Input id="phone" name="phone" type="tel" required /></Field>
-        <Field label="Email" htmlFor="email"><Input id="email" name="email" type="email" required /></Field>
+        <Field label={t("phone")} htmlFor="phone"><Input id="phone" name="phone" type="tel" required /></Field>
+        <Field label={t("email")} htmlFor="email"><Input id="email" name="email" type="email" required /></Field>
       </div>
-      <Field label="Notes" htmlFor="notes"><Textarea id="notes" name="notes" rows={4} /></Field>
+      <Field label={t("notes")} htmlFor="notes"><Textarea id="notes" name="notes" rows={4} /></Field>
       <div className="flex items-center gap-4">
-        <Button type="submit" variant="cta" disabled={pending}>{pending ? "Sending…" : "Apply"}</Button>
+        <Button type="submit" variant="cta" disabled={pending}>{pending ? t("sending") : t("send")}</Button>
         {result ? (
           <p className={result.ok ? "text-small text-status-open" : "text-small text-status-closed"}>{result.message}</p>
         ) : null}
