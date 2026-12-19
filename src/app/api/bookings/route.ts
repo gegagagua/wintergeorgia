@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { findRoute } from "@/content/routes";
+import { loadRoutes } from "@/lib/catalog";
+import { quoteRoute } from "@/lib/pricing";
 import { createBooking } from "@/lib/booking-store";
 import { initPayment } from "@/lib/payment";
 import { callerKey, rateLimit } from "@/lib/rate-limit";
@@ -27,7 +28,8 @@ const bookingSchema = z.object({
       returnLeg: z.boolean().optional(),
     })
     .default({}),
-  amountGel: z.number().int().positive(),
+  /** What the customer saw. The charge is always recomputed here. */
+  amountGel: z.number().positive(),
   turnstileToken: z.string().optional(),
   attribution: z
     .object({
@@ -51,7 +53,13 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const route = findRoute(parsed.data.routeSlug);
+  // Uncached on purpose: never sell at a price the admin has just changed.
+  const routes = await loadRoutes().catch((err: unknown) => {
+    console.error("[bookings] could not load routes", err);
+    return null;
+  });
+  if (!routes) return NextResponse.json({ error: "temporarily_unavailable" }, { status: 503 });
+  const route = routes.find((r) => r.slug === parsed.data.routeSlug);
   if (!route) return NextResponse.json({ error: "route_not_found" }, { status: 404 });
 
   const okTurnstile = await verifyTurnstile(parsed.data.turnstileToken, callerKey(request, "").split(":").pop());
@@ -59,7 +67,19 @@ export async function POST(request: NextRequest) {
 
   const { turnstileToken: _tt, ...bookingInput } = parsed.data;
   void _tt;
-  const booking = await createBooking(bookingInput);
+  const quote = quoteRoute(route, parsed.data.vehicleClass, parsed.data.pax, parsed.data.extras);
+  if (!quote.valid) return NextResponse.json({ error: quote.reason }, { status: 400 });
+  if (quote.amount !== parsed.data.amountGel) {
+    return NextResponse.json({ error: "price_changed", amountGel: quote.amount }, { status: 409 });
+  }
+
+  const booking = await createBooking({ ...bookingInput, amountGel: quote.amount }).catch(
+    (err: unknown) => {
+      console.error("[bookings] could not save booking", err);
+      return null;
+    },
+  );
+  if (!booking) return NextResponse.json({ error: "temporarily_unavailable" }, { status: 503 });
   const payment = await initPayment(booking);
 
   return NextResponse.json({ ref: booking.ref, redirectUrl: payment.redirectUrl });

@@ -3,12 +3,14 @@ import {
   boolean,
   date,
   integer,
+  index,
   jsonb,
   numeric,
   pgTable,
   text,
   time,
   timestamp,
+  uniqueIndex,
   uuid,
   customType,
 } from "drizzle-orm/pg-core";
@@ -74,6 +76,10 @@ export const routes = pgTable("routes", {
   requires4x4: boolean("requires_4x4").notNull().default(false),
   isScheduled: boolean("is_scheduled").notNull().default(false),
   descriptionI18n: jsonb("description_i18n").$type<I18n>(),
+  /** Grouping on /transfers. Null falls back to the code-side default. */
+  region: text("region", {
+    enum: ["from-tbilisi", "from-airports", "svaneti", "adjara", "cross-country"],
+  }),
   active: boolean("active").notNull().default(true),
   ...timestamps,
 });
@@ -89,7 +95,7 @@ export const routePrices = pgTable("route_prices", {
   validFrom: date("valid_from").notNull(),
   validTo: date("valid_to"),
   ...timestamps,
-});
+}, (t) => [uniqueIndex("route_prices_route_class_from_idx").on(t.routeId, t.vehicleClass, t.validFrom)]);
 
 export const schedules = pgTable("schedules", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -135,6 +141,9 @@ export const bookings = pgTable("bookings", {
     .notNull()
     .default("pending"),
   driverId: uuid("driver_id").references(() => drivers.id),
+  vehicleId: uuid("vehicle_id").references(() => vehicles.id),
+  attribution: jsonb("attribution").$type<Record<string, string | undefined>>(),
+  adminNote: text("admin_note"),
   paymentRef: text("payment_ref"),
   cancelledReason: text("cancelled_reason"),
   ...timestamps,
@@ -159,6 +168,43 @@ export const drivers = pgTable("drivers", {
   notes: text("notes"),
   ...timestamps,
 });
+
+/* ------------------------------ vehicles ------------------------------- */
+export const vehicles = pgTable("vehicles", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  vehicleClass: text("vehicle_class", { enum: ["sedan", "minivan", "suv4x4"] }).notNull(),
+  plate: text("plate").unique(),
+  year: integer("year"),
+  seats: integer("seats").notNull(),
+  has4x4: boolean("has_4x4").notNull().default(false),
+  hasChains: boolean("has_chains").notNull().default(false),
+  hasWinterTyres: boolean("has_winter_tyres").notNull().default(false),
+  hasSkiRack: boolean("has_ski_rack").notNull().default(false),
+  hasChildSeat: boolean("has_child_seat").notNull().default(false),
+  photoUrl: text("photo_url"),
+  driverId: uuid("driver_id").references(() => drivers.id),
+  active: boolean("active").notNull().default(true),
+  notes: text("notes"),
+  ...timestamps,
+});
+
+/* ------------------------------ page views ----------------------------- */
+/** First-party traffic counter. `visitor` is a daily-rotating hash, never an IP. */
+export const pageViews = pgTable(
+  "page_views",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    path: text("path").notNull(),
+    locale: text("locale"),
+    referrerHost: text("referrer_host"),
+    utmSource: text("utm_source"),
+    device: text("device", { enum: ["mobile", "desktop"] }).notNull(),
+    visitor: text("visitor").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("page_views_created_at_idx").on(t.createdAt)],
+);
 
 /* ------------------------------ roads ---------------------------------- */
 export const roads = pgTable("roads", {

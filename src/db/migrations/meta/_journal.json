@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797698647370,
+      "tag": "0000_overrated_the_liberteens",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797710538938,
+      "tag": "0001_admin_vehicles_stats",
+      "breakpoints": true
+    }
+  ]
+}
