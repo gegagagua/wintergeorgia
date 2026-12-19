@@ -176,7 +176,9 @@ export default async function ResortPage({
               ) : season.state === "preseason" ? (
                 <div className="mt-3">
                   <p className="font-serif text-[22px] leading-[28px] text-snow">
-                    {season.daysToOpen === 0
+                    {season.daysToOpen === undefined
+                      ? t("preseason")
+                      : season.daysToOpen === 0
                       ? t("opensToday")
                       : season.daysToOpen === 1
                         ? t("opensTomorrow")
