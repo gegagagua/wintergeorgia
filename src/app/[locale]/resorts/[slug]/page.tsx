@@ -8,7 +8,6 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Price } from "@/components/ui/price";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
-import { PeakArt } from "@/components/peaks";
 import { Link } from "@/i18n/navigation";
 import { findResort, resorts } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
@@ -127,7 +126,6 @@ export default async function ResortPage({
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-line contour text-snow">
-        <PeakArt slug={r.slug} className="pointer-events-none absolute inset-x-0 top-0 h-40 w-full text-dawn-soft opacity-80" />
         <div className="relative site-container py-10 md:py-16">
           <Breadcrumb
             tone="dark"

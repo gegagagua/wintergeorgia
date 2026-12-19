@@ -5,11 +5,12 @@ import { refundForCancellation } from "@/lib/pricing";
 
 /**
  * Cancellation policy: free ≥24h before departure, 50% penalty within 24h,
- * always free if a road closure caused the cancellation.
+ * always free if a road closure caused the cancellation. Closures and flight
+ * delays are confirmed in the admin: a reason sent by the caller is not proof.
  * (docs/04-transfers.md — rules that create trust)
  */
 export async function POST(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ ref: string }> },
 ) {
   const { ref } = await params;
@@ -19,14 +20,13 @@ export async function POST(
     return NextResponse.json({ error: "not_cancellable", status: b.status }, { status: 409 });
   }
 
-  const body = (await request.json().catch(() => ({}))) as { reason?: string };
-  const departure = new Date(`${b.travelDate}T${b.travelTime}:00`);
+  const departure = new Date(`${b.travelDate}T${b.travelTime}:00+04:00`);
   const hoursUntil = (departure.getTime() - Date.now()) / (1000 * 60 * 60);
-  const refundGel = refundForCancellation(b.amountGel, hoursUntil, body.reason);
+  const refundGel = refundForCancellation(b.amountGel, hoursUntil, undefined);
 
   const updated = await updateBooking(ref, {
     status: refundGel > 0 ? "refunded" : "cancelled",
-    cancelledReason: body.reason ?? "customer_request",
+    cancelledReason: "customer_request",
   });
 
   if (updated) queueNotification("booking_after_trip", ["email"], updated);
