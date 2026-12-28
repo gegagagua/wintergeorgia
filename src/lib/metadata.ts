@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { routing, type Locale } from "@/i18n/routing";
+import { pagePhoto } from "./images";
 import { localePath, siteUrl } from "./site";
 
 /**
@@ -16,6 +17,12 @@ export function clip(text: string, max = 160): string {
   return `${head.slice(0, head.lastIndexOf(" ")).replace(/[\s,.;:—–-]+$/, "")}…`;
 }
 
+/** Search results cut titles near 60 characters: a long one goes without the site name. */
+function pageTitle(title: string): Metadata["title"] {
+  const suffix = " — georgiawinter";
+  return title.endsWith(suffix) || title.length + suffix.length > 62 ? { absolute: title } : title;
+}
+
 const TWITTER_SITE = process.env.GW_TWITTER_SITE ?? undefined; // e.g. "@georgiawinter"
 const TWITTER_CREATOR = process.env.GW_TWITTER_CREATOR ?? undefined;
 const FB_PUBLISHER = process.env.GW_FACEBOOK_PUBLISHER ?? undefined; // facebook page URL
@@ -26,7 +33,7 @@ const FB_PUBLISHER = process.env.GW_FACEBOOK_PUBLISHER ?? undefined; // facebook
  *
  * Backwards-compatible with the previous signature. New knobs:
  *  - keywords: emits <meta name="keywords">
- *  - ogImage: pass a real photo URL to override the auto `/api/og/...` route
+ *  - ogImage: a photo to use instead of the one picked from the path
  *  - publishedTime / modifiedTime / author / section: emits `openGraph.type: article`
  *  - noindex: alias for `index: false` (we keep `index` for backwards compat)
  */
@@ -36,7 +43,6 @@ export function pageMetadata({
   title,
   description: fullDescription,
   ogTitle,
-  ogKicker,
   ogImage,
   index = true,
   noindex,
@@ -52,9 +58,7 @@ export function pageMetadata({
   title: string;
   description: string;
   ogTitle?: string;
-  ogKicker?: string;
-  /** Real image URL to replace the auto-generated OG route. Must be absolute
-   *  or a site-root relative path; passed through to <meta> as-is. */
+  /** A 1200x800 photo; without it the page gets the photo of its route or resort. */
   ogImage?: string;
   index?: boolean;
   /** Alias for `index: false`. If both set, `noindex` wins. */
@@ -76,9 +80,7 @@ export function pageMetadata({
   ) as Record<string, string>;
   languages["x-default"] = localePath(routing.defaultLocale, path);
 
-  const ogSlug = path === "/" ? "home" : path.split("/").filter(Boolean).join("/");
-  const autoOg = `/api/og/${ogSlug}?locale=${locale}${ogTitle ? `&title=${encodeURIComponent(ogTitle)}` : ""}${ogKicker ? `&kicker=${encodeURIComponent(ogKicker)}` : ""}`;
-  const image = ogImage ?? autoOg;
+  const image = { url: ogImage ?? pagePhoto(path), width: 1200, height: 800 };
 
   const shouldIndex = noindex === true ? false : index;
 
@@ -127,11 +129,14 @@ export function pageMetadata({
 
   return {
     metadataBase: new URL(siteUrl()),
-    title,
+    title: pageTitle(title),
     description,
     ...(keywords && keywords.length ? { keywords } : {}),
-    alternates: { canonical, languages },
-    robots: shouldIndex ? undefined : { index: false, follow: false },
+    alternates: { canonical, languages, types: { "application/rss+xml": `/feed/${locale}.xml` } },
+    // Large previews are what Google Discover and AI answers need to show our photos and text.
+    robots: shouldIndex
+      ? { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 }
+      : { index: false, follow: true },
     openGraph,
     twitter,
     ...(Object.keys(other).length ? { other } : {}),

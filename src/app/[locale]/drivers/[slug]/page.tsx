@@ -30,7 +30,6 @@ export async function generateMetadata({
     path: `/drivers/${slug}`,
     title: `${d.firstName} — georgiawinter driver`,
     description: `${d.firstName} drives ${d.vehicle.make} ${d.vehicle.model} on ${d.routes.length} routes.`,
-    ogKicker: "Driver",
     ogTitle: d.firstName,
   });
 }
@@ -136,6 +135,7 @@ export default async function DriverPage({
                 src={d.photo}
                 alt={d.firstName}
                 fill
+                quality={60}
                 sizes="(min-width:768px) 40vw, 100vw"
                 className="object-cover"
                 priority

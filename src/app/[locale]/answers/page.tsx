@@ -4,34 +4,12 @@ import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Card } from "@/components/ui/card";
-import { articles } from "@/content/articles";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { getAnswers } from "@/lib/answers";
+import { TOPIC_LABELS } from "@/lib/section-names";
 import type { AnswerTopic } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
-
-const TOPIC_LABELS: Record<AnswerTopic, Record<Locale, string>> = {
-  "getting-there": {
-    en: "Getting there",
-    ru: "Как добраться",
-    ka: "როგორ ჩავიდეთ",
-  },
-  conditions: {
-    en: "Conditions and road",
-    ru: "Условия и дорога",
-    ka: "პირობები და გზა",
-  },
-  prices: {
-    en: "Prices",
-    ru: "Цены",
-    ka: "ფასები",
-  },
-  gear: {
-    en: "Gear and preparation",
-    ru: "Снаряжение и подготовка",
-    ka: "აღჭურვილობა და მომზადება",
-  },
-};
 
 const ORDER: AnswerTopic[] = ["getting-there", "conditions", "prices", "gear"];
 
@@ -61,7 +39,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const l = locale as Locale;
   const t = PAGE_TITLE[l];
-  return pageMetadata({ locale: l, path: "/answers", title: t.title, description: t.desc, ogKicker: t.label });
+  return pageMetadata({ locale: l, path: "/answers", title: t.title, description: t.desc });
 }
 
 export default async function AnswersIndex({ params }: { params: Promise<{ locale: string }> }) {
@@ -70,7 +48,7 @@ export default async function AnswersIndex({ params }: { params: Promise<{ local
   setRequestLocale(l);
   const t = PAGE_TITLE[l];
 
-  const answers = articles.filter((a) => a.template === "qa");
+  const answers = await getAnswers(l);
 
   return (
     <div className="site-container py-10 md:py-14">
@@ -81,7 +59,7 @@ export default async function AnswersIndex({ params }: { params: Promise<{ local
         }}
       />
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: t.label }]} />
-      <SectionHeader kicker={t.label} title={t.title} />
+      <SectionHeader as="h1" title={t.title} />
 
       <div className="space-y-10">
         {ORDER.map((topic) => {
@@ -98,7 +76,7 @@ export default async function AnswersIndex({ params }: { params: Promise<{ local
                     <Card interactive className="h-full">
                       <h3 className="font-serif text-[20px] leading-[28px] group-hover:text-primary">{a.title[l]}</h3>
                       <p className="mt-2 line-clamp-3 text-small text-ink-muted">
-                        {a.oneSentenceAnswer?.[l] ?? a.excerpt[l]}
+                        {a.text}
                       </p>
                     </Card>
                   </Link>

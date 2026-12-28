@@ -34,7 +34,6 @@ export async function generateMetadata({
     path: `/things-to-do/${resort}`,
     title: `Things to do in ${r.name[l]}`,
     description: `Vetted rental shops, ski schools, restaurants, bars, tubing, paragliding and more at ${r.name[l]}.`,
-    ogKicker: r.region,
     ogTitle: `Things to do in ${r.name[l]}`,
   });
 }

@@ -2,11 +2,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { LogoLockup } from "./logo";
+import { LanguageLinks } from "./language-links";
 import { getRoutes } from "@/lib/catalog";
 import { resorts } from "@/content/resorts";
 
 export async function Footer() {
   const t = await getTranslations("footer");
+  const tl = await getTranslations("locale");
   const tc = await getTranslations("conditions");
   const l = (await getLocale()) as Locale;
   // All routes, not just a hand-picked 5. Keeps every booking page one click from any page.
@@ -52,6 +54,7 @@ export async function Footer() {
       <div className="border-t border-white/10">
         <div className="site-container flex flex-col items-start justify-between gap-2 py-5 text-small text-white/70 md:flex-row md:items-center">
           <span>© {year} georgiawinter. {t("rights")}</span>
+          <LanguageLinks label={tl("switch")} />
         </div>
       </div>
     </footer>

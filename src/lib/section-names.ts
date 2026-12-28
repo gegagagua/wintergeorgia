@@ -1,3 +1,4 @@
+import type { AnswerTopic } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
 
 type Names = Record<Locale, string>;
@@ -76,3 +77,26 @@ export function regionName(region: string, locale: Locale): string {
 export function categoryName(category: string, locale: Locale): string {
   return categories[category]?.[locale] ?? category;
 }
+
+export const TOPIC_LABELS: Record<AnswerTopic, Record<Locale, string>> = {
+  "getting-there": {
+    en: "Getting there",
+    ru: "Как добраться",
+    ka: "როგორ ჩავიდეთ",
+  },
+  conditions: {
+    en: "Conditions and road",
+    ru: "Условия и дорога",
+    ka: "პირობები და გზა",
+  },
+  prices: {
+    en: "Prices",
+    ru: "Цены",
+    ka: "ფასები",
+  },
+  gear: {
+    en: "Gear and preparation",
+    ru: "Снаряжение и подготовка",
+    ka: "აღჭურვილობა და მომზადება",
+  },
+};

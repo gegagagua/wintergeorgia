@@ -27,7 +27,7 @@ export async function generateMetadata({
     ru: { title: `Цены ${CURRENT_SEASON} — подъёмник, прокат, инструктор, трансфер`, desc: `Подтверждённые цены сезона ${CURRENT_SEASON} по каждому курорту Грузии; у каждой — дата последней проверки.` },
     ka: { title: `ფასები ${CURRENT_SEASON} — საბაგირო, ქირავნობა, ინსტრუქტორი, ტრანსფერი`, desc: `დადასტურებული ${CURRENT_SEASON} ფასები საქართველოს ყველა კურორტისთვის — თითოეულს დადასტურების თარიღი აქვს.` },
   }[l];
-  return pageMetadata({ locale: l, path: "/prices", title: t.title, description: t.desc, ogKicker: "Prices" });
+  return pageMetadata({ locale: l, path: "/prices", title: t.title, description: t.desc });
 }
 
 export default async function PricesPage({ params }: { params: Promise<{ locale: string }> }) {

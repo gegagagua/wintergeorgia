@@ -5,7 +5,7 @@ import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ResortImage } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
-import { cn } from "@/lib/cn";
+import { cx } from "@/lib/cx";
 
 type Props = {
   images: ResortImage[];
@@ -52,7 +52,7 @@ export function PhotoGallery({ images, locale, heroPriority, className }: Props)
   return (
     <>
       <div
-        className={cn(
+        className={cx(
           "grid grid-cols-2 gap-2 md:grid-cols-4",
           className,
         )}
@@ -62,7 +62,7 @@ export function PhotoGallery({ images, locale, heroPriority, className }: Props)
             key={img.src + i}
             type="button"
             onClick={() => setOpen(i)}
-            className={cn(
+            className={cx(
               "group relative aspect-[4/3] overflow-hidden rounded-md border border-line",
               i === 0 ? "col-span-2 row-span-2 aspect-[16/10] md:col-span-2" : "",
             )}
@@ -72,6 +72,7 @@ export function PhotoGallery({ images, locale, heroPriority, className }: Props)
               src={img.src}
               alt={img.caption?.[locale] ?? ""}
               fill
+              quality={60}
               sizes={i === 0 ? "(min-width:768px) 50vw, 100vw" : "(min-width:768px) 25vw, 50vw"}
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               priority={heroPriority && i === 0}
@@ -131,6 +132,7 @@ export function PhotoGallery({ images, locale, heroPriority, className }: Props)
                 src={images[open]!.src}
                 alt={images[open]!.caption?.[locale] ?? ""}
                 fill
+                quality={60}
                 sizes="90vw"
                 className="object-contain"
                 priority

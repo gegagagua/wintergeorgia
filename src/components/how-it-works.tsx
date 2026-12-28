@@ -45,6 +45,7 @@ export async function HowItWorks() {
                 src={s.img.src}
                 alt={s.img.alt}
                 fill
+                quality={60}
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
               />

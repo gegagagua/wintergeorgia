@@ -5,13 +5,18 @@ import type { Locale } from "@/i18n/routing";
 
 type Json = Record<string, unknown>;
 
+const orgId = () => `${siteUrl()}/#organization`;
+const logo = () => ({ "@type": "ImageObject", url: `${siteUrl()}/icon-512.png`, width: 512, height: 512 });
+const absolute = (src: string) => (src.startsWith("http") ? src : `${siteUrl()}${src}`);
+
 export function organizationLd(): Json {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": orgId(),
     name: "georgiawinter",
     url: siteUrl(),
-    logo: `${siteUrl()}/favicon.svg`,
+    logo: logo(),
     sameAs: Object.values(company.socials).filter(Boolean),
   };
 }
@@ -23,7 +28,7 @@ export function webSiteLd(locale: Locale): Json {
     name: "georgiawinter",
     url: localeUrl(locale, "/"),
     inLanguage: locale,
-    publisher: { "@type": "Organization", name: "georgiawinter" },
+    publisher: { "@id": orgId() },
   };
 }
 
@@ -180,30 +185,28 @@ export function skiResortLd({
   };
 }
 
-/**
- * Legacy Product+Offer schema kept for backwards compatibility. New code
- * should prefer `transferServiceLd` which emits Service + TaxiService + Trip.
- */
+/** Product + Offer for a transfer route: the type Google shows with a price. */
 export function productWithOfferLd({
   locale,
   slug,
   name,
   description,
+  image,
   priceGel,
-  ratingCount,
 }: {
   locale: Locale;
   slug: string;
   name: string;
   description?: string;
+  image: string;
   priceGel: number;
-  ratingCount?: number;
 }): Json {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
     description,
+    image: absolute(image),
     url: localeUrl(locale, `/transfers/${slug}`),
     brand: { "@type": "Brand", name: "georgiawinter" },
     offers: {
@@ -213,15 +216,6 @@ export function productWithOfferLd({
       availability: "https://schema.org/InStock",
       url: localeUrl(locale, `/transfers/${slug}`),
     },
-    ...(ratingCount
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: "4.8",
-            reviewCount: ratingCount,
-          },
-        }
-      : {}),
   };
 }
 
@@ -361,7 +355,7 @@ export function eventLd({
         addressCountry: "GE",
       },
     },
-    image,
+    image: image ? absolute(image) : undefined,
     url: localeUrl(locale, `/events/${slug}`),
     ...(priceGel !== undefined
       ? {
@@ -374,7 +368,6 @@ export function eventLd({
           },
         }
       : {}),
-    organizer: { "@type": "Organization", name: "georgiawinter" },
   };
 }
 
@@ -393,7 +386,7 @@ export function newsArticleLd({
   slug: string;
   headline: string;
   description?: string;
-  image?: string;
+  image: string;
   datePublished: string;
   dateModified?: string;
   author: string;
@@ -404,14 +397,15 @@ export function newsArticleLd({
     "@type": "NewsArticle",
     headline,
     description,
-    image,
+    image: [absolute(image)],
     datePublished,
     dateModified: dateModified ?? datePublished,
-    author: { "@type": "Person", name: author },
+    author: { "@type": "Organization", name: author, url: siteUrl() },
     publisher: {
       "@type": "Organization",
+      "@id": orgId(),
       name: "georgiawinter",
-      logo: { "@type": "ImageObject", url: `${siteUrl()}/favicon.svg` },
+      logo: logo(),
     },
     mainEntityOfPage: localeUrl(locale, `/${pathPrefix}/${slug}`),
     inLanguage: locale,
@@ -470,57 +464,6 @@ export function articleLd({
     inLanguage: locale,
     ...(section ? { articleSection: section } : {}),
     ...(keywords && keywords.length ? { keywords: keywords.join(", ") } : {}),
-  };
-}
-
-/**
- * QAPage schema for evergreen answer pages. The one-sentence answer is the
- * acceptedAnswer. Follow-up FAQs attach as suggestedAnswer entries.
- */
-export function qaPageLd({
-  locale,
-  slug,
-  headline,
-  answer,
-  faqs,
-  dateModified,
-  author,
-  pathPrefix = "answers",
-}: {
-  locale: Locale;
-  slug: string;
-  headline: string;
-  answer: string;
-  faqs?: { q: string; a: string }[];
-  dateModified: string;
-  author: string;
-  pathPrefix?: "journal" | "answers";
-}): Json {
-  return {
-    "@context": "https://schema.org",
-    "@type": "QAPage",
-    mainEntity: {
-      "@type": "Question",
-      name: headline,
-      author: { "@type": "Person", name: author },
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: answer,
-        dateCreated: dateModified,
-        author: { "@type": "Organization", name: "georgiawinter" },
-      },
-      ...(faqs && faqs.length
-        ? {
-            suggestedAnswer: faqs.map((f) => ({
-              "@type": "Answer",
-              name: f.q,
-              text: f.a,
-            })),
-          }
-        : {}),
-    },
-    url: localeUrl(locale, `/${pathPrefix}/${slug}`),
-    dateModified,
   };
 }
 
@@ -739,7 +682,7 @@ export function localBusinessLd({
     "@id": `${siteUrl()}#business`,
     name,
     url: localeUrl(locale, "/"),
-    image: `${siteUrl()}/favicon.svg`,
+    image: `${siteUrl()}/icon-512.png`,
     ...(phone ? { telephone: phone } : {}),
     ...(email ? { email } : {}),
     ...(address ? { address } : {}),
@@ -749,7 +692,6 @@ export function localBusinessLd({
     areaServed: { "@type": "Country", name: "Georgia" },
     serviceType: "Private airport and ski-resort transfers",
     currenciesAccepted: "GEL",
-    paymentAccepted: "Credit Card, Debit Card",
     ...(priceRange ? { priceRange } : {}),
     ...(aggregate
       ? {

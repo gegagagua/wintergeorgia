@@ -23,7 +23,7 @@ export async function generateMetadata({
     ru: { title: "Новости — сезонные обновления, оповещения, гиды", desc: "Новости сезона, изменения цен, дорожные оповещения и подробные гиды по горнолыжному сезону Грузии." },
     ka: { title: "სიახლეები — სეზონის ახალი ამბები, გაფრთხილებები, გზამკვლევები", desc: "სეზონის სიახლეები, ფასების ცვლილებები, გზების გაფრთხილებები და გრძელი გზამკვლევები საქართველოს სათხილამურო სეზონისთვის." },
   }[l];
-  return pageMetadata({ locale: l, path: "/journal", title: t.title, description: t.desc, ogKicker: "News" });
+  return pageMetadata({ locale: l, path: "/journal", title: t.title, description: t.desc });
 }
 
 export default async function JournalIndex({
@@ -41,7 +41,6 @@ export default async function JournalIndex({
   const q = resolved.category;
 
   const label = { en: "News", ru: "Новости", ka: "სიახლეები" }[l];
-  const latestLabel = { en: "Latest", ru: "Последние", ka: "უახლესი" }[l];
   const allLabel = { en: "All", ru: "Все", ka: "ყველა" }[l];
   const homeLabel = { en: "Home", ru: "Главная", ka: "მთავარი" }[l];
   const draftLabel = { en: "Draft", ru: "Черновик", ka: "მონახაზი" }[l];
@@ -70,7 +69,7 @@ export default async function JournalIndex({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(l, [{ name: homeLabel, path: "/" }, { name: label, path: "/journal" }])) }}
       />
       <Breadcrumb items={[{ name: homeLabel, path: "/" }, { name: label }]} />
-      <SectionHeader kicker={latestLabel} title={label} />
+      <SectionHeader as="h1" title={label} />
 
       <nav aria-label={label} className="mb-6 flex flex-wrap gap-2">
         <Link
@@ -100,6 +99,7 @@ export default async function JournalIndex({
                     src={a.cover}
                     alt={a.title[l]}
                     fill
+                    quality={60}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />

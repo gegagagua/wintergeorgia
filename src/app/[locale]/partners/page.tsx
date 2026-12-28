@@ -7,7 +7,8 @@ import type { Locale } from "@/i18n/routing";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return pageMetadata({ locale: locale as Locale, path: "/partners", title: "Partner with georgiawinter", description: "Drivers, hotels, rental shops and ski schools: earn commission, get listed, sell to your guests.", ogKicker: "Partners" });
+  const t = await getTranslations({ locale, namespace: "pages" });
+  return pageMetadata({ locale: locale as Locale, path: "/partners", title: t("partnersTitle"), description: `${t("partnersBody")} ${t("hotelsBody")}` });
 }
 
 export default async function Partners({ params }: { params: Promise<{ locale: string }> }) {

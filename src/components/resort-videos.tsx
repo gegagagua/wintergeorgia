@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import type { ResortVideo } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
-import { cn } from "@/lib/cn";
+import { cx } from "@/lib/cx";
 
 type Props = {
   videos: ResortVideo[];
@@ -22,7 +22,7 @@ export function ResortVideos({ videos, locale, className }: Props) {
   if (videos.length === 0) return null;
 
   return (
-    <div className={cn("grid gap-5 md:grid-cols-2 lg:grid-cols-3", className)}>
+    <div className={cx("grid gap-5 md:grid-cols-2 lg:grid-cols-3", className)}>
       {videos.map((v) => {
         const isPlaying = playing.has(v.youtubeId);
         return (

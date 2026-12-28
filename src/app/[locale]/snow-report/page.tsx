@@ -19,7 +19,7 @@ const signed = (n: number) => `${n > 0 ? "+" : ""}${n}°`;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = (await params).locale as Locale;
   const t = await getTranslations({ locale: l, namespace: "conditions" });
-  return pageMetadata({ locale: l, path: "/snow-report", title: t("snowTitle"), description: t("snowDesc"), ogKicker: t("snow") });
+  return pageMetadata({ locale: l, path: "/snow-report", title: t("snowTitle"), description: t("snowDesc") });
 }
 
 export default async function SnowReportPage({ params }: Props) {

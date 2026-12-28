@@ -32,7 +32,6 @@ export async function generateMetadata({
     path: `/prices/${year}`,
     title: `Price archive — Georgian ski resorts ${season}`,
     description: `Lift pass, rental and instructor prices for Georgian ski resorts in the ${season} season.`,
-    ogKicker: season,
     index: false, // archive pages do not need to compete with the live page
   });
 }

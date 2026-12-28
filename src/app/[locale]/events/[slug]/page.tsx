@@ -11,6 +11,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, eventLd } from "@/lib/jsonld";
 import { routeFromPrice, sortedVehicleClasses, vehicleClassLabel } from "@/lib/route-pricing";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
+import { resortImages } from "@/lib/images";
 import type { Locale } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -31,7 +32,6 @@ export async function generateMetadata({
     path: `/events/${slug}`,
     title: e.title[l],
     description: e.body[l].slice(0, 160),
-    ogKicker: e.category,
     ogTitle: e.title[l],
   });
 }
@@ -72,6 +72,7 @@ export default async function EventPage({
               addressLocality: r?.name.en ?? e.resort,
               priceGel: e.ticketPriceGel,
               ticketUrl: e.ticketUrl,
+              image: resortImages[e.resort].src,
             }),
           ]),
         }}

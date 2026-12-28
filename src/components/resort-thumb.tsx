@@ -10,6 +10,7 @@ export function ResortThumb({ slug }: { slug: ResortSlug }) {
         src={img.src}
         alt={img.alt}
         fill
+        quality={60}
         sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 380px"
         className="object-cover"
       />

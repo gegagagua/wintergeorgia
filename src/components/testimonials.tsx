@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { cx } from "@/lib/cx";
 import type { Review } from "@/config/reviews";
 
 const AUTO_MS = 6000;
@@ -163,7 +163,7 @@ export function Testimonials({
               aria-label={s.goto(idx + 1)}
               aria-current={i === idx ? "true" : undefined}
               onClick={() => setI(idx)}
-              className={cn(
+              className={cx(
                 "h-1.5 rounded-full transition-all duration-200",
                 i === idx ? "w-6 bg-accent" : "w-1.5 bg-line hover:bg-primary/60",
               )}

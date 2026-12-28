@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/cn";
+import { cx } from "@/lib/cx";
 
 type Variant = "primary" | "cta" | "ghost" | "outline";
 type Size = "sm" | "md" | "lg";
@@ -51,7 +51,7 @@ export function Button({
   ...rest
 }: CommonProps & Omit<ComponentProps<"button">, keyof CommonProps>) {
   return (
-    <button type={type} className={cn(base, sizeStyles[size], variantStyles(variant, tone), className)} {...rest}>
+    <button type={type} className={cx(base, sizeStyles[size], variantStyles(variant, tone), className)} {...rest}>
       {children}
       {arrow ? arrowIcon : null}
     </button>
@@ -69,7 +69,7 @@ export function LinkButton({
   arrow,
 }: CommonProps & { href: string }) {
   return (
-    <Link href={href as never} className={cn(base, sizeStyles[size], variantStyles(variant, tone), className)}>
+    <Link href={href as never} className={cx(base, sizeStyles[size], variantStyles(variant, tone), className)}>
       {children}
       {arrow ? arrowIcon : null}
     </Link>

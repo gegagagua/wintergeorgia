@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import { cn } from "@/lib/cn";
+import { cx } from "@/lib/cx";
 
 type Tone = "default" | "dark";
 
@@ -41,16 +41,16 @@ export function Field({
 }
 
 export function Input({ className, tone = "default", ...rest }: ComponentProps<"input"> & { tone?: Tone }) {
-  return <input className={cn(control, "h-[46px]", toneClass[tone], className)} {...rest} />;
+  return <input className={cx(control, "h-[46px]", toneClass[tone], className)} {...rest} />;
 }
 
 export function Textarea({ className, rows = 4, ...rest }: ComponentProps<"textarea">) {
-  return <textarea rows={rows} className={cn(control, "py-2", toneClass.default, className)} {...rest} />;
+  return <textarea rows={rows} className={cx(control, "py-2", toneClass.default, className)} {...rest} />;
 }
 
 export function Select({ className, children, ...rest }: ComponentProps<"select">) {
   return (
-    <select className={cn(control, "h-[46px]", toneClass.default, className)} {...rest}>
+    <select className={cx(control, "h-[46px]", toneClass.default, className)} {...rest}>
       {children}
     </select>
   );
@@ -72,11 +72,11 @@ export function RadioGroup({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" className={cn("grid gap-2", className)}>
+    <div role="radiogroup" className={cx("grid gap-2", className)}>
       {options.map((o) => (
         <label
           key={o.value}
-          className={cn(
+          className={cx(
             "flex cursor-pointer items-start gap-3 rounded-md border p-3.5 transition-colors duration-150",
             value === o.value ? "border-primary bg-primary/[0.06]" : "border-line hover:border-ink-muted",
           )}
@@ -106,7 +106,7 @@ export function Checkbox({
   ...rest
 }: Omit<ComponentProps<"input">, "type"> & { label: string; hint?: string }) {
   return (
-    <label className={cn("flex min-h-[44px] cursor-pointer items-start gap-3", className)}>
+    <label className={cx("flex min-h-[44px] cursor-pointer items-start gap-3", className)}>
       <input type="checkbox" className={tick} {...rest} />
       <span>
         <span className="block text-ink">{label}</span>

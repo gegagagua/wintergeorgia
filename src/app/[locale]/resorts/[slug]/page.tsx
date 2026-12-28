@@ -50,7 +50,6 @@ export async function generateMetadata({
     path: `/resorts/${slug}`,
     title: t("guideTitle", { name: r.name[l] }),
     description: r.description[l],
-    ogKicker: r.region,
     ogTitle: r.name[l],
   });
 }
@@ -82,6 +81,16 @@ export default async function ResortPage({
   const resortPrice = prices.find((p) => p.resort === r.slug);
 
   const bestFor = r.bestFor[l];
+  const day = (iso: string) => fmt.dateTime(new Date(iso), { day: "numeric", month: "long", year: "numeric" });
+  const ownFaqs = (r.faqs ?? []).map((f) => ({ q: f.q[l], a: f.a[l] }));
+  // One list for the page and the structured data: Google only accepts questions visitors can see.
+  const generalFaqs = [
+    { q: t("faqGetQ", { name: r.name[l] }), a: t("faqGetA") },
+    ...(r.seasonFrom && r.seasonTo
+      ? [{ q: t("faqOpenQ", { name: r.name[l] }), a: t("faqOpenA", { from: day(r.seasonFrom), to: day(r.seasonTo) }) }]
+      : []),
+  ];
+  const faqs = [...generalFaqs.filter((g) => !ownFaqs.some((o) => o.q === g.q)), ...ownFaqs];
   const infoBlocks = [
     r.bestTime ? { key: "bestTime", title: t("bestTime"), body: r.bestTime[l] } : null,
     r.apresSki ? { key: "apresSki", title: t("apresSki"), body: r.apresSki[l] } : null,
@@ -112,14 +121,7 @@ export default async function ResortPage({
               lat: r.lat,
               lng: r.lng,
             }),
-            faqLd([
-              { q: t("faqGetQ", { name: r.name[l] }), a: t("faqGetA") },
-              ...(r.seasonFrom && r.seasonTo
-                ? [{ q: t("faqOpenQ", { name: r.name[l] }), a: t("faqOpenA", { from: r.seasonFrom, to: r.seasonTo }) }]
-                : []),
-              { q: t("faqBeginQ", { name: r.name[l] }), a: bestFor },
-              ...(r.faqs ?? []).map((f) => ({ q: f.q[l], a: f.a[l] })),
-            ]),
+            faqLd(faqs),
           ]),
         }}
       />
@@ -226,6 +228,7 @@ export default async function ResortPage({
             src={resortImages[r.slug].src}
             alt={resortImages[r.slug].alt}
             fill
+            quality={60}
             sizes="(max-width: 1240px) 94vw, 1176px"
             className="object-cover"
           />
@@ -378,19 +381,17 @@ export default async function ResortPage({
       </section>
 
       {/* Resort FAQ */}
-      {r.faqs && r.faqs.length > 0 ? (
-        <section className="site-container py-12">
-          <h2 className="font-serif text-[28px] leading-[36px]">{t("questionsPeopleAsk")}</h2>
-          <dl className="mt-6 grid gap-3">
-            {r.faqs.map((f, i) => (
-              <div key={i} className="rounded-lg border border-line bg-surface p-5">
-                <dt className="font-medium text-ink">{f.q[l]}</dt>
-                <dd className="mt-2 text-small text-ink-muted">{f.a[l]}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ) : null}
+      <section className="site-container py-12">
+        <h2 className="font-serif text-[28px] leading-[36px]">{t("questionsPeopleAsk")}</h2>
+        <dl className="mt-6 grid gap-3">
+          {faqs.map((f) => (
+            <div key={f.q} className="rounded-lg border border-line bg-surface p-5">
+              <dt className="font-medium text-ink">{f.q}</dt>
+              <dd className="mt-2 text-small text-ink-muted">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       {/* Transfers */}
       {resortRoutes.length > 0 ? (
@@ -499,6 +500,7 @@ export default async function ResortPage({
                         src={a.cover}
                         alt={a.title[l]}
                         fill
+                        quality={60}
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                       />

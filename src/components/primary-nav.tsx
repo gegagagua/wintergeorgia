@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { cn } from "@/lib/cn";
+import { cx } from "@/lib/cx";
 
 const items = [
   { href: "/transfers", key: "transfers" },
@@ -28,7 +28,7 @@ export function PrimaryNav() {
             key={it.href}
             href={it.href}
             aria-current={active ? "page" : undefined}
-            className={cn(
+            className={cx(
               "relative whitespace-nowrap transition-colors duration-150",
               "after:absolute after:-bottom-1.5 after:left-0 after:right-0 after:h-[2px] after:rounded-full after:bg-primary after:transition-transform after:duration-200 after:ease-out",
               active

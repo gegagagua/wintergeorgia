@@ -40,7 +40,6 @@ export async function generateMetadata({
     path: "/webcams",
     title: t.title,
     description: t.desc,
-    ogKicker: "Webcams",
   });
 }
 

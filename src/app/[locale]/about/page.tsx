@@ -38,7 +38,6 @@ export async function generateMetadata({
     path: "/about",
     title: t.title,
     description: t.desc,
-    ogKicker: "About",
   });
 }
 
@@ -160,7 +159,7 @@ export default async function AboutPage({
       />
 
       <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <SectionHeader kicker={label.kicker} title={label.title} />
+      <SectionHeader as="h1" title={label.title} />
 
       {!ready ? (
         <AlertBanner tone="info" title={label.skeletonTitle}>
@@ -198,6 +197,7 @@ export default async function AboutPage({
                       src={c.founder.photo}
                       alt={c.founder.name}
                       fill
+                      quality={60}
                       sizes="112px"
                       className="object-cover"
                     />
@@ -249,6 +249,7 @@ export default async function AboutPage({
                           src={d.photo}
                           alt={d.firstName}
                           fill
+                          quality={60}
                           sizes="(min-width:1024px) 20vw, 50vw"
                           className="object-cover"
                         />

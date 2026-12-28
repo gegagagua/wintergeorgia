@@ -3,9 +3,9 @@
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { THEME_KEY } from "@/lib/theme-script";
 
 type Theme = "light" | "dark";
-const KEY = "gw-theme";
 
 function getInitial(): Theme {
   if (typeof document === "undefined") return "light";
@@ -29,7 +29,7 @@ export function ThemeToggle() {
     setTheme(next);
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem(KEY, next);
+      localStorage.setItem(THEME_KEY, next);
     } catch {
       // ignore quota/privacy failures
     }
@@ -50,16 +50,3 @@ export function ThemeToggle() {
     </button>
   );
 }
-
-/** Inline script — runs before hydration to avoid a flash of the wrong theme. */
-export const themeInitScript = `
-(function () {
-  try {
-    var stored = localStorage.getItem('${KEY}');
-    var theme = stored === 'light' || stored === 'dark'
-      ? stored
-      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.dataset.theme = theme;
-  } catch (e) {}
-})();
-`;

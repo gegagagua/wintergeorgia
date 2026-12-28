@@ -27,7 +27,6 @@ export async function generateMetadata({
     path: `/compare/${slug}`,
     title: c.title[l],
     description: c.intro[l].slice(0, 160),
-    ogKicker: "Compare",
     ogTitle: c.title[l],
   });
 }

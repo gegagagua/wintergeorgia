@@ -39,10 +39,8 @@
     "readyTitle": "Book the transfer. Fixed price. Refund if the road closes.",
     "bulletinTitle": "One email each Friday. Snow, roads, and what is on this weekend.",
     "bulletinPrivacy": "No cookies. No cross-tracking. Unsubscribe any time.",
-    "faqRefundQ": "Are transfers refunded if the road closes?",
-    "faqRefundA": "Yes. If the road is closed on your travel day, we move the booking or refund it in full.",
-    "faqPriceQ": "Are prices fixed?",
-    "faqPriceA": "Yes. The price shown at booking is the final price."
+    "metaTitle": "Transfers to Gudauri, Bakuriani and Kazbegi — georgiawinter",
+    "metaDescription": "Fixed-price transfers from Tbilisi and the airports to Gudauri, Bakuriani, Kazbegi and Mestia. Book online, with a full refund if the road closes."
   },
   "howItWorks": {
     "title": "From booking to the base station",
@@ -147,7 +145,6 @@
     "faqGetA": "Book a transfer from Tbilisi or the nearest airport or city. The price is fixed, and refunded if the road closes.",
     "faqOpenQ": "When does {name} open?",
     "faqOpenA": "The season is planned from {from} to {to}. Dates depend on snowfall.",
-    "faqBeginQ": "Who is {name} best for?",
     "altitudeRange": "{min}–{max} m",
     "perHour": "{n} people an hour",
     "metres": "{n} m"
@@ -387,5 +384,14 @@
     "sending": "Sending…",
     "received": "Received. We'll get back to you.",
     "failed": "We couldn't send it. Try again."
+  },
+  "answers": {
+    "updated": "Updated",
+    "followUp": "Related questions",
+    "resort": "About {name}",
+    "book": "Book {route}",
+    "bookAny": "Book a transfer",
+    "more": "More answers",
+    "related": "Read next"
   }
 }

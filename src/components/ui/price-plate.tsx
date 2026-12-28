@@ -1,4 +1,4 @@
-import { cn } from "@/lib/cn";
+import { cx } from "@/lib/cx";
 
 const sizes = {
   sm: "text-small",
@@ -12,7 +12,7 @@ export type Size = keyof typeof sizes;
 export function PricePlate({ gel, size = "md", className }: { gel: number; size?: Size; className?: string }) {
   return (
     <span
-      className={cn(
+      className={cx(
         "tabular inline-block whitespace-nowrap rounded-sm bg-accent px-2 font-semibold text-night",
         sizes[size],
         className,

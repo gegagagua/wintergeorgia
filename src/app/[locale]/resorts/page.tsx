@@ -34,7 +34,7 @@ export async function generateMetadata({
       desc: "ექვსი კურორტი გუდაურიდან გოდერძამდე. სრული პროფილები: რელიეფი, სიმაღლე, ფასები, როგორ მიხვიდე და გულახდილი რჩევები.",
     },
   }[l];
-  return pageMetadata({ locale: l, path: "/resorts", title: t.title, description: t.desc, ogKicker: "Resorts" });
+  return pageMetadata({ locale: l, path: "/resorts", title: t.title, description: t.desc });
 }
 
 export default async function ResortsIndex({ params }: { params: Promise<{ locale: string }> }) {

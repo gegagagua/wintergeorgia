@@ -1,31 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale, getFormatter } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { articles } from "@/content/articles";
+import { getAnswers } from "@/lib/answers";
+import { TOPIC_LABELS, sectionName } from "@/lib/section-names";
 import { findResort } from "@/content/resorts";
 import { getRoute } from "@/lib/catalog";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForArticle } from "@/lib/related";
 import { pageMetadata } from "@/lib/metadata";
-import { breadcrumbLd, qaPageLd } from "@/lib/jsonld";
+import { breadcrumbLd, faqLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
 
-const ANSWER_LABEL: Record<Locale, string> = {
-  en: "Answers",
-  ru: "Ответы",
-  ka: "პასუხები",
-};
-
-function answers() {
-  return articles.filter((a) => a.template === "qa");
-}
-
 export function generateStaticParams() {
-  return answers().map((a) => ({ slug: a.slug }));
+  return articles.filter((a) => a.template === "qa").map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({
@@ -35,14 +27,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const l = locale as Locale;
-  const a = answers().find((x) => x.slug === slug);
+  const a = (await getAnswers(l)).find((x) => x.slug === slug);
   if (!a) return {};
   return pageMetadata({
     locale: l,
     path: `/answers/${slug}`,
     title: a.title[l],
-    description: a.oneSentenceAnswer?.[l] ?? a.excerpt[l],
-    ogKicker: "Answer",
+    description: a.text,
     ogTitle: a.title[l],
     index: !a.draft,
   });
@@ -56,14 +47,15 @@ export default async function AnswerPage({
   const { locale, slug } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
-  const fmt = await getFormatter();
-  const a = answers().find((x) => x.slug === slug);
+  const [fmt, t, all] = await Promise.all([getFormatter(), getTranslations("answers"), getAnswers(l)]);
+  const label = sectionName({ name: "Answers", path: "/answers" }, l);
+  const a = all.find((x) => x.slug === slug);
   if (!a) notFound();
 
   const resort = a.resort ? findResort(a.resort) : undefined;
   const ctaRoute = a.ctaRoute ? await getRoute(a.ctaRoute) : undefined;
   const ctaResort = a.ctaResort ? findResort(a.ctaResort) : resort;
-  const siblings = answers()
+  const siblings = all
     .filter((x) => x.slug !== a.slug && x.topic === a.topic)
     .slice(0, 2);
 
@@ -77,18 +69,10 @@ export default async function AnswerPage({
           __html: JSON.stringify([
             breadcrumbLd(l, [
               { name: "Home", path: "/" },
-              { name: ANSWER_LABEL[l], path: "/answers" },
+              { name: label, path: "/answers" },
               { name: a.title[l], path: `/answers/${a.slug}` },
             ]),
-            qaPageLd({
-              locale: l,
-              slug: a.slug,
-              headline: a.title[l],
-              answer: a.oneSentenceAnswer?.[l] ?? a.excerpt[l],
-              faqs: (a.faqs ?? []).map((f) => ({ q: f.q[l], a: f.a[l] })),
-              dateModified,
-              author: a.author,
-            }),
+            faqLd([{ q: a.title[l], a: a.text }, ...a.followUps]),
           ]),
         }}
       />
@@ -97,20 +81,20 @@ export default async function AnswerPage({
         <Breadcrumb
           items={[
             { name: "Home", path: "/" },
-            { name: ANSWER_LABEL[l], path: "/answers" },
+            { name: label, path: "/answers" },
             { name: a.title[l] },
           ]}
         />
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 text-small">
-            <span className="text-link">Answer</span>
+            <span className="text-link">{label}</span>
             {a.topic ? (
               <span className="rounded-pill border border-line bg-surface-raised px-2 py-0.5 tabular text-ink-muted">
-                {a.topic.replace("-", " ")}
+                {TOPIC_LABELS[a.topic][l]}
               </span>
             ) : null}
             <span className="ml-auto tabular text-ink-muted">
-              <span className="text-ink-muted">Updated </span>
+              {t("updated")}{" "}
               {fmt.dateTime(new Date(dateModified), {
                 day: "numeric",
                 month: "long",
@@ -122,13 +106,7 @@ export default async function AnswerPage({
             {a.title[l]}
           </h1>
 
-          {a.oneSentenceAnswer ? (
-            <p className="mt-5 rounded-lg border border-primary/20 bg-primary/5 p-5 font-medium text-ink">
-              {a.oneSentenceAnswer[l]}
-            </p>
-          ) : (
-            <p className="mt-5 text-ink-muted">{a.excerpt[l]}</p>
-          )}
+          <p className="mt-5 rounded-lg border border-primary/20 bg-primary/5 p-5 font-medium text-ink">{a.text}</p>
 
           {a.body[l] ? (
             <div className="prose prose-neutral mt-6 max-w-none">
@@ -140,14 +118,14 @@ export default async function AnswerPage({
             </div>
           ) : null}
 
-          {a.faqs && a.faqs.length > 0 ? (
+          {a.followUps.length > 0 ? (
             <section className="mt-10">
-              <h2 className="font-serif text-[24px] leading-[32px]">Follow-up questions</h2>
+              <h2 className="font-serif text-[24px] leading-[32px]">{t("followUp")}</h2>
               <dl className="mt-5 grid gap-3">
-                {a.faqs.map((f, i) => (
+                {a.followUps.map((f, i) => (
                   <div key={i} className="rounded-lg border border-line bg-surface p-5">
-                    <dt className="font-medium text-ink">{f.q[l]}</dt>
-                    <dd className="mt-2 text-small text-ink-muted">{f.a[l]}</dd>
+                    <dt className="font-medium text-ink">{f.q}</dt>
+                    <dd className="mt-2 text-small text-ink-muted">{f.a}</dd>
                   </div>
                 ))}
               </dl>
@@ -157,16 +135,16 @@ export default async function AnswerPage({
           <div className="mt-10 flex flex-wrap gap-3 border-t border-line pt-6">
             {ctaResort ? (
               <LinkButton href={`/resorts/${ctaResort.slug}` as never} variant="outline" size="sm">
-                Resort: {ctaResort.name[l]} →
+                {t("resort", { name: ctaResort.name[l] })}
               </LinkButton>
             ) : null}
             {ctaRoute ? (
               <LinkButton href={`/transfers/${ctaRoute.slug}` as never} variant="cta" size="sm">
-                Book: {ctaRoute.from[l]} → {ctaRoute.to[l]}
+                {t("book", { route: `${ctaRoute.from[l]} → ${ctaRoute.to[l]}` })}
               </LinkButton>
             ) : (
               <LinkButton href="/transfers" variant="cta" size="sm">
-                Book a transfer
+                {t("bookAny")}
               </LinkButton>
             )}
           </div>
@@ -174,15 +152,15 @@ export default async function AnswerPage({
 
         {siblings.length > 0 ? (
           <section className="mt-14 border-t border-line pt-10">
-            <h2 className="mb-6 font-serif text-[24px] leading-[32px]">More answers like this</h2>
+            <h2 className="mb-6 font-serif text-[24px] leading-[32px]">{t("more")}</h2>
             <div className="grid gap-4 md:grid-cols-2">
               {siblings.map((x) => (
                 <Link key={x.slug} href={`/answers/${x.slug}` as never} className="group">
                   <Card interactive className="h-full">
-                    <p className="text-small text-ink-muted">{x.topic?.replace("-", " ") ?? "Answer"}</p>
+                    <p className="text-small text-ink-muted">{x.topic ? TOPIC_LABELS[x.topic][l] : label}</p>
                     <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">{x.title[l]}</h3>
                     <p className="mt-2 line-clamp-2 text-small text-ink-muted">
-                      {x.oneSentenceAnswer?.[l] ?? x.excerpt[l]}
+                      {x.text}
                     </p>
                   </Card>
                 </Link>
@@ -192,7 +170,7 @@ export default async function AnswerPage({
         ) : null}
       </article>
 
-      <RelatedStrip items={await relatedForArticle(a.slug, l)} title="Related" />
+      <RelatedStrip items={await relatedForArticle(a.slug, l)} title={t("related")} />
     </>
   );
 }

@@ -20,7 +20,7 @@ export async function generateMetadata({
   const l = locale as Locale;
   const t = await getTranslations({ locale: l, namespace: "route" });
   const n = (await getRoutes()).length;
-  return pageMetadata({ locale: l, path: "/transfers", title: t("allTitle"), description: t("allBody", { n }), ogKicker: t("kindTransfer") });
+  return pageMetadata({ locale: l, path: "/transfers", title: t("allTitle"), description: t("allBody", { n }) });
 }
 
 export default async function TransfersIndex({ params }: { params: Promise<{ locale: string }> }) {

@@ -4,7 +4,7 @@
  * its own <html>/<body>.
  */
 import Link from "next/link";
-import { themeInitScript } from "@/components/theme-toggle";
+import { themeInitScript } from "@/lib/theme-script";
 import "./globals.css";
 
 export default function GlobalNotFound() {
@@ -24,7 +24,7 @@ export default function GlobalNotFound() {
           </p>
           <Link
             href={"/" as never}
-            className="mt-6 inline-flex h-11 items-center rounded-sm bg-accent px-5 font-medium text-white"
+            className="mt-6 inline-flex h-11 items-center rounded-sm bg-accent px-5 font-medium text-night"
           >
             Home
           </Link>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { StatusBoard } from "@/components/status-board";
@@ -18,8 +19,21 @@ import { getRoutes } from "@/lib/catalog";
 import { upcomingEvents } from "@/content/events";
 import { getArticles } from "@/lib/news";
 import { aggregateRating, latestReviews } from "@/config/reviews";
-import { breadcrumbLd, faqLd, reviewsLd } from "@/lib/jsonld";
+import { reviewsLd } from "@/lib/jsonld";
+import { pageMetadata } from "@/lib/metadata";
 import type { Locale } from "@/i18n/routing";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const l = (await params).locale as Locale;
+  const t = await getTranslations({ locale: l, namespace: "home" });
+  return pageMetadata({
+    locale: l,
+    path: "/",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    ogTitle: t("heroTitle"),
+  });
+}
 
 export default async function HomePage({
   params,
@@ -41,29 +55,15 @@ export default async function HomePage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify([
-            breadcrumbLd(l, [{ name: "Home", path: "/" }]),
-            faqLd([
-              { q: t("faqRefundQ"), a: t("faqRefundA") },
-              { q: t("faqPriceQ"), a: t("faqPriceA") },
-            ]),
-            // AggregateRating only emitted when the owner has approved ≥5
-            // reviews tied to real bookings.
-            ...(agg
-              ? [
-                  reviewsLd({
-                    itemName: "georgiawinter",
-                    aggregate: agg,
-                    reviews: topReviews,
-                  }),
-                ]
-              : []),
-          ]),
-        }}
-      />
+      {/* Ratings only once the owner has approved five reviews tied to real bookings. */}
+      {agg ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(reviewsLd({ itemName: "georgiawinter", aggregate: agg, reviews: topReviews })),
+          }}
+        />
+      ) : null}
 
       {/* Hero: what we sell, the booking counter, and today's mountain bulletin */}
       <section className="relative overflow-hidden bg-glacier text-snow">

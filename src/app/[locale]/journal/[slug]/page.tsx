@@ -16,7 +16,8 @@ import { RelatedStrip } from "@/components/related-strip";
 import { relatedForArticle } from "@/lib/related";
 import { categoryName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
-import { videoObjectLd, breadcrumbLd, newsArticleLd, faqLd, qaPageLd } from "@/lib/jsonld";
+import { videoObjectLd, breadcrumbLd, newsArticleLd, faqLd } from "@/lib/jsonld";
+import { articleImage } from "@/lib/images";
 import type { Locale } from "@/i18n/routing";
 import type { Article } from "@/content/types";
 
@@ -32,15 +33,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const l = locale as Locale;
-  const a = (await getArticles()).find((x) => x.slug === slug);
+  const a = (await getArticles()).find((x) => x.slug === slug && x.template !== "qa");
   if (!a) return {};
   return pageMetadata({
     locale: l,
     path: `/journal/${slug}`,
     title: a.title[l],
     description: a.excerpt[l],
-    ogKicker: a.category,
     ogTitle: a.title[l],
+    ogImage: articleImage(a),
+    publishedTime: a.publishedAt,
+    modifiedTime: a.updatedAt,
     // Drafts are noindex; still browsable with the URL.
     index: !a.draft,
   });
@@ -56,7 +59,7 @@ export default async function ArticlePage({
   setRequestLocale(l);
   const fmt = await getFormatter();
   const [tc, tr] = await Promise.all([getTranslations("conditions"), getTranslations("pages")]);
-  const a = (await getArticles()).find((x) => x.slug === slug);
+  const a = (await getArticles()).find((x) => x.slug === slug && x.template !== "qa");
   if (!a) notFound();
 
   const resort = a.resort ? findResort(a.resort) : undefined;
@@ -81,30 +84,20 @@ export default async function ArticlePage({
               { name: "Journal", path: "/journal" },
               { name: a.title[l], path: `/journal/${a.slug}` },
             ]),
-            a.template === "qa" && a.oneSentenceAnswer
-              ? qaPageLd({
-                  locale: l,
-                  slug: a.slug,
-                  headline: a.title[l],
-                  answer: a.oneSentenceAnswer[l],
-                  faqs: (a.faqs ?? []).map((f) => ({ q: f.q[l], a: f.a[l] })),
-                  dateModified: a.updatedAt ?? a.publishedAt,
-                  author: a.author,
-                  pathPrefix: "journal",
-                })
-              : newsArticleLd({
-                  locale: l,
-                  slug: a.slug,
-                  headline: a.title[l],
-                  description: a.excerpt[l],
-                  datePublished: a.publishedAt,
-                  dateModified: a.updatedAt ?? a.publishedAt,
-                  author: a.author,
-                }),
+            newsArticleLd({
+              locale: l,
+              slug: a.slug,
+              headline: a.title[l],
+              description: a.excerpt[l],
+              image: articleImage(a),
+              datePublished: a.publishedAt,
+              dateModified: a.updatedAt ?? a.publishedAt,
+              author: a.author,
+            }),
             ...(a.youtubeId
               ? [videoObjectLd({ youtubeId: a.youtubeId, name: a.title[l], description: a.excerpt[l], uploadDate: a.publishedAt })]
               : []),
-            ...(a.faqs && a.faqs.length > 0 && a.template !== "qa"
+            ...(a.faqs && a.faqs.length > 0
               ? [faqLd(a.faqs.map((f) => ({ q: f.q[l], a: f.a[l] })))]
               : []),
           ]),

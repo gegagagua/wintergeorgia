@@ -7,7 +7,7 @@
  * required, no ML training / redistribution as the primary product).
  */
 
-import type { ResortSlug, RouteSlug } from "@/content/types";
+import type { Article, ResortSlug, RouteSlug } from "@/content/types";
 
 const U = (id: string, w = 1200, h = 800) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;
@@ -205,3 +205,15 @@ export const shimmerDataUri =
   Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 30"><rect width="40" height="30" fill="#14323F"/></svg>`,
   ).toString("base64");
+
+/** The article's own cover, else a photo of its resort. */
+export function articleImage(a: Pick<Article, "cover" | "resort">): string {
+  return a.cover ?? resortImages[a.resort ?? "gudauri"].src;
+}
+
+/** Share photo for a page: its route or resort when the path names one. */
+export function pagePhoto(path: string): string {
+  const slugs = path.split("/").reverse();
+  const photo = { ...resortImages, ...routeImages } as Record<string, { src: string } | undefined>;
+  return slugs.map((slug) => photo[slug]?.src).find(Boolean) ?? resortImages.gudauri.src;
+}

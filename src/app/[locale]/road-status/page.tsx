@@ -16,7 +16,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = (await params).locale as Locale;
   const t = await getTranslations({ locale: l, namespace: "conditions" });
-  return pageMetadata({ locale: l, path: "/road-status", title: t("roadTitle"), description: t("roadDesc"), ogKicker: t("road") });
+  return pageMetadata({ locale: l, path: "/road-status", title: t("roadTitle"), description: t("roadDesc") });
 }
 
 export default async function RoadStatusPage({ params }: Props) {

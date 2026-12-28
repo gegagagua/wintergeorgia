@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+const withNextIntl = createNextIntlPlugin({
+  requestConfig: "./src/i18n/request.ts",
+  // Messages are compiled at build time, so browsers skip the message parser.
+  experimental: { messages: { path: "./messages", locales: "infer", format: "json", precompile: true } },
+});
 
 // Permanent 301 for every QA slug that used to live under /journal. Keeps the
 // indexing we already earned. Any new QA slug should be added here as soon as
@@ -21,16 +25,18 @@ const QA_SLUGS = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [60, 75],
+    // Photos in /public only change with a deploy.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
       { protocol: "https", hostname: "plus.unsplash.com", pathname: "/**" },
     ],
   },
   typedRoutes: true,
-  // One round trip less before the first paint.
-  experimental: { inlineCss: true },
   async redirects() {
     const redirects: Array<{
       source: string;

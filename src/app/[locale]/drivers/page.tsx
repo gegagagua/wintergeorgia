@@ -38,7 +38,6 @@ export async function generateMetadata({
     path: "/drivers",
     title: t.title,
     description: t.desc,
-    ogKicker: "Drivers",
   });
 }
 
@@ -119,6 +118,7 @@ export default async function DriversPage({
                       src={d.photo}
                       alt={d.firstName}
                       fill
+                      quality={60}
                       sizes="(min-width:1024px) 25vw, 50vw"
                       className="object-cover"
                     />

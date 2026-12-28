@@ -35,7 +35,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const l = locale as Locale;
   const t = PAGE[l];
-  return pageMetadata({ locale: l, path: "/compare", title: t.title, description: t.desc, ogKicker: t.label });
+  return pageMetadata({ locale: l, path: "/compare", title: t.title, description: t.desc });
 }
 
 export default async function CompareIndex({ params }: { params: Promise<{ locale: string }> }) {

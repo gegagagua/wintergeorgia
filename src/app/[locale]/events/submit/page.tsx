@@ -18,7 +18,6 @@ export async function generateMetadata({
     path: "/events/submit",
     title: "Submit an event",
     description: "Organisers, submit your event for the georgiawinter calendar. Moderation within 24 hours.",
-    ogKicker: "Organisers",
     index: false,
   });
 }

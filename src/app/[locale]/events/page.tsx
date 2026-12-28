@@ -26,7 +26,7 @@ export async function generateMetadata({
     ru: { title: "События горнолыжного сезона Грузии", desc: "Открытие сезона, соревнования, фестивали, новогодние вечеринки и семейные события на каждом курорте. Фильтры по курорту, категории и месяцу." },
     ka: { title: "საქართველოს სათხილამურო სეზონის ღონისძიებები", desc: "სეზონის გახსნა, შეჯიბრებები, ფესტივალები, საახალწლო ღონისძიებები და საოჯახო შეხვედრები ყველა კურორტზე. ფილტრები კურორტის, კატეგორიის და თვის მიხედვით." },
   }[l];
-  return pageMetadata({ locale: l, path: "/events", title: t.title, description: t.desc, ogKicker: "Events" });
+  return pageMetadata({ locale: l, path: "/events", title: t.title, description: t.desc });
 }
 
 export default async function EventsIndex({

@@ -23,6 +23,7 @@ import { clip, pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, faqLd, productWithOfferLd } from "@/lib/jsonld";
 import { routeFromPrice, sortedVehicleClasses } from "@/lib/route-pricing";
 import { faqsForRoute } from "@/content/route-faqs";
+import { routeImages } from "@/lib/images";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateStaticParams() {
@@ -46,7 +47,6 @@ export async function generateMetadata({
     path: `/transfers/${slug}`,
     title: from ? t(from.perSeat ? "metaFromSeat" : "metaFrom", { title, price: from.priceGel }) : title,
     description: r.description[l],
-    ogKicker: `${t("distance", { km: r.distanceKm })}, ${t("hours", { h: r.durationMin / 60 })}`,
     ogTitle: `${r.from[l]} → ${r.to[l]}`,
   });
 }
@@ -85,13 +85,18 @@ export default async function RoutePage({
               { name: "Transfers", path: "/transfers" },
               { name: `${r.from[l]} → ${r.to[l]}`, path: `/transfers/${r.slug}` },
             ]),
-            productWithOfferLd({
-              locale: l,
-              slug: r.slug,
-              name: t("metaTitle", { from: r.from[l], to: r.to[l] }),
-              description: r.description[l],
-              priceGel: fromPrice?.priceGel ?? 0,
-            }),
+            ...(fromPrice
+              ? [
+                  productWithOfferLd({
+                    locale: l,
+                    slug: r.slug,
+                    name: t("metaTitle", { from: r.from[l], to: r.to[l] }),
+                    description: r.description[l],
+                    image: routeImages[r.slug]?.src ?? "/icon-512.png",
+                    priceGel: fromPrice.priceGel,
+                  }),
+                ]
+              : []),
             faqLd(faqsForRoute(r).map((f) => ({ q: f.q[l], a: f.a[l] }))),
           ]),
         }}

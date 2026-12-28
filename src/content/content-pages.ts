@@ -26,9 +26,11 @@ const pages: Article[] = [
       ru: "Крестовый перевал сегодня открыт?",
       ka: "ჯვრის უღელტეხილი დღეს ღიაა?",
     },
-    excerpt: E(
-      "Live road status for the Jvari Pass (Mtskheta → Gudauri → Kazbegi), plus what to do when it closes.",
-    ),
+    excerpt: {
+      en: "Where to see the current state of the Jvari Pass, and what happens to your transfer when it closes.",
+      ru: "Где посмотреть состояние Крестового перевала и что будет с трансфером, если его закроют.",
+      ka: "სად ნახოთ ჯვრის უღელტეხილის მდგომარეობა და რა მოხდება ტრანსფერზე, თუ გზა დაიკეტა.",
+    },
     targetQuery: "is jvari pass open today",
     oneSentenceAnswer: {
       en: "It can change within hours, so check our road status page before you leave: it shows the latest confirmed report and the weather on the pass.",
@@ -38,32 +40,49 @@ const pages: Article[] = [
     body: E(""),
     faqs: [
       {
-        q: E("What is the Jvari Pass?"),
-        a: E(
-          "The 2,379 m pass on the Georgian Military Road between Tbilisi and Vladikavkaz. Every winter road from Tbilisi to Gudauri or Kazbegi crosses it.",
-        ),
+        q: {
+          en: "What is the Jvari Pass?",
+          ru: "Что такое Крестовый перевал?",
+          ka: "რა არის ჯვრის უღელტეხილი?",
+        },
+        a: {
+          en: "A 2,379 m pass on the Georgian Military Road, between Gudauri and Kobi.",
+          ru: "Перевал высотой 2379 м на Военно-Грузинской дороге, между Гудаури и Коби.",
+          ka: "2379 მ სიმაღლის უღელტეხილი საქართველოს სამხედრო გზაზე, გუდაურსა და კობს შორის.",
+        },
       },
       {
-        q: E("Who decides when to close it?"),
-        a: E(
-          "The Roads Department of Georgia, based on avalanche risk and weather. In practice they consult the drivers on the pass. Closures are usually overnight and reopen after the morning inspection at 08:00.",
-        ),
+        q: {
+          en: "Do I cross the Jvari Pass on the way to Gudauri?",
+          ru: "Проезжают ли Крестовый перевал по дороге в Гудаури?",
+          ka: "გუდაურისკენ მიმავალი ჯვრის უღელტეხილს გავივლი?",
+        },
+        a: {
+          en: "No. Gudauri is on the Tbilisi side of the pass. You cross it only if you continue to Kobi or Kazbegi.",
+          ru: "Нет. Гудаури находится со стороны Тбилиси, до перевала. Его проезжают, только если едут дальше, в Коби или Казбеги.",
+          ka: "არა. გუდაური უღელტეხილამდეა, თბილისის მხარეს. უღელტეხილს მხოლოდ მაშინ გაივლით, თუ კობისკენ ან ყაზბეგისკენ აგრძელებთ.",
+        },
       },
       {
-        q: E("What happens to my transfer if the pass is closed?"),
-        a: E(
-          "Your booking is rescheduled or refunded in full with no fee. We WhatsApp you both options the moment the closure is announced.",
-        ),
+        q: {
+          en: "What happens to my transfer if the pass is closed?",
+          ru: "Что будет с трансфером, если перевал закрыт?",
+          ka: "რა მოუვა ჩემს ტრანსფერს, თუ უღელტეხილი დაიკეტა?",
+        },
+        a: {
+          en: "We move the booking or refund it in full.",
+          ru: "Мы перенесём бронь или вернём всю сумму.",
+          ka: "ჯავშანს გადავიტანთ ან თანხას სრულად დაგიბრუნებთ.",
+        },
       },
     ],
-    ctaRoute: "tbilisi-airport-gudauri",
-    resort: "gudauri",
+    ctaRoute: "tbilisi-kazbegi",
+    resort: "kazbegi",
     category: "guide",
     topic: "conditions",
     author: "georgiawinter editorial",
     publishedAt: "2026-10-02T09:00:00Z",
-    updatedAt: "2026-10-02T09:00:00Z",
-    draft: true,
+    updatedAt: "2026-12-29T09:00:00Z",
   },
 
   // 2. do-i-need-snow-chains-georgia
@@ -119,32 +138,54 @@ const pages: Article[] = [
       ru: "Как добраться из Тбилиси в Гудаури",
       ka: "როგორ ჩავიდეთ თბილისიდან გუდაურში",
     },
-    excerpt: E(
-      "Four options from fastest to cheapest, with real winter travel times, prices and the tradeoff.",
-    ),
+    excerpt: {
+      en: "Private transfer, shared seat, minibus or your own car: how each one works and what it costs.",
+      ru: "Частный трансфер, место в общей машине, маршрутка или своя машина: как это устроено и сколько стоит.",
+      ka: "ინდივიდუალური ტრანსფერი, ერთი ადგილი, მარშრუტკა თუ საკუთარი მანქანა: როგორ მუშაობს და რა ღირს.",
+    },
     targetQuery: "how to get from tbilisi to gudauri",
     oneSentenceAnswer: {
-      en: "The fastest Tbilisi → Gudauri option in winter is a private transfer (about 2 h 15 for 160 GEL in a sedan); a shared marshrutka from Didube takes 2 h 40 and costs 15 GEL, but doesn't wait for your flight.",
-      ru: "Самый быстрый вариант зимой — частный трансфер (около 2 ч 15 за 160 GEL в седане); маршрутка с Дидубе едет 2 ч 40 за 15 GEL, но не ждёт самолёт.",
-      ka: "ყველაზე სწრაფი ზამთარში — ინდივიდუალური ტრანსფერი (დაახლ. 2 სთ 15 წთ, 160 GEL სედანში); მარშრუტკა დიდუბიდან მიდის 2 სთ 40-ში, 15 GEL ღირს, მაგრამ ფრენას არ ელოდება.",
+      en: "Book a private transfer from {tbilisi-gudauri.car} GEL per car, take a shared seat for {tbilisi-gudauri.seat} GEL, ride a minibus from Didube station or drive yourself. It is {tbilisi-gudauri.km} km and takes about {tbilisi-gudauri.time}.",
+      ru: "Можно заказать трансфер от {tbilisi-gudauri.car} GEL за машину, взять место в общей машине за {tbilisi-gudauri.seat} GEL, поехать на маршрутке от станции Дидубе или на своей машине. Ехать {tbilisi-gudauri.km} км, около {tbilisi-gudauri.time}.",
+      ka: "შეგიძლიათ დაჯავშნოთ ტრანსფერი {tbilisi-gudauri.car} ლარიდან (მთელი მანქანა), აიღოთ ერთი ადგილი {tbilisi-gudauri.seat} ლარად, წახვიდეთ მარშრუტკით დიდუბიდან ან საკუთარი მანქანით. მანძილი {tbilisi-gudauri.km} კმ-ია, გზას დაახლოებით {tbilisi-gudauri.time} სჭირდება.",
     },
     body: E(""),
     faqs: [
       {
-        q: E("How long does the drive take in good weather?"),
-        a: E("Two hours door to door is typical, including a short stop at the viewpoint before the pass."),
+        q: {
+          en: "Where does the minibus leave from?",
+          ru: "Откуда отправляется маршрутка?",
+          ka: "საიდან გადის მარშრუტკა?",
+        },
+        a: {
+          en: "From Didube bus station in Tbilisi. We don't run it, so check the times and the fare at the station.",
+          ru: "С автостанции Дидубе в Тбилиси. Это не наш транспорт, поэтому время и цену уточняйте на станции.",
+          ka: "თბილისში, დიდუბის ავტოსადგურიდან. მარშრუტკა ჩვენი არ არის, ამიტომ დრო და ფასი სადგურზე დააზუსტეთ.",
+        },
       },
       {
-        q: E("What about the marshrutka from Didube bus station?"),
-        a: E(
-          "Departs every 1–2 hours in winter from Didube station, 15 GEL, no reserved seats. Does not run late in the evening and does not meet flights.",
-        ),
+        q: {
+          en: "How long is it from Tbilisi Airport?",
+          ru: "Сколько ехать из аэропорта Тбилиси?",
+          ka: "რამდენი ხანი სჭირდება თბილისის აეროპორტიდან?",
+        },
+        a: {
+          en: "About {tbilisi-airport-gudauri.time} for {tbilisi-airport-gudauri.km} km.",
+          ru: "Около {tbilisi-airport-gudauri.time}, это {tbilisi-airport-gudauri.km} км.",
+          ka: "დაახლოებით {tbilisi-airport-gudauri.time}, მანძილი {tbilisi-airport-gudauri.km} კმ-ია.",
+        },
       },
       {
-        q: E("Can I share a transfer to save money?"),
-        a: E(
-          "Yes — shared seats on the morning run are 35 GEL per seat. You share with other skiers heading up for the day.",
-        ),
+        q: {
+          en: "Do I cross the Jvari Pass on the way to Gudauri?",
+          ru: "Проезжают ли Крестовый перевал по дороге в Гудаури?",
+          ka: "გუდაურისკენ მიმავალი ჯვრის უღელტეხილს გავივლი?",
+        },
+        a: {
+          en: "No. Gudauri is on the Tbilisi side of the pass. You cross it only if you continue to Kobi or Kazbegi.",
+          ru: "Нет. Гудаури находится со стороны Тбилиси, до перевала. Его проезжают, только если едут дальше, в Коби или Казбеги.",
+          ka: "არა. გუდაური უღელტეხილამდეა, თბილისის მხარეს. უღელტეხილს მხოლოდ მაშინ გაივლით, თუ კობისკენ ან ყაზბეგისკენ აგრძელებთ.",
+        },
       },
     ],
     ctaRoute: "tbilisi-gudauri",
@@ -153,8 +194,7 @@ const pages: Article[] = [
     topic: "getting-there",
     author: "georgiawinter editorial",
     publishedAt: "2026-09-05T09:00:00Z",
-    updatedAt: "2026-09-30T09:00:00Z",
-    draft: true,
+    updatedAt: "2026-12-29T09:00:00Z",
   },
 
   // 4. how-much-is-taxi-tbilisi-gudauri
@@ -167,22 +207,54 @@ const pages: Article[] = [
       ru: "Сколько стоит такси из Тбилиси в Гудаури?",
       ka: "რამდენი ღირს ტაქსი თბილისიდან გუდაურამდე?",
     },
-    excerpt: E(
-      "Street-taxi quotes vs the fixed-price transfer: what you actually pay, and when the cheaper number is a trap.",
-    ),
+    excerpt: {
+      en: "What a car from Tbilisi to Gudauri costs when you book ahead.",
+      ru: "Сколько стоит машина из Тбилиси в Гудаури, если заказать заранее.",
+      ka: "რა ღირს მანქანა თბილისიდან გუდაურამდე, თუ წინასწარ დაჯავშნით.",
+    },
     targetQuery: "taxi tbilisi to gudauri price",
     oneSentenceAnswer: {
-      en: "A street-hailed taxi from Tbilisi to Gudauri usually quotes 150–200 GEL in a sedan, but the real seasonal price with winter tyres and chains is 160 GEL — booked ahead so the driver does not haggle on arrival.",
-      ru: "Уличное такси обычно просит 150–200 GEL за седан, реальная сезонная цена с зимней резиной и цепями — 160 GEL — заранее, чтобы не торговаться на месте.",
-      ka: "ქუჩიდან აყვანილი ტაქსი ჩვეულებრივ 150–200 GEL ითხოვს, რეალური სეზონური ფასი ზამთრის საბურავებით და ჯაჭვებით — 160 GEL, წინასწარ, რომ მანქანაში ვაჭრობა არ იყოს.",
+      en: "A car booked with us costs from {tbilisi-gudauri.car} GEL, and the price is fixed when you book. If you take a taxi on the street instead, agree on the price before you set off.",
+      ru: "Машина у нас стоит от {tbilisi-gudauri.car} GEL, цена фиксируется при бронировании. Если берёте такси на улице, договоритесь о цене до выезда.",
+      ka: "ჩვენთან მანქანა {tbilisi-gudauri.car} ლარიდან ღირს და ფასი დაჯავშნისას ფიქსირდება. თუ ტაქსის ქუჩაში აიყვანთ, ფასზე გასვლამდე შეთანხმდით.",
     },
     body: E(""),
     faqs: [
       {
-        q: E("Is Bolt / Yandex cheaper?"),
-        a: E(
-          "In Tbilisi city, yes. For the Gudauri run most app drivers refuse the trip in winter because they lack winter tyres and chains.",
-        ),
+        q: {
+          en: "Is there a cheaper option?",
+          ru: "Есть ли вариант дешевле?",
+          ka: "არის უფრო იაფი ვარიანტი?",
+        },
+        a: {
+          en: "Yes. A seat in a shared vehicle costs {tbilisi-gudauri.seat} GEL.",
+          ru: "Да. Место в общей машине стоит {tbilisi-gudauri.seat} GEL.",
+          ka: "დიახ. საერთო მანქანაში ერთი ადგილი {tbilisi-gudauri.seat} ლარი ღირს.",
+        },
+      },
+      {
+        q: {
+          en: "How much is it from Tbilisi Airport?",
+          ru: "Сколько стоит из аэропорта Тбилиси?",
+          ka: "რა ღირს თბილისის აეროპორტიდან?",
+        },
+        a: {
+          en: "From {tbilisi-airport-gudauri.car} GEL per car.",
+          ru: "От {tbilisi-airport-gudauri.car} GEL за машину.",
+          ka: "{tbilisi-airport-gudauri.car} ლარიდან, მთელი მანქანა.",
+        },
+      },
+      {
+        q: {
+          en: "Can the price change after I book?",
+          ru: "Может ли цена измениться после брони?",
+          ka: "შეიცვლება ფასი დაჯავშნის შემდეგ?",
+        },
+        a: {
+          en: "No. The price shown at booking is the final price.",
+          ru: "Нет. Цена при бронировании окончательная.",
+          ka: "არა. დაჯავშნისას ნაჩვენები ფასი საბოლოოა.",
+        },
       },
     ],
     ctaRoute: "tbilisi-gudauri",
@@ -191,8 +263,7 @@ const pages: Article[] = [
     topic: "prices",
     author: "georgiawinter editorial",
     publishedAt: "2026-09-20T09:00:00Z",
-    updatedAt: "2026-09-30T09:00:00Z",
-    draft: true,
+    updatedAt: "2026-12-29T09:00:00Z",
   },
 
   // 5. is-gudauri-open-today
@@ -267,23 +338,51 @@ const pages: Article[] = [
       ru: "Сколько ехать из Тбилиси в Гудаури зимой?",
       ka: "რამდენი ხანი სჭირდება თბილისი–გუდაურის გზას ზამთარში?",
     },
-    excerpt: E("Real winter times by weather, with the chain-up and police convoy penalties."),
+    excerpt: {
+      en: "Distance and driving time from Tbilisi and from the airport.",
+      ru: "Расстояние и время в пути из Тбилиси и из аэропорта.",
+      ka: "მანძილი და გზის დრო თბილისიდან და აეროპორტიდან.",
+    },
     targetQuery: "how long does it take to gudauri",
     oneSentenceAnswer: {
-      en: "In good weather Tbilisi → Gudauri is 2 h 15 min; expect 2 h 45 on a chain-up day and up to 3 h 30 if the pass runs a one-way convoy.",
-      ru: "В хорошую погоду 2 ч 15 мин; в день, когда нужны цепи — 2 ч 45; при одностороннем конвое — до 3 ч 30.",
-      ka: "კარგი ამინდით — 2 სთ 15 წთ; ჯაჭვების დღეს — 2 სთ 45 წთ; ცალმხრივი კონვოის დროს — 3 სთ 30 წთ-მდე.",
+      en: "About {tbilisi-gudauri.time} by car for {tbilisi-gudauri.km} km in good weather. Allow more time when it snows.",
+      ru: "Около {tbilisi-gudauri.time} на машине в хорошую погоду, это {tbilisi-gudauri.km} км. В снегопад закладывайте больше времени.",
+      ka: "კარგ ამინდში მანქანით დაახლოებით {tbilisi-gudauri.time}, მანძილი {tbilisi-gudauri.km} კმ-ია. თოვლის დროს მეტი დრო გაითვალისწინეთ.",
     },
     body: E(""),
-    faqs: [],
+    faqs: [
+      {
+        q: {
+          en: "How long is it from Tbilisi Airport?",
+          ru: "Сколько ехать из аэропорта Тбилиси?",
+          ka: "რამდენი ხანი სჭირდება თბილისის აეროპორტიდან?",
+        },
+        a: {
+          en: "About {tbilisi-airport-gudauri.time} for {tbilisi-airport-gudauri.km} km.",
+          ru: "Около {tbilisi-airport-gudauri.time}, это {tbilisi-airport-gudauri.km} км.",
+          ka: "დაახლოებით {tbilisi-airport-gudauri.time}, მანძილი {tbilisi-airport-gudauri.km} კმ-ია.",
+        },
+      },
+      {
+        q: {
+          en: "Do I cross the Jvari Pass on the way to Gudauri?",
+          ru: "Проезжают ли Крестовый перевал по дороге в Гудаури?",
+          ka: "გუდაურისკენ მიმავალი ჯვრის უღელტეხილს გავივლი?",
+        },
+        a: {
+          en: "No. Gudauri is on the Tbilisi side of the pass. You cross it only if you continue to Kobi or Kazbegi.",
+          ru: "Нет. Гудаури находится со стороны Тбилиси, до перевала. Его проезжают, только если едут дальше, в Коби или Казбеги.",
+          ka: "არა. გუდაური უღელტეხილამდეა, თბილისის მხარეს. უღელტეხილს მხოლოდ მაშინ გაივლით, თუ კობისკენ ან ყაზბეგისკენ აგრძელებთ.",
+        },
+      },
+    ],
     ctaRoute: "tbilisi-gudauri",
     resort: "gudauri",
     category: "guide",
     topic: "getting-there",
     author: "georgiawinter editorial",
     publishedAt: "2026-08-14T09:00:00Z",
-    updatedAt: "2026-09-28T09:00:00Z",
-    draft: true,
+    updatedAt: "2026-12-29T09:00:00Z",
   },
 
   // 8. tbilisi-airport-night-arrival
@@ -327,25 +426,51 @@ const pages: Article[] = [
       ru: "Можно ли самому ехать в Гудаури зимой?",
       ka: "შეიძლება თვითონ ვიარო გუდაურში ზამთარში?",
     },
-    excerpt: E(
-      "The honest answer: yes if you have winter tyres and have driven alpine roads before — otherwise take a transfer.",
-    ),
+    excerpt: {
+      en: "What you need to drive to Gudauri in winter, and what to do if you would rather not.",
+      ru: "Что нужно, чтобы доехать до Гудаури зимой самому, и что делать, если не хочется за руль.",
+      ka: "რა გჭირდებათ, რომ ზამთარში გუდაურში თვითონ წახვიდეთ, და რა ქნათ, თუ საჭესთან დაჯდომა არ გინდათ.",
+    },
     targetQuery: "driving to gudauri in winter, is it safe",
     oneSentenceAnswer: {
-      en: "You can drive yourself to Gudauri in winter in a 4×4 with proper winter tyres and chains, but if you have never driven alpine switchbacks in snow, a 160 GEL transfer is safer than any insurance deductible.",
-      ru: "Самому в Гудаури зимой можно — на 4×4 с зимней резиной и цепями, — но если альпийский серпантин в снегу для вас в новинку, трансфер за 160 GEL безопаснее любой франшизы.",
-      ka: "შეიძლება თვითონ იარო გუდაურში ზამთარში — 4×4-ით, ზამთრის საბურავებით და ჯაჭვებით — მაგრამ თუ ალპური სერპანტინი თოვლში პირველადაა, ტრანსფერი 160 GEL-ად უფრო უსაფრთხოა, ვიდრე რომელიმე ფრანშიზა.",
+      en: "Yes, if the car has winter tyres and you are used to mountain roads in snow. Carry chains, and check the road status before you leave.",
+      ru: "Да, если на машине зимние шины и вы привыкли к горным дорогам в снегу. Возьмите цепи и перед выездом проверьте состояние дороги.",
+      ka: "დიახ, თუ მანქანას ზამთრის საბურავები აქვს და თოვლიან მთის გზას მიჩვეული ხართ. თან იქონიეთ ჯაჭვები და გასვლამდე გზის მდგომარეობა შეამოწმეთ.",
     },
     body: E(""),
-    faqs: [],
+    faqs: [
+      {
+        q: {
+          en: "What if I don't want to drive?",
+          ru: "А если не хочется за руль?",
+          ka: "და თუ საჭესთან დაჯდომა არ მინდა?",
+        },
+        a: {
+          en: "A transfer from Tbilisi costs from {tbilisi-gudauri.car} GEL per car.",
+          ru: "Трансфер из Тбилиси стоит от {tbilisi-gudauri.car} GEL за машину.",
+          ka: "ტრანსფერი თბილისიდან {tbilisi-gudauri.car} ლარიდან ღირს, მთელი მანქანა.",
+        },
+      },
+      {
+        q: {
+          en: "Do I cross the Jvari Pass on the way to Gudauri?",
+          ru: "Проезжают ли Крестовый перевал по дороге в Гудаури?",
+          ka: "გუდაურისკენ მიმავალი ჯვრის უღელტეხილს გავივლი?",
+        },
+        a: {
+          en: "No. Gudauri is on the Tbilisi side of the pass. You cross it only if you continue to Kobi or Kazbegi.",
+          ru: "Нет. Гудаури находится со стороны Тбилиси, до перевала. Его проезжают, только если едут дальше, в Коби или Казбеги.",
+          ka: "არა. გუდაური უღელტეხილამდეა, თბილისის მხარეს. უღელტეხილს მხოლოდ მაშინ გაივლით, თუ კობისკენ ან ყაზბეგისკენ აგრძელებთ.",
+        },
+      },
+    ],
     ctaRoute: "tbilisi-gudauri",
     resort: "gudauri",
     category: "guide",
     topic: "getting-there",
     author: "georgiawinter editorial",
     publishedAt: "2026-08-28T09:00:00Z",
-    updatedAt: "2026-09-28T09:00:00Z",
-    draft: true,
+    updatedAt: "2026-12-29T09:00:00Z",
   },
 
   // 10. how-to-get-to-mestia-in-winter

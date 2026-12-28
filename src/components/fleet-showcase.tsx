@@ -91,6 +91,7 @@ export function FleetShowcase() {
                 src={fleetImages[f.type].src}
                 alt={fleetImages[f.type].alt}
                 fill
+                quality={60}
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />

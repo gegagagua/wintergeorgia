@@ -28,7 +28,6 @@ export async function generateMetadata({
     title: `Partner dashboard · ${code}`,
     description: "Referral code performance and payout.",
     index: false,
-    ogKicker: "Partner",
   });
 }
 

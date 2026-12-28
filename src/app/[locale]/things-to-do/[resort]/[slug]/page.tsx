@@ -29,7 +29,6 @@ export async function generateMetadata({
     path: `/things-to-do/${resort}/${slug}`,
     title: `${p.name[l]} — ${r.name[l]}`,
     description: p.description[l].slice(0, 160),
-    ogKicker: p.category,
     ogTitle: p.name[l],
   });
 }

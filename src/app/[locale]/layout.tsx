@@ -8,11 +8,12 @@ import { PageViewBeacon } from "@/components/page-view-beacon";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { MessengerButton } from "@/components/messenger-button";
-import { themeInitScript } from "@/components/theme-toggle";
+import { themeInitScript } from "@/lib/theme-script";
 import { organizationLd, webSiteLd, localBusinessLd } from "@/lib/jsonld";
 import { company } from "@/config/company";
 import { aggregateRating } from "@/config/reviews";
 import { sans, serif } from "@/lib/fonts";
+import { pagePhoto } from "@/lib/images";
 import { OG_LOCALE } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
 import { routing, isRtl, type Locale } from "@/i18n/routing";
@@ -50,13 +51,13 @@ export async function generateMetadata({
       locale: OG_LOCALE[locale as Locale],
       alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
       type: "website",
-      images: [`/api/og/home?locale=${locale}`],
+      images: [pagePhoto("/")],
     },
     twitter: {
       card: "summary_large_image",
       title: t("name"),
       description: t("tagline"),
-      images: [`/api/og/home?locale=${locale}`],
+      images: [pagePhoto("/")],
     },
     verification: {
       google: process.env.GOOGLE_SITE_VERIFICATION,
@@ -64,7 +65,11 @@ export async function generateMetadata({
       ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
     },
     icons: {
-      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      icon: [
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      ],
+      apple: "/apple-touch-icon.png",
     },
   };
 }
