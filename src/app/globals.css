@@ -2,12 +2,27 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
 
-/* next/font provides --font-noto-sans-georgian / --font-noto-serif-georgian
-   on <html>; we point --font-sans / --font-serif at them so nothing in
-   design-tokens.css needs to change. */
+/* Georgian letters only; Latin comes from next/font (lib/fonts.ts). */
+@font-face {
+  font-family: "Noto Sans Georgian";
+  src: url("/fonts/noto-sans-georgian-v1.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+10A0-10FF, U+1C90-1CBF;
+}
+@font-face {
+  font-family: "Noto Serif Georgian";
+  src: url("/fonts/noto-serif-georgian-v1.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+10A0-10FF, U+1C90-1CBF;
+}
+
+/* next/font provides the Latin variables on <html>; we point --font-sans /
+   --font-serif at them so nothing in design-tokens.css needs to change. */
 :root {
-  --font-sans: var(--font-noto-sans-georgian), system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-noto-serif-georgian), Georgia, serif;
+  --font-sans: "Noto Sans Georgian", var(--font-noto-sans-latin), system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif Georgian", var(--font-noto-serif-latin), Georgia, serif;
 }
 
 @theme inline {

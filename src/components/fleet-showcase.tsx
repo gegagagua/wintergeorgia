@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import { Check } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Price } from "@/components/ui/price";
@@ -87,7 +87,7 @@ export function FleetShowcase() {
             ) : null}
 
             <div className="relative h-40 overflow-hidden bg-surface-raised">
-              <Image
+              <Photo
                 src={fleetImages[f.type].src}
                 alt={fleetImages[f.type].alt}
                 fill

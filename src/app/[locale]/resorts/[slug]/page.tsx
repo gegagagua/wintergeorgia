@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -9,15 +9,14 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { Price } from "@/components/ui/price";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
-import { findResort, resorts } from "@/content/resorts";
+import { resorts } from "@/content/resorts";
+import { getPlaces, getPrices, getResort, getUpcomingEvents } from "@/lib/content";
+import { fillPriceFacts } from "@/lib/price-facts";
 import { getRoutes } from "@/lib/catalog";
 import { routeFromPrice } from "@/lib/route-pricing";
-import { upcomingEvents } from "@/content/events";
 import { getArticles, getResortVideos } from "@/lib/news";
-import { places } from "@/content/places";
 import { getSnow } from "@/lib/conditions";
 import { getWeather } from "@/lib/weather";
-import { prices } from "@/content/prices";
 import { seasonStateFor } from "@/config/season";
 import { SeasonAlertForm } from "@/components/season-alert-form";
 import { resortImages } from "@/lib/images";
@@ -42,7 +41,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const l = locale as Locale;
-  const r = findResort(slug);
+  const r = await getResort(slug);
   if (!r) return {};
   const t = await getTranslations({ locale: l, namespace: "resort" });
   return pageMetadata({
@@ -68,21 +67,24 @@ export default async function ResortPage({
   const tc = await getTranslations("conditions");
   const tr = await getTranslations("route");
 
-  const r = findResort(slug);
+  const r = await getResort(slug);
   if (!r) notFound();
 
   const season = seasonStateFor(r);
   const [snow, weather] = await Promise.all([getSnow(r.slug), getWeather(r)]);
   const resortRoutes = routes.filter((rt) => rt.toResort === r.slug);
-  const resortEvents = upcomingEvents().filter((e) => e.resort === r.slug);
+  const resortEvents = (await getUpcomingEvents()).filter((e) => e.resort === r.slug);
   const videos = await getResortVideos(r.slug);
   const resortArticles = (await getArticles()).filter((a) => a.resort === r.slug);
-  const resortPlaces = places.filter((p) => p.resort === r.slug);
-  const resortPrice = prices.find((p) => p.resort === r.slug);
+  const resortPlaces = (await getPlaces()).filter((p) => p.resort === r.slug);
+  const resortPrice = (await getPrices()).find((p) => p.resort === r.slug);
 
   const bestFor = r.bestFor[l];
   const day = (iso: string) => fmt.dateTime(new Date(iso), { day: "numeric", month: "long", year: "numeric" });
-  const ownFaqs = (r.faqs ?? []).map((f) => ({ q: f.q[l], a: f.a[l] }));
+  const ownFaqs = (r.faqs ?? []).flatMap((f) => {
+    const a = fillPriceFacts(f.a[l], resortPrice);
+    return a ? [{ q: f.q[l], a }] : [];
+  });
   // One list for the page and the structured data: Google only accepts questions visitors can see.
   const generalFaqs = [
     { q: t("faqGetQ", { name: r.name[l] }), a: t("faqGetA") },
@@ -224,7 +226,7 @@ export default async function ResortPage({
 
       <div className="site-container pt-10">
         <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-glacier md:aspect-[21/9]">
-          <Image
+          <Photo
             src={resortImages[r.slug].src}
             alt={resortImages[r.slug].alt}
             fill
@@ -252,11 +254,17 @@ export default async function ResortPage({
           <aside className="rounded-lg border border-line bg-surface-raised p-5">
             <p className="text-small text-ink-muted">{t("bestFor")}</p>
             <p className="mt-2 text-ink">{bestFor}</p>
-            {resortPrice && resortPrice.liftPassDayGel > 0 ? (
+            {resortPrice?.liftPassDayGel ? (
               <div className="mt-5 border-t border-line pt-4">
                 <p className="text-small text-ink-muted">{t("dayPass")}</p>
-                <div className="mt-1"><Price gel={resortPrice.liftPassDayGel} size="lg" /></div>
-                <p className="mt-2 text-small text-ink-muted tabular">{t("weekPass", { price: resortPrice.liftPassWeekGel })}</p>
+                <div className="mt-1"><Price gel={resortPrice.liftPassDayVisitorGel ?? resortPrice.liftPassDayGel} size="lg" /></div>
+                {resortPrice.liftPassDayVisitorGel ? (
+                  <p className="mt-1 text-small text-ink-muted tabular">{t("residentPass", { price: resortPrice.liftPassDayGel })}</p>
+                ) : null}
+                {resortPrice.liftPassWeekGel ? (
+                  <p className="mt-1 text-small text-ink-muted tabular">{t("weekPass", { price: resortPrice.liftPassWeekGel })}</p>
+                ) : null}
+                <p className="mt-2 text-small text-ink-muted tabular">{t("priceAsOf", { date: day(resortPrice.asOf) })}</p>
               </div>
             ) : null}
           </aside>
@@ -496,7 +504,7 @@ export default async function ResortPage({
                 <Card interactive className="flex h-full flex-col overflow-hidden !p-0">
                   {a.cover ? (
                     <div className="relative aspect-[16/9] w-full overflow-hidden">
-                      <Image
+                      <Photo
                         src={a.cover}
                         alt={a.title[l]}
                         fill

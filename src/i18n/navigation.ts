@@ -1,5 +1,3 @@
-import { createNavigation } from "next-intl/navigation";
-import { routing } from "./routing";
-
 export { Link } from "./link";
-export const { redirect, usePathname, useRouter, getPathname } = createNavigation(routing);
+export { getPathname } from "./path";
+export { usePathname, useRouter } from "./hooks";

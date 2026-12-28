@@ -8,7 +8,7 @@ import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
 import { StatusBoard } from "@/components/status-board";
-import { webcams } from "@/content/webcams";
+import { getWebcams } from "@/lib/content";
 import { resorts } from "@/content/resorts";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
@@ -23,16 +23,16 @@ export async function generateMetadata({
   const l = locale as Locale;
   const t = {
     en: {
-      title: "Georgia ski webcams — live views from Gudauri, Bakuriani, Tetnuldi",
-      desc: "Live and recent webcam views from every lift-served Georgian ski resort. Attribution to the source operator.",
+      title: "Ski webcams in Georgia: Gudauri, Bakuriani, Mestia",
+      desc: "Links to working webcams at Georgian ski resorts, with the current weather and the latest snow and road reports for each one.",
     },
     ru: {
-      title: "Веб-камеры Грузии — живые виды с Гудаури, Бакуриани, Тетнулди",
-      desc: "Живые и недавние кадры с веб-камер каждого курорта Грузии. Атрибуция источнику-оператору.",
+      title: "Веб-камеры горнолыжных курортов Грузии",
+      desc: "Ссылки на работающие веб-камеры курортов Грузии, а также текущая погода, снежная сводка и состояние дорог.",
     },
     ka: {
-      title: "საქართველოს ვებკამერები — Gudauri, Bakuriani, Tetnuldi",
-      desc: "ცოცხალი და ბოლო კადრები საქართველოს ყველა საბაგირო კურორტის ვებკამერიდან. წყარო მფლობელი ოპერატორი.",
+      title: "ვებკამერები საქართველოს სათხილამურო კურორტებზე",
+      desc: "საქართველოს კურორტების მოქმედი ვებკამერების ბმულები, მიმდინარე ამინდი, თოვლისა და გზების ბოლო მონაცემები.",
     },
   }[l];
   return pageMetadata({
@@ -86,6 +86,7 @@ export default async function WebcamsPage({
   }[l];
 
   const t = await getTranslations("pages");
+  const webcams = await getWebcams();
   const grouped = resorts.map((r) => ({
     resort: r,
     cams: webcams.filter((w) => w.resort === r.slug),
@@ -134,19 +135,9 @@ export default async function WebcamsPage({
                       {g.cams.map((cam) => (
                         <Card key={cam.slug}>
                           <div className="aspect-[16/9] overflow-hidden rounded-md border border-line bg-surface-raised">
-                            {cam.canEmbed ? (
-                              <iframe
-                                src={cam.url}
-                                title={cam.name}
-                                className="h-full w-full"
-                                loading="lazy"
-                                sandbox="allow-scripts allow-same-origin"
-                              />
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center text-ink-muted">
-                                <Video className="h-10 w-10" strokeWidth={1.25} aria-hidden="true" />
-                              </div>
-                            )}
+                            <div className="flex h-full w-full items-center justify-center text-ink-muted">
+                              <Video className="h-10 w-10" strokeWidth={1.25} aria-hidden="true" />
+                            </div>
                           </div>
                           <div className="mt-3 flex items-start justify-between gap-3">
                             <div>
@@ -168,18 +159,7 @@ export default async function WebcamsPage({
                             </a>
                           </div>
                           <p className="mt-2 text-small text-ink-muted">
-                            {cam.attributionUrl ? (
-                              <a
-                                href={cam.attributionUrl}
-                                target="_blank"
-                                rel="noopener"
-                                className="hover:underline"
-                              >
-                                © {cam.attribution}
-                              </a>
-                            ) : (
-                              <>© {cam.attribution}</>
-                            )}
+                            © {cam.attribution}
                           </p>
                         </Card>
                       ))}

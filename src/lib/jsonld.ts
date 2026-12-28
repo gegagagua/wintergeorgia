@@ -1,4 +1,3 @@
-import { company } from "@/config/company";
 import { sectionName } from "./section-names";
 import { localeUrl, siteUrl } from "./site";
 import type { Locale } from "@/i18n/routing";
@@ -9,7 +8,7 @@ const orgId = () => `${siteUrl()}/#organization`;
 const logo = () => ({ "@type": "ImageObject", url: `${siteUrl()}/icon-512.png`, width: 512, height: 512 });
 const absolute = (src: string) => (src.startsWith("http") ? src : `${siteUrl()}${src}`);
 
-export function organizationLd(): Json {
+export function organizationLd(profiles: (string | undefined)[] = []): Json {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -17,7 +16,7 @@ export function organizationLd(): Json {
     name: "georgiawinter",
     url: siteUrl(),
     logo: logo(),
-    sameAs: Object.values(company.socials).filter(Boolean),
+    sameAs: profiles.filter(Boolean),
   };
 }
 

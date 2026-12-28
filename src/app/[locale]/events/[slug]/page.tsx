@@ -4,7 +4,7 @@ import { setRequestLocale, getFormatter } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Price } from "@/components/ui/price";
 import { LinkButton } from "@/components/ui/button";
-import { events } from "@/content/events";
+import { getEvents } from "@/lib/content";
 import { findResort } from "@/content/resorts";
 import { getRoute } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
@@ -14,8 +14,8 @@ import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { resortImages } from "@/lib/images";
 import type { Locale } from "@/i18n/routing";
 
-export function generateStaticParams() {
-  return events.map((e) => ({ slug: e.slug }));
+export async function generateStaticParams() {
+  return (await getEvents()).map((e) => ({ slug: e.slug }));
 }
 
 export async function generateMetadata({
@@ -25,7 +25,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const l = locale as Locale;
-  const e = events.find((x) => x.slug === slug);
+  const e = (await getEvents()).find((x) => x.slug === slug);
   if (!e) return {};
   return pageMetadata({
     locale: l,
@@ -45,7 +45,7 @@ export default async function EventPage({
   const l = locale as Locale;
   setRequestLocale(l);
   const fmt = await getFormatter();
-  const e = events.find((x) => x.slug === slug);
+  const e = (await getEvents()).find((x) => x.slug === slug);
   if (!e) notFound();
   const r = findResort(e.resort);
   const transferRoute = e.transferRoute ? await getRoute(e.transferRoute) : undefined;

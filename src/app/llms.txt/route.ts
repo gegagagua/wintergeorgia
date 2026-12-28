@@ -1,5 +1,5 @@
 import { getArticles } from "@/lib/news";
-import { resorts } from "@/content/resorts";
+import { getResorts } from "@/lib/content";
 import { getRoutes } from "@/lib/catalog";
 import { routeFromPrice } from "@/lib/route-pricing";
 import { localeUrl } from "@/lib/site";
@@ -24,7 +24,7 @@ Prices are in Georgian lari (GEL) and are fixed when you book.
 ${routes.join("\n")}
 
 ## Resorts
-${resorts.map((r) => `- [${r.name.en}](${url(`/resorts/${r.slug}`)}): ${r.altMinM}-${r.altMaxM} m, ${r.region}`).join("\n")}
+${(await getResorts()).map((r) => `- [${r.name.en}](${url(`/resorts/${r.slug}`)}): ${r.altMinM}-${r.altMaxM} m, ${r.region}`).join("\n")}
 
 ## Current conditions
 - [Road status](${url("/road-status")}): confirmed by our staff, removed after 48 hours

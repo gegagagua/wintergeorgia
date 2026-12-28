@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Card } from "@/components/ui/card";
 import { resorts } from "@/content/resorts";
-import { places } from "@/content/places";
+import { getPlaces } from "@/lib/content";
 import { regionName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
@@ -30,6 +30,7 @@ export default async function ThingsIndex({ params }: { params: Promise<{ locale
   const l = locale as Locale;
   setRequestLocale(l);
   const t = await getTranslations("pages");
+  const places = await getPlaces();
 
   return (
     <div className="site-container py-10 md:py-14">

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/i18n/routing";
-import { findResort } from "@/content/resorts";
+import { getResort } from "@/lib/content";
 import { seasonStateFor } from "@/config/season";
 import { getRoads, getSnow } from "@/lib/conditions";
 import { getWeather } from "@/lib/weather";
@@ -28,7 +28,7 @@ export async function ConditionsBar({ locale }: { locale: Locale }) {
   const t = await getTranslations("status");
   const tc = await getTranslations("conditions");
   const road = (await getRoads()).find((r) => r.slug === "jvari-pass");
-  const resort = findResort("gudauri");
+  const resort = await getResort("gudauri");
   if (!road || !resort) return null;
 
   const season = seasonStateFor(resort);

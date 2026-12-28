@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -114,7 +114,7 @@ export default async function DriversPage({
               <Card interactive className="h-full">
                 {d.photo ? (
                   <div className="relative aspect-[4/3] overflow-hidden rounded-md">
-                    <Image
+                    <Photo
                       src={d.photo}
                       alt={d.firstName}
                       fill

@@ -16,7 +16,7 @@ import { Testimonials } from "@/components/testimonials";
 import { ResortThumb } from "@/components/resort-thumb";
 import { resorts } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
-import { upcomingEvents } from "@/content/events";
+import { getUpcomingEvents } from "@/lib/content";
 import { getArticles } from "@/lib/news";
 import { aggregateRating, latestReviews } from "@/config/reviews";
 import { reviewsLd } from "@/lib/jsonld";
@@ -48,7 +48,7 @@ export default async function HomePage({
   const tn = await getTranslations("nav");
   const fmt = await getFormatter();
 
-  const featured = upcomingEvents().slice(0, 2);
+  const featured = (await getUpcomingEvents()).slice(0, 2);
   const latest = (await getArticles()).slice(0, 3);
   const topReviews = latestReviews(5);
   const agg = aggregateRating();

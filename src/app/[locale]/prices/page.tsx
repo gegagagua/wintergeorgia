@@ -6,14 +6,12 @@ import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { LinkButton } from "@/components/ui/button";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { Link } from "@/i18n/navigation";
-import { pricesBySeason, allSeasons } from "@/content/prices";
+import { getPrices } from "@/lib/content";
 import { findResort } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
-
-const CURRENT_SEASON = "2026/27";
 
 export async function generateMetadata({
   params,
@@ -22,10 +20,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const l = locale as Locale;
+  const CURRENT_SEASON = (await getPrices())[0]!.season;
   const t = {
-    en: { title: `Prices ${CURRENT_SEASON} — lift, rental, instructor, transfer`, desc: `Confirmed ${CURRENT_SEASON} prices for every Georgian ski resort, each with the date it was last verified.` },
-    ru: { title: `Цены ${CURRENT_SEASON} — подъёмник, прокат, инструктор, трансфер`, desc: `Подтверждённые цены сезона ${CURRENT_SEASON} по каждому курорту Грузии; у каждой — дата последней проверки.` },
-    ka: { title: `ფასები ${CURRENT_SEASON} — საბაგირო, ქირავნობა, ინსტრუქტორი, ტრანსფერი`, desc: `დადასტურებული ${CURRENT_SEASON} ფასები საქართველოს ყველა კურორტისთვის — თითოეულს დადასტურების თარიღი აქვს.` },
+    en: { title: `Prices ${CURRENT_SEASON} — lift, rental, instructor, transfer`, desc: `Lift pass, rental and instructor prices for ${CURRENT_SEASON} at Georgian ski resorts, each with the date it was last checked.` },
+    ru: { title: `Цены ${CURRENT_SEASON} — подъёмник, прокат, инструктор, трансфер`, desc: `Цены сезона ${CURRENT_SEASON} на ски-пассы, прокат и инструкторов на курортах Грузии; у каждой указана дата последней проверки.` },
+    ka: { title: `ფასები ${CURRENT_SEASON} — საბაგირო, ქირავნობა, ინსტრუქტორი, ტრანსფერი`, desc: `${CURRENT_SEASON} სეზონის ფასები საქართველოს კურორტებზე: აბონემენტი, ქირავნობა, ინსტრუქტორი. თითოეულს ბოლო შემოწმების თარიღი აქვს.` },
   }[l];
   return pageMetadata({ locale: l, path: "/prices", title: t.title, description: t.desc });
 }
@@ -35,6 +34,9 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
   const l = locale as Locale;
   setRequestLocale(l);
   const routes = await getRoutes();
+  // Newest season first.
+  const prices = await getPrices();
+  const CURRENT_SEASON = prices[0]!.season;
   const fmt = await getFormatter();
   const [t, tr] = await Promise.all([getTranslations("pages"), getTranslations("route")]);
 
@@ -44,7 +46,8 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       title: `Prices for the ${CURRENT_SEASON} season`,
       liftHead: "Lift passes and gear",
       transferHead: "Transfers from Tbilisi",
-      day: "Day",
+      day: "Day, residents",
+      visitor: "Day, visitors",
       week: "Week",
       rental: "Rental (day)",
       instructor: "Instructor (hr)",
@@ -57,7 +60,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       shared: "Shared seat",
       asOf: "as of",
       source: "Source",
-      note: "Prices confirmed with resort offices. Figures carry the date they were last verified.",
+      note: "Resorts can change prices at any time. The date shows when we last checked each row.",
       archive: "Price archive",
       bookRow: "Book",
     },
@@ -66,7 +69,8 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       title: `Цены на сезон ${CURRENT_SEASON}`,
       liftHead: "Подъёмники и снаряжение",
       transferHead: "Трансферы из Тбилиси",
-      day: "День",
+      day: "День, жители Грузии",
+      visitor: "День, гости",
       week: "Неделя",
       rental: "Прокат (день)",
       instructor: "Инструктор (час)",
@@ -79,7 +83,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       shared: "Место",
       asOf: "на дату",
       source: "Источник",
-      note: "Цены подтверждены с офисами курортов. У каждой цифры — дата последней проверки.",
+      note: "Курорты могут изменить цены в любой момент. Дата показывает, когда мы проверяли строку в последний раз.",
       archive: "Архив цен",
       bookRow: "Заказать",
     },
@@ -88,7 +92,8 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       title: `ფასები ${CURRENT_SEASON} სეზონისთვის`,
       liftHead: "საბაგირო და აღჭურვილობა",
       transferHead: "ტრანსფერები თბილისიდან",
-      day: "დღე",
+      day: "დღე, რეზიდენტი",
+      visitor: "დღე, ვიზიტორი",
       week: "კვირა",
       rental: "ქირავნობა (დღე)",
       instructor: "ინსტრუქტორი (სთ)",
@@ -101,14 +106,15 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       shared: "ადგილი",
       asOf: "მდგომარეობით",
       source: "წყარო",
-      note: "ფასები კურორტების ოფისებთან დადასტურებულია. ყველა რიცხვს აქვს დადასტურების თარიღი.",
+      note: "კურორტმა ფასი ნებისმიერ დროს შეიძლება შეცვალოს. თარიღი აჩვენებს, როდის შევამოწმეთ თითოეული სტრიქონი.",
       archive: "ფასების არქივი",
       bookRow: "დაჯავშნა",
     },
   }[l];
 
-  const current = pricesBySeason(CURRENT_SEASON);
-  const seasons = allSeasons().filter((s) => s !== CURRENT_SEASON);
+  const current = prices.filter((p) => p.season === CURRENT_SEASON);
+  const seasons = [...new Set(prices.map((p) => p.season))].filter((s) => s !== CURRENT_SEASON);
+  const gel = (n: number | undefined) => (n ? `${n} ₾` : "—");
   const tbilisiRoutes = routes.filter((r) => r.fromSlug === "tbilisi" || r.fromSlug === "tbilisi-airport");
 
   return (
@@ -133,6 +139,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
           <THead>
             <TR>
               <TH>{label.resort}</TH>
+              <TH align="right">{label.visitor}</TH>
               <TH align="right">{label.day}</TH>
               <TH align="right">{label.week}</TH>
               <TH align="right">{label.rental}</TH>
@@ -154,10 +161,11 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
                       {r.name[l]}
                     </Link>
                   </TD>
-                  <TD align="right">{p.liftPassDayGel > 0 ? `${p.liftPassDayGel} ₾` : "—"}</TD>
-                  <TD align="right">{p.liftPassWeekGel > 0 ? `${p.liftPassWeekGel} ₾` : "—"}</TD>
-                  <TD align="right">{p.rentalSetDayGel} ₾</TD>
-                  <TD align="right">{p.instructorHourGel} ₾</TD>
+                  <TD align="right">{gel(p.liftPassDayVisitorGel)}</TD>
+                  <TD align="right">{gel(p.liftPassDayGel)}</TD>
+                  <TD align="right">{gel(p.liftPassWeekGel)}</TD>
+                  <TD align="right">{gel(p.rentalSetDayGel)}</TD>
+                  <TD align="right">{gel(p.instructorHourGel)}</TD>
                   <TD align="right" className="tabular text-small text-ink-muted">
                     {fmt.dateTime(new Date(p.asOf), { month: "short", day: "numeric", year: "numeric" })}
                   </TD>

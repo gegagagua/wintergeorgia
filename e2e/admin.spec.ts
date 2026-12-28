@@ -108,11 +108,11 @@ test.describe("admin", () => {
     await page.goto("/ka/journal");
     await page.getByText(`${title} ka`).first().click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${title} ka`);
-    await expect(page.getByRole("link", { name: "example.com" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "example.com" })).toBeVisible();
 
     await page.goto("/admin/news");
     await row.locator("summary").click();
-    await row.getByRole("button", { name: "სიიდან დამალვა" }).click();
+    await row.getByRole("button", { name: "დამალვა" }).click();
     await expect(page.getByRole("status")).toBeVisible();
     await page.goto("/ka/journal");
     await expect(page.getByText(`${title} ka`)).toHaveCount(0);
@@ -130,7 +130,7 @@ test.describe("admin", () => {
     await form.locator('[name="seats"]').fill("7");
     await form.getByRole("button", { name: "მანქანის დამატება" }).click();
     await expect(page.locator("summary", { hasText: name })).toBeVisible();
-    for (const path of ["", "/bookings", "/routes", "/road-status", "/news", "/channels"]) {
+    for (const path of ["", "/bookings", "/routes", "/road-status", "/news", "/channels", "/resorts", "/prices", "/events", "/places", "/webcams", "/settings"]) {
       expect((await page.goto(`/admin${path}`))?.status(), path).toBe(200);
     }
     await admin.close();

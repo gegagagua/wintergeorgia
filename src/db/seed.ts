@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
+import { importContent } from "./import-content";
 
 /**
  * Seeds the six resorts, the transfer points, the ten operating routes
@@ -230,6 +231,8 @@ async function main() {
     FROM routes WHERE slug = 'mestia-tetnuldi'
       AND NOT EXISTS (SELECT 1 FROM schedules s WHERE s.route_id = routes.id);
   `);
+
+  console.log("content rows added:", await importContent(db));
 
   await client.end();
   console.log("seed complete");

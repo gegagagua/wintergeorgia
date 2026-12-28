@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { LinkButton } from "@/components/ui/button";
-import { resorts } from "@/content/resorts";
+import { getResorts } from "@/lib/content";
 import { Link } from "@/i18n/navigation";
 import { getSnow } from "@/lib/conditions";
 import { breadcrumbLd } from "@/lib/jsonld";
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SnowReportPage({ params }: Props) {
   const l = (await params).locale as Locale;
   setRequestLocale(l);
+  const resorts = await getResorts();
   const [t, fmt, rows] = await Promise.all([
     getTranslations("conditions"),
     getFormatter(),

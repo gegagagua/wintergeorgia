@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { events } from "@/content/events";
+import { getEvents } from "@/lib/content";
 import { findResort } from "@/content/resorts";
 import { siteUrl } from "@/lib/site";
 
@@ -16,7 +16,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
-  const e = events.find((x) => x.slug === slug);
+  const e = (await getEvents()).find((x) => x.slug === slug);
   if (!e) return new NextResponse("Not found", { status: 404 });
   const r = findResort(e.resort);
   const url = `${siteUrl().replace(/\/$/, "")}/events/${e.slug}`;

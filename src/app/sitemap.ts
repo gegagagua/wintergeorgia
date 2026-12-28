@@ -3,9 +3,8 @@ import { routing, type Locale } from "@/i18n/routing";
 import { localeUrl, siteUrl } from "@/lib/site";
 import { resorts } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
-import { upcomingEvents } from "@/content/events";
+import { getPlaces, getUpcomingEvents } from "@/lib/content";
 import { getArticles } from "@/lib/news";
-import { places } from "@/content/places";
 import { comparisons } from "@/content/comparisons";
 import { articleImage, resortImages, routeImages } from "@/lib/images";
 
@@ -61,13 +60,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   resorts.forEach((r) => pushForAllLocales(`/resorts/${r.slug}`, 0.9, undefined, resortImages[r.slug].src));
   (await getRoutes()).forEach((r) => pushForAllLocales(`/transfers/${r.slug}`, 0.95, undefined, routeImages[r.slug]?.src));
-  upcomingEvents().forEach((e) => pushForAllLocales(`/events/${e.slug}`, 0.7));
+  (await getUpcomingEvents()).forEach((e) => pushForAllLocales(`/events/${e.slug}`, 0.7));
   (await getArticles()).filter((a) => !a.draft).forEach((a) => {
     const base = a.template === "qa" ? "/answers" : "/journal";
     pushForAllLocales(`${base}/${a.slug}`, 0.6, a.updatedAt ?? a.publishedAt, articleImage(a));
   });
   comparisons.forEach((c) => pushForAllLocales(`/compare/${c.slug}`, 0.7));
-  places.forEach((p) =>
+  (await getPlaces()).forEach((p) =>
     pushForAllLocales(`/things-to-do/${p.resort}/${p.slug}`, 0.5),
   );
 

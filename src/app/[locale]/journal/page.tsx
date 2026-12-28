@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import { setRequestLocale, getFormatter } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -95,7 +95,7 @@ export default async function JournalIndex({
             <Card interactive className="flex h-full flex-col overflow-hidden !p-0">
               {a.cover ? (
                 <div className="relative aspect-[16/9] w-full overflow-hidden">
-                  <Image
+                  <Photo
                     src={a.cover}
                     alt={a.title[l]}
                     fill

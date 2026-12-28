@@ -1,12 +1,9 @@
 /**
- * Season state machine. Derived per resort from the `seasonFrom`/`seasonTo`
- * dates in content/resorts.ts, plus a manual override here for the owner to
- * force a state (e.g. force "closed" after an avalanche shuts the mountain
- * for the year).
+ * Season state per resort: from its season dates, unless the owner forced a
+ * state in /admin/resorts (for example after an avalanche closed the mountain).
  */
 
-import { resorts } from "@/content/resorts";
-import type { Resort, ResortSlug } from "@/content/types";
+import type { I18n, Resort } from "@/content/types";
 
 export type SeasonState = "preseason" | "open" | "closed";
 
@@ -19,17 +16,7 @@ export type SeasonSnapshot = {
   /** Days to open; only meaningful when state === 'preseason'. */
   daysToOpen?: number;
   /** Reason to override, when present (admin message). */
-  reason?: string;
-};
-
-/**
- * Admin overrides. Add an entry here to force a state. Keyed by resort slug.
- * Leave the file empty-object for a pure date-driven state.
- */
-export const seasonOverrides: Partial<
-  Record<ResortSlug, { state: SeasonState; reason?: string }>
-> = {
-  // TODO(owner): e.g. { gudauri: { state: "closed", reason: "Lift inspection extended to 20 Dec" } }
+  reason?: I18n;
 };
 
 function parseIsoDate(d: string): Date | undefined {
@@ -43,7 +30,7 @@ function daysBetween(a: Date, b: Date): number {
 }
 
 export function seasonStateFor(resort: Resort, now: Date = new Date()): SeasonSnapshot {
-  const override = seasonOverrides[resort.slug as ResortSlug];
+  const override = resort.seasonOverride;
   const from = resort.seasonFrom ? parseIsoDate(resort.seasonFrom) : undefined;
   const to = resort.seasonTo ? parseIsoDate(resort.seasonTo) : undefined;
 
@@ -53,7 +40,7 @@ export function seasonStateFor(resort: Resort, now: Date = new Date()): SeasonSn
       opensOn: resort.seasonFrom,
       closesOn: resort.seasonTo,
       daysToOpen: from && override.state === "preseason" ? Math.max(0, daysBetween(now, from)) : undefined,
-      reason: override.reason,
+      reason: override.note,
     };
   }
 
@@ -71,21 +58,4 @@ export function seasonStateFor(resort: Resort, now: Date = new Date()): SeasonSn
   }
 
   return { state: "open", opensOn: resort.seasonFrom, closesOn: resort.seasonTo };
-}
-
-/** Convenience: the aggregate state across all lift-served resorts. */
-export function anyResortOpen(now: Date = new Date()): boolean {
-  return resorts.some((r) => r.isLiftResort && seasonStateFor(r, now).state === "open");
-}
-
-/** Convenience: the next opening date across the resort list. */
-export function nextOpeningDate(now: Date = new Date()): { date: string; resort: Resort } | null {
-  const upcoming = resorts
-    .filter((r) => r.isLiftResort && r.seasonFrom)
-    .map((r) => ({ r, d: parseIsoDate(r.seasonFrom!) }))
-    .filter((x): x is { r: Resort; d: Date } => x.d instanceof Date && x.d >= now)
-    .sort((a, b) => a.d.getTime() - b.d.getTime());
-  const first = upcoming[0];
-  if (!first) return null;
-  return { date: first.r.seasonFrom!, resort: first.r };
 }

@@ -2,17 +2,15 @@ import type { Price } from "./types";
 
 /**
  * Lift-pass prices by resort and season. Every row needs an `asOf` date so
- * the page can render "confirmed on …" next to every figure. The archive
- * at /prices/[year] filters by season.
- *
- * Older rows live in the same array — do not delete them when a new
- * season starts. The year route reads straight off this list.
+ * the page can show how old each figure is. These rows are the starting copy
+ * for the database; after that prices are edited in /admin/prices.
  */
 
 export const prices: Price[] = [
   {
     resort: "gudauri",
     liftPassDayGel: 90,
+    liftPassDayVisitorGel: 120,
     liftPassWeekGel: 470,
     rentalSetDayGel: 45,
     instructorHourGel: 90,
@@ -23,6 +21,7 @@ export const prices: Price[] = [
   {
     resort: "bakuriani",
     liftPassDayGel: 75,
+    liftPassDayVisitorGel: 100,
     liftPassWeekGel: 380,
     rentalSetDayGel: 40,
     instructorHourGel: 80,
@@ -62,8 +61,6 @@ export const prices: Price[] = [
   },
   {
     resort: "kazbegi",
-    liftPassDayGel: 0,
-    liftPassWeekGel: 0,
     rentalSetDayGel: 60,
     instructorHourGel: 180,
     season: "2026/27",
@@ -71,11 +68,3 @@ export const prices: Price[] = [
     source: "Guide associations (indicative)",
   },
 ];
-
-export function pricesBySeason(season: string) {
-  return prices.filter((p) => p.season === season);
-}
-
-export function allSeasons(): string[] {
-  return [...new Set(prices.map((p) => p.season))].sort().reverse();
-}

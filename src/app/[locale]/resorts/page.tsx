@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
-import { resorts } from "@/content/resorts";
+import { getResorts } from "@/lib/content";
 import { getWeather } from "@/lib/weather";
 import { ResortThumb } from "@/components/resort-thumb";
 import { regionName } from "@/lib/section-names";
@@ -48,6 +48,7 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
   }[l];
 
   const t = await getTranslations("pages");
+  const resorts = await getResorts();
   const weather = await Promise.all(resorts.map((r) => getWeather(r)));
 
   return (

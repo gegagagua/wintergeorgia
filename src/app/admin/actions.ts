@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { and, eq, gte, inArray, isNull, ne, or } from "drizzle-orm";
 import { z } from "zod";
@@ -9,40 +8,15 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { resorts } from "@/content/resorts";
 import { roads } from "@/content/roads";
 import { updateBooking } from "@/lib/booking-store";
-import { CATALOG_TAG } from "@/lib/catalog";
 import { CONDITIONS_TAG } from "@/lib/conditions";
 import { pingPaths } from "@/lib/indexnow";
 import { tbilisiDate } from "@/lib/dates";
 import { NEWS_CATEGORIES, NEWS_TAG } from "@/lib/news";
 import { createDraft, newsSlug } from "@/lib/news-draft";
 import { videoExists, youtubeId } from "@/lib/youtube";
+import { audit, blank, database, done, flag, id, int, publishCatalog, text, webUrl } from "./form";
 
 const CLASSES = ["shared", "sedan", "minivan", "suv4x4"] as const;
-
-const blank = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
-const text = (max: number) => z.preprocess(blank, z.string().trim().max(max).optional());
-const int = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
-const flag = z.preprocess((v) => v === "on", z.boolean());
-const id = z.preprocess(blank, z.uuid().optional());
-
-async function database() {
-  const [{ db }, schema] = await Promise.all([import("@/db/client"), import("@/db/schema")]);
-  return { db, schema };
-}
-
-async function audit(action: string, entity: string, entityId: string | undefined, diff: unknown) {
-  const { db, schema } = await database();
-  await db.insert(schema.auditLog).values({ action, entity, entityId, diff });
-}
-
-function done(page: string, error?: string): never {
-  redirect(`/admin/${page}?${error ? `error=${error}` : "saved=1"}` as never);
-}
-
-function publishCatalog() {
-  revalidateTag(CATALOG_TAG);
-  revalidatePath("/", "layout");
-}
 
 const vehicleSchema = z.object({
   id,
@@ -355,7 +329,7 @@ const newsSchema = z.object({
   body_en: copy(6000), body_ru: copy(6000), body_ka: copy(6000),
   resort: z.string().refine((s) => resorts.some((r) => r.slug === s)),
   category: z.enum(NEWS_CATEGORIES),
-  sourceUrl: z.preprocess(blank, z.url({ protocol: /^https?$/ }).max(500).optional()),
+  sourceUrl: webUrl,
   sourceName: text(120),
   youtube: text(200),
   videoScript: text(4000),

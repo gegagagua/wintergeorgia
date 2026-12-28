@@ -2,7 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/i18n/routing";
 import type { Status } from "@/content/types";
-import { findResort } from "@/content/resorts";
+import { getResort } from "@/lib/content";
 import { seasonStateFor } from "@/config/season";
 import { getRoads, getSnow } from "@/lib/conditions";
 import { getWeather } from "@/lib/weather";
@@ -79,7 +79,7 @@ export async function StatusBoard({
   const tc = await getTranslations("conditions");
   const fmt = await getFormatter();
   const road = (await getRoads()).find((r) => r.slug === primaryRoad);
-  const resort = findResort(primaryResort);
+  const resort = await getResort(primaryResort);
   if (!road || !resort) return null;
 
   const season = seasonStateFor(resort);
@@ -130,7 +130,7 @@ export async function StatusBoard({
             {season.state === "preseason" && season.opensOn ? (
               <p className={cn("mt-3 text-small", isDark ? "text-white/70" : "text-ink-muted")}>
                 {sc.openingAt} <span className="tabular">{dateShort(season.opensOn)}</span>
-                {season.reason ? ` · ${season.reason}` : ""}
+                {season.reason ? ` · ${season.reason[locale]}` : ""}
               </p>
             ) : null}
 

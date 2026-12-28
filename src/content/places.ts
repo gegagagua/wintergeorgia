@@ -13,7 +13,6 @@ export const places: Place[] = [
     },
     priceFromGel: 250,
     hours: { en: "10:00–15:00 (weather-dependent)", ru: "10:00–15:00 (по погоде)", ka: "10:00–15:00 (ამინდის მიხედვით)" },
-    phone: "+995 555 100 200",
     tags: ["English spoken", "Card accepted"],
   },
   {
@@ -28,7 +27,6 @@ export const places: Place[] = [
     },
     priceFromGel: 30,
     hours: { en: "12:00–23:00 daily", ru: "12:00–23:00 ежедневно", ka: "12:00–23:00 ყოველდღე" },
-    phone: "+995 555 100 210",
     tags: ["Family friendly", "Card accepted"],
   },
   {
@@ -43,7 +41,6 @@ export const places: Place[] = [
     },
     priceFromGel: 15,
     hours: { en: "16:00–02:00", ru: "16:00–02:00", ka: "16:00–02:00" },
-    phone: "+995 555 100 220",
     tags: ["English spoken", "Card accepted"],
   },
   {
@@ -58,7 +55,6 @@ export const places: Place[] = [
     },
     priceFromGel: 45,
     hours: { en: "08:30–19:00", ru: "08:30–19:00", ka: "08:30–19:00" },
-    phone: "+995 555 100 230",
     tags: ["English spoken", "Card accepted"],
     bookingUrl: "https://example.com/book/rent-and-ride",
   },
@@ -74,7 +70,6 @@ export const places: Place[] = [
     },
     priceFromGel: 20,
     hours: { en: "11:00–22:00 in season", ru: "11:00–22:00 в сезон", ka: "11:00–22:00 სეზონში" },
-    phone: "+995 555 200 100",
     tags: ["Family friendly", "Card accepted"],
   },
   {
@@ -89,7 +84,6 @@ export const places: Place[] = [
     },
     priceFromGel: 80,
     hours: { en: "09:00–17:00", ru: "09:00–17:00", ka: "09:00–17:00" },
-    phone: "+995 555 200 110",
     tags: ["English spoken", "Family friendly"],
     bookingUrl: "https://example.com/book/alpina",
   },
@@ -105,7 +99,6 @@ export const places: Place[] = [
     },
     priceFromGel: 40,
     hours: { en: "10:00–00:00", ru: "10:00–00:00", ka: "10:00–00:00" },
-    phone: "+995 555 300 100",
     tags: ["English spoken", "Card accepted"],
   },
   {
@@ -120,7 +113,6 @@ export const places: Place[] = [
     },
     priceFromGel: 400,
     hours: { en: "By appointment", ru: "По записи", ka: "შეხვედრით" },
-    phone: "+995 555 400 100",
     tags: ["English spoken", "Guide required"],
   },
 ];

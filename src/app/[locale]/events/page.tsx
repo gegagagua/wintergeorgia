@@ -8,7 +8,7 @@ import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { EventFilters } from "@/components/event-filters";
 import { EventMonth } from "@/components/event-month";
-import { upcomingEvents } from "@/content/events";
+import { getUpcomingEvents } from "@/lib/content";
 import { findResort, resorts } from "@/content/resorts";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
@@ -47,7 +47,7 @@ export default async function EventsIndex({
   const category = str(sp.category) ?? "all";
   const view = str(sp.view) ?? "list";
 
-  let filtered = upcomingEvents();
+  let filtered = await getUpcomingEvents();
   if (resort !== "all") filtered = filtered.filter((e) => e.resort === resort);
   if (category !== "all") filtered = filtered.filter((e) => e.category === category);
 

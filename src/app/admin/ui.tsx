@@ -75,6 +75,10 @@ const ERRORS: Record<string, string> = {
   nothing: "აგენტმა ახალი, დადასტურებული ამბავი ვერ იპოვა. სცადეთ მოგვიანებით.",
   agent: "დრაფტი ვერ დაიწერა. სცადეთ თავიდან.",
   missing: "ჩანაწერი ვერ მოიძებნა.",
+  dates: "დასრულების დრო დაწყებაზე გვიან უნდა იყოს.",
+  lifts: "საბაგიროების სიაში რომელიღაც სტრიქონი არასწორია. ნიმუში: Sadzele | chair | 2400 | 10:00–17:00",
+  faqs: "კითხვასა და პასუხს სამივე ენა სჭირდება.",
+  highlights: "სამივე ენაზე სტრიქონების ერთი და იგივე რაოდენობაა საჭირო.",
 };
 
 export type Notice = { saved?: string; error?: string };
@@ -120,3 +124,32 @@ export const BOOKING_STATUS: Record<string, string> = {
   cancelled: "გაუქმებული",
   refunded: "თანხა დაბრუნებულია",
 };
+
+const LANGS = [["ka", "ქართული"], ["en", "ინგლისური"], ["ru", "რუსული"]] as const;
+
+/** The same field in three languages, sent as name_ka, name_en and name_ru. */
+export function Trilingual({
+  label,
+  name,
+  value,
+  rows,
+  ...rest
+}: {
+  label: string;
+  name: string;
+  value?: { en?: string; ru?: string; ka?: string } | null;
+  /** Set for long text. */
+  rows?: number;
+  maxLength?: number;
+  required?: boolean;
+}) {
+  const Field = rows ? TextArea : TextInput;
+  return (
+    <fieldset className="grid gap-3 sm:grid-cols-3">
+      <legend className="mb-1 text-small font-medium">{label}</legend>
+      {LANGS.map(([l, language]) => (
+        <Field key={l} label={language} name={`${name}_${l}`} defaultValue={value?.[l] ?? ""} {...(rows ? { rows } : {})} {...rest} />
+      ))}
+    </fieldset>
+  );
+}

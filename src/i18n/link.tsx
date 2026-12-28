@@ -1,17 +1,11 @@
-"use client";
-
-import { useState, type ComponentProps } from "react";
-import { createNavigation } from "next-intl/navigation";
-import { routing } from "./routing";
-
-const { Link: BaseLink } = createNavigation(routing);
+import { useLocale } from "next-intl";
+import type { ComponentProps } from "react";
+import { localePath, type Href } from "./path";
 
 /**
- * Loads the next page when a visitor shows intent (hover, focus, touch), not
- * when the link scrolls into view: phones save the data for pages never opened.
+ * A plain anchor with the language prefix. It ships no code of its own:
+ * `components/soft-navigation.tsx` handles clicks for the whole page.
  */
-export function Link(props: ComponentProps<typeof BaseLink>) {
-  const [intent, setIntent] = useState(false);
-  const arm = () => setIntent(true);
-  return <BaseLink {...props} prefetch={intent ? null : false} onMouseEnter={arm} onFocus={arm} onTouchStart={arm} />;
+export function Link({ href, ...rest }: Omit<ComponentProps<"a">, "href"> & { href: Href }) {
+  return <a href={localePath(href, useLocale())} {...rest} />;
 }

@@ -95,7 +95,7 @@
     "opensToday": "Opens today",
     "opensTomorrow": "Opens tomorrow",
     "opensInDays": "Opens in {n} days",
-    "notMeasuredYet": "Not measured yet. We start the hourly reading once the lifts turn.",
+    "notMeasuredYet": "No confirmed snow report yet. We publish one only after checking with the resort.",
     "backNextWinter": "Season closed. Back next winter.",
     "bookTransfer": "Book a transfer",
     "fullReport": "Full report",
@@ -147,7 +147,9 @@
     "faqOpenA": "The season is planned from {from} to {to}. Dates depend on snowfall.",
     "altitudeRange": "{min}–{max} m",
     "perHour": "{n} people an hour",
-    "metres": "{n} m"
+    "metres": "{n} m",
+    "residentPass": "Georgian residents: {price} ₾",
+    "priceAsOf": "Price as of {date}"
   },
   "status": {
     "road": "Road",
@@ -267,7 +269,10 @@
     "lorries": "Lorries banned",
     "none": "No restrictions",
     "precipTomorrow": "Precipitation tomorrow",
-    "windValue": "{n} m/s"
+    "windValue": "{n} m/s",
+    "topWeather": "Weather at {m} m",
+    "snowAhead": "Snow is forecast. Check the road with us before you set off.",
+    "forecastNote": "The forecast is updated automatically. It describes the weather, not whether the road is open."
   },
   "route": {
     "metaTitle": "{from} → {to} transfer",
@@ -337,7 +342,7 @@
     "submitEvent": "Submit an event",
     "noEventsBody": "Pick another resort or category.",
     "eventPage": "Event details",
-    "camsNote": "Camera links are being confirmed with each resort.",
+    "camsNote": "We add a camera only after checking that its link works. None is confirmed yet; see the weather and snow report instead.",
     "resortVs": "Resort against resort",
     "bestFor": "Best for",
     "when": "When to go",

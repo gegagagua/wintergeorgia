@@ -5,14 +5,14 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { LinkButton } from "@/components/ui/button";
-import { pricesBySeason, allSeasons } from "@/content/prices";
+import { getPrices } from "@/lib/content";
 import { findResort } from "@/content/resorts";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
 
-export function generateStaticParams() {
-  return allSeasons().map((s) => ({ year: s.replace("/", "-") }));
+export async function generateStaticParams() {
+  return [...new Set((await getPrices()).map((p) => p.season))].map((s) => ({ year: s.replace("/", "-") }));
 }
 
 function seasonFromParam(year: string) {
@@ -47,7 +47,8 @@ export default async function PriceArchive({
   const fmt = await getFormatter();
 
   const season = seasonFromParam(year);
-  const rows = pricesBySeason(season);
+  const rows = (await getPrices()).filter((p) => p.season === season);
+  const gel = (n: number | undefined) => (n ? `${n} ₾` : "—");
   if (rows.length === 0) notFound();
 
   return (
@@ -91,10 +92,10 @@ export default async function PriceArchive({
             return (
               <TR key={p.resort}>
                 <TD>{r.name[l]}</TD>
-                <TD align="right">{p.liftPassDayGel > 0 ? `${p.liftPassDayGel} ₾` : "—"}</TD>
-                <TD align="right">{p.liftPassWeekGel > 0 ? `${p.liftPassWeekGel} ₾` : "—"}</TD>
-                <TD align="right">{p.rentalSetDayGel} ₾</TD>
-                <TD align="right">{p.instructorHourGel} ₾</TD>
+                <TD align="right">{gel(p.liftPassDayGel)}</TD>
+                <TD align="right">{gel(p.liftPassWeekGel)}</TD>
+                <TD align="right">{gel(p.rentalSetDayGel)}</TD>
+                <TD align="right">{gel(p.instructorHourGel)}</TD>
                 <TD align="right" className="tabular text-small text-ink-muted">
                   {fmt.dateTime(new Date(p.asOf), { month: "short", day: "numeric", year: "numeric" })}
                 </TD>

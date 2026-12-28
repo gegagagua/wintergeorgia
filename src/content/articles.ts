@@ -1,52 +1,33 @@
 import type { Article } from "./types";
 import { contentPages } from "./content-pages";
 
-const seedArticles: Article[] = [
+/** Starting copy for the news table (see db/seed.ts). After that news is edited in /admin/news. */
+export const seedArticles: Article[] = [
   {
-    slug: "gudauri-opens-december-14",
+    slug: "ski-season-opens-december-20-2026",
     locale: "all",
     template: "news",
     title: {
-      en: "Gudauri opens on 14 December",
-      ru: "Гудаури открывается 14 декабря",
-      ka: "გუდაური იხსნება 14 დეკემბერს",
+      en: "The 2026/27 ski season opened on 20 December",
+      ru: "Сезон 2026/27 открылся 20 декабря",
+      ka: "2026/27 წლის სათხილამურო სეზონი 20 დეკემბერს გაიხსნა",
     },
     excerpt: {
-      en: "Sadzele and Kudebi chairs run from opening day; New Gudauri gondola follows on the 20th.",
-      ru: "Кресельные Садзеле и Кудеби — с открытия; гондола Нью-Гудаури — с 20-го.",
-      ka: "სადძელეს და კუდების საბაგიროები — გახსნიდან; ახალი გუდაურის გონდოლა — 20-დან.",
+      en: "Gudauri, Bakuriani, Mestia and Goderdzi started the winter on the same day.",
+      ru: "Гудаури, Бакуриани, Местия и Годердзи открыли зимний сезон в один день, 20 декабря 2026 года.",
+      ka: "გუდაურმა, ბაკურიანმა, მესტიამ და გოდერძიმ ზამთრის სეზონი ერთ დღეს დაიწყეს.",
     },
     body: {
-      en: "The resort confirmed the opening date last week. Sadzele, Kudebi and the beginner conveyor are ready from opening day. New Gudauri gondola opens on 20 December once its annual inspection finishes.\n\nSeason passes are on sale from 1 December; the early-bird price ends at midnight the day before opening.",
-      ru: "Курорт подтвердил дату открытия на прошлой неделе. Садзеле, Кудеби и учебный конвейер — с первого дня. Гондола Нью-Гудаури — с 20 декабря после ежегодного техосмотра.\n\nСезонные абонементы поступают в продажу с 1 декабря; цена «раннего бронирования» действует до полуночи накануне открытия.",
-      ka: "კურორტმა გახსნის თარიღი გასულ კვირას დაადასტურა. სადძელე, კუდები და დამწყებთა კონვეიერი — გახსნის დღიდანვე. ახალი გუდაურის გონდოლა — 20 დეკემბრიდან, წლიური ტექდათვალიერების შემდეგ.\n\nსეზონური აბონემენტები 1 დეკემბრიდან იყიდება; early-bird ფასი მოქმედებს გახსნის წინა დღის შუაღამემდე.",
+      en: "The resort operator, Mountain Trails Agency, set 20 December as the opening day for all four resorts. Which lifts run on a given day depends on snow and wind, so check with the resort in the morning.\n\nPasses are sold at the resort ticket offices and on the operator's website.",
+      ru: "Оператор курортов, Агентство горных троп, назначил открытие всех четырёх курортов на 20 декабря. Какие подъёмники работают в конкретный день, зависит от снега и ветра, поэтому утром уточняйте на курорте.\n\nСки-пассы продаются в кассах курортов и на сайте оператора.",
+      ka: "კურორტების ოპერატორმა, მთის ბილიკების სააგენტომ, ოთხივე კურორტის გახსნა 20 დეკემბერს დანიშნა. რომელი საბაგირო მუშაობს კონკრეტულ დღეს, თოვლსა და ქარზეა დამოკიდებული, ამიტომ დილით კურორტზე გადაამოწმეთ.\n\nაბონემენტები იყიდება კურორტის სალაროებში და ოპერატორის საიტზე.",
     },
     category: "news",
     author: "georgiawinter editorial",
-    publishedAt: "2026-10-06T09:00:00Z",
+    publishedAt: "2026-12-20T06:00:00Z",
     resort: "gudauri",
-  },
-  {
-    slug: "lift-pass-price-2026-27",
-    locale: "all",
-    title: {
-      en: "Lift pass prices for 2026/27",
-      ru: "Цены на ски-пассы 2026/27",
-      ka: "საბაგირო ბილეთის ფასები 2026/27",
-    },
-    excerpt: {
-      en: "Gudauri +5 GEL, Bakuriani flat, Tetnuldi flat, Goderdzi +10 GEL. Prices confirmed with resort offices.",
-      ru: "Гудаури +5 GEL, Бакуриани без изменений, Тетнулди без изменений, Годердзи +10 GEL. Цены подтверждены с офисами курортов.",
-      ka: "გუდაური +5 GEL, ბაკურიანი უცვლელი, თეთნულდი უცვლელი, გოდერძი +10 GEL. ფასები კურორტების ოფისებთან დადასტურებულია.",
-    },
-    body: {
-      en: "The full price table for the 2026/27 season is live on our prices page. Notable changes: Gudauri raised the day pass by 5 GEL to 90; Goderdzi added 10 GEL to reflect the new upper lift's operating cost.",
-      ru: "Полная таблица цен на сезон 2026/27 обновлена на странице цен. Заметные изменения: Гудаури поднял дневной пасс на 5 GEL до 90; Годердзи прибавил 10 GEL с учётом эксплуатации нового верхнего подъёмника.",
-      ka: "2026/27 სეზონის სრული ფასების ცხრილი ჩვენს ფასების გვერდზეა. მთავარი ცვლილებები: გუდაურმა დღიური აბონემენტი 5 GEL-ით 90-მდე გაზარდა; გოდერძიმ 10 GEL დაამატა ახალი ზედა საბაგიროს ექსპლუატაციისთვის.",
-    },
-    category: "price",
-    author: "georgiawinter editorial",
-    publishedAt: "2026-09-24T09:00:00Z",
+    sourceName: "Mountain Trails Agency",
+    sourceUrl: "https://mta.ski/en",
   },
   {
     slug: "first-time-on-skis-where-to-start",
@@ -117,30 +98,6 @@ const seedArticles: Article[] = [
     publishedAt: "2026-08-22T10:00:00Z",
     resort: "gudauri",
     cover: "/routes/tbilisi-airport-gudauri.jpg",
-  },
-  {
-    slug: "gudauri-season-opening-party",
-    locale: "all",
-    title: {
-      en: "Gudauri season opening weekend: 13-14 December",
-      ru: "Уикенд открытия сезона в Гудаури: 13-14 декабря",
-      ka: "გუდაურის სეზონის გახსნის უიქენდი: 13-14 დეკემბერი",
-    },
-    excerpt: {
-      en: "Live DJs at New Gudauri plaza, free beginner lessons on Saturday morning, and a fireworks finale on Sunday night.",
-      ru: "Диджей-сеты на площади Нью-Гудаури, бесплатные уроки для начинающих утром в субботу и фейерверк в воскресенье вечером.",
-      ka: "ცოცხალი DJ-ები ახალი გუდაურის მოედანზე, უფასო გაკვეთილები დამწყებთათვის შაბათ დილას და ფეიერვერკი კვირას საღამოს.",
-    },
-    body: {
-      en: "The opening weekend has grown into Gudauri's biggest annual party. The resort is closing the plaza between New Gudauri and the gondola base to cars from Friday afternoon through Sunday night; expect food trucks, two stages and a small ski-swap market.\n\nSaturday morning from 10:00 to 12:00 the ski schools offer free 45-minute beginner lessons on the conveyor — booking is not required, just turn up with rented gear.\n\nSunday closes with fireworks at 20:30 from the Kudebi mid-station, visible from the whole New Gudauri strip. Transfer demand will be heavy both days; book early.",
-      ru: "Уикенд открытия стал самой большой ежегодной вечеринкой Гудаури. С пятницы по воскресенье площадь между Нью-Гудаури и нижней станцией гондолы закрывают для машин: фуд-траки, две сцены и небольшой ски-своп.\n\nВ субботу с 10:00 до 12:00 школы проводят бесплатные 45-минутные уроки для начинающих на учебном конвейере — бронь не нужна, достаточно взять напрокат снаряжение.\n\nВоскресенье закроется фейерверком в 20:30 с промежуточной станции Кудеби — видно со всей полосы Нью-Гудаури. Трансферы в оба дня будут нарасхват; бронируйте заранее.",
-      ka: "გახსნის უიქენდი გუდაურის ყველაზე დიდ ყოველწლიურ წვეულებად იქცა. კურორტი ახალ გუდაურსა და გონდოლის ქვედა სადგურს შორის მოედანს პარასკევი შუადღიდან კვირა ღამემდე მანქანებისთვის ხურავს: სატვირთო სამზარეულოები, ორი სცენა და პატარა ski-swap ბაზრობა.\n\nშაბათს 10:00-დან 12:00-მდე სასწავლო სკოლები უფასო 45-წუთიან გაკვეთილებს ატარებენ დამწყებთა კონვეიერზე — ჯავშნა არ სჭირდება, უბრალოდ ქირაობთ აღჭურვილობას და მოდიხართ.\n\nკვირა ფეიერვერკით დასრულდება 20:30-ზე კუდების შუალედური სადგურიდან — ჩანს ახალი გუდაურის მთელი ზოლიდან. ტრანსფერებზე მოთხოვნა ორივე დღეს დიდი იქნება; ადრე დაჯავშნეთ.",
-    },
-    category: "event",
-    author: "georgiawinter editorial",
-    publishedAt: "2026-10-02T09:00:00Z",
-    resort: "gudauri",
-    cover: "/routes/gudauri-kazbegi.jpg",
   },
   {
     slug: "bakuriani-didveli-children-ski-school",

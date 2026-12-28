@@ -2,25 +2,6 @@ import type { EventItem } from "./types";
 
 export const events: EventItem[] = [
   {
-    slug: "gudauri-season-opening-2026",
-    resort: "gudauri",
-    title: {
-      en: "Gudauri Season Opening 2026/27",
-      ru: "Открытие сезона Гудаури 2026/27",
-      ka: "გუდაურის სეზონის გახსნა 2026/27",
-    },
-    body: {
-      en: "First-run day, ribbon cut at Sadzele mid-station, live DJ set on the base deck, half-price lift pass for anyone in season colours before 11:00.",
-      ru: "День первых спусков, лента на средней станции Садзеле, диджей-сет на нижней террасе, ски-пасс за полцены для всех в цветах сезона до 11:00.",
-      ka: "პირველი დაშვების დღე, ლენტის გადაჭრა სადძელეს შუა სადგურზე, ცოცხალი DJ ძირის ტერასაზე, ნახევრადფასიანი საბაგირო სეზონის ფერებში ჩაცმულებისთვის 11:00-მდე.",
-    },
-    category: "season-opening",
-    startsAt: "2026-12-14T09:00:00+04:00",
-    endsAt: "2026-12-14T22:00:00+04:00",
-    transferRoute: "tbilisi-gudauri",
-    featured: true,
-  },
-  {
     slug: "new-year-in-gudauri",
     resort: "gudauri",
     title: {
@@ -77,10 +58,3 @@ export const events: EventItem[] = [
     ticketPriceGel: 8500,
   },
 ];
-
-/** Events that have not ended yet, soonest first. */
-export function upcomingEvents(now = new Date()): EventItem[] {
-  return events
-    .filter((e) => new Date(e.endsAt ?? e.startsAt) >= now)
-    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-}

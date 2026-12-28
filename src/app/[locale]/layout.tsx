@@ -5,14 +5,16 @@ import { notFound } from "next/navigation";
 import { Analytics } from "@/components/analytics";
 import { AttributionCapture } from "@/components/attribution-capture";
 import { PageViewBeacon } from "@/components/page-view-beacon";
+import { SoftNavigation } from "@/components/soft-navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { MessengerButton } from "@/components/messenger-button";
 import { themeInitScript } from "@/lib/theme-script";
 import { organizationLd, webSiteLd, localBusinessLd } from "@/lib/jsonld";
 import { company } from "@/config/company";
+import { getContacts } from "@/lib/content";
 import { aggregateRating } from "@/config/reviews";
-import { sans, serif } from "@/lib/fonts";
+import { georgianFonts, sans, serif } from "@/lib/fonts";
 import { pagePhoto } from "@/lib/images";
 import { OG_LOCALE } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
@@ -87,7 +89,7 @@ export default async function LocaleLayout({
   }
   const typedLocale = locale as Locale;
   setRequestLocale(typedLocale);
-  const messages = await getMessages();
+  const [messages, contacts] = await Promise.all([getMessages(), getContacts()]);
   // Only what client components read; everything else stays on the server.
   const { nav, quickBook, subscribe, theme, forms, pages, locale: localeNames } = messages;
   const clientPages = { errorTitle: pages.errorTitle, errorBody: pages.errorBody, retry: pages.retry, home: pages.home };
@@ -100,18 +102,23 @@ export default async function LocaleLayout({
       className={`${sans.variable} ${serif.variable}`}
     >
       <head>
+        {typedLocale === "ka"
+          ? georgianFonts.map((href) => (
+              <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
+            ))
+          : null}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify([
-              organizationLd(),
+              organizationLd([contacts.facebook, contacts.instagram, contacts.youtube]),
               webSiteLd(typedLocale),
               localBusinessLd({
                 locale: typedLocale,
                 name: company.tradingName,
-                phone: company.contacts.phone,
-                email: company.contacts.email,
+                phone: contacts.phone ?? null,
+                email: contacts.email ?? null,
                 streetAddress: company.registeredAddress?.[typedLocale] ?? null,
                 addressLocality: "Tbilisi",
                 countryCode: "GE",
@@ -137,10 +144,11 @@ export default async function LocaleLayout({
               </main>
               <Footer />
             </div>
-            <MessengerButton />
+            <MessengerButton page={contacts.messenger} />
             <Analytics />
             <AttributionCapture />
             <PageViewBeacon />
+            <SoftNavigation />
         </NextIntlClientProvider>
       </body>
     </html>

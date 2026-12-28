@@ -10,7 +10,7 @@ import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PlacesFilters } from "@/components/places-filters";
 import { findResort, resorts } from "@/content/resorts";
-import { places } from "@/content/places";
+import { getPlaces } from "@/lib/content";
 import { categoryName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
@@ -57,7 +57,7 @@ export default async function ThingsResort({
   const q = str(sp.q) ?? "";
   const qLower = q.trim().toLowerCase();
 
-  let list = places.filter((p) => p.resort === r.slug);
+  let list = (await getPlaces()).filter((p) => p.resort === r.slug);
   if (category !== "all") list = list.filter((p) => p.category === category);
   if (qLower)
     list = list.filter((p) => {

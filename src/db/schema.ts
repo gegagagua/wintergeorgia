@@ -14,6 +14,7 @@ import {
   uuid,
   customType,
 } from "drizzle-orm/pg-core";
+import type { Resort } from "../content/types";
 
 /**
  * PostGIS geography(Point) / geography(LineString) columns.
@@ -29,6 +30,10 @@ const geographyLine = customType<{ data: string; driverData: string }>({
 
 type I18n = { en?: string; ru?: string; ka?: string };
 type FullI18n = { en: string; ru: string; ka: string };
+
+export type ResortDetails = Partial<
+  Pick<Resort, "highlights" | "bestFor" | "bestTime" | "apresSki" | "gearTips" | "nearbyTowns" | "parkingNote" | "faqs" | "lifts">
+>;
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -49,10 +54,50 @@ export const resorts = pgTable("resorts", {
   seasonTo: date("season_to"),
   descriptionI18n: jsonb("description_i18n").$type<I18n>(),
   heroImage: text("hero_image"),
+  /** "auto" follows the season dates; the owner can force any other state. */
+  seasonState: text("season_state", { enum: ["auto", "preseason", "open", "closed"] }).notNull().default("auto"),
+  seasonNoteI18n: jsonb("season_note_i18n").$type<I18n>(),
+  /** Long-form fields edited in /admin/resorts. Missing keys use the copy in the repo. */
+  details: jsonb("details").$type<ResortDetails>(),
   geom: geographyPoint("geom"),
   published: boolean("published").notNull().default(false),
   ...timestamps,
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
+});
+
+/** What a day on the slopes costs, one row per resort and season. Null = not known. */
+export const resortPrices = pgTable("resort_prices", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  resortId: uuid("resort_id").notNull().references(() => resorts.id),
+  season: text("season").notNull(),
+  liftDayTetri: integer("lift_day_tetri"),
+  /** Day pass for visitors without Georgian residence, where the resort charges them more. */
+  liftDayVisitorTetri: integer("lift_day_visitor_tetri"),
+  liftWeekTetri: integer("lift_week_tetri"),
+  rentalDayTetri: integer("rental_day_tetri"),
+  instructorHourTetri: integer("instructor_hour_tetri"),
+  asOf: date("as_of").notNull(),
+  source: text("source"),
+  ...timestamps,
+}, (t) => [uniqueIndex("resort_prices_resort_season_idx").on(t.resortId, t.season)]);
+
+export const webcams = pgTable("webcams", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  slug: text("slug").notNull().unique(),
+  resortId: uuid("resort_id").notNull().references(() => resorts.id),
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  attribution: text("attribution").notNull(),
+  elevationM: integer("elevation_m"),
+  published: boolean("published").notNull().default(true),
+  ...timestamps,
+});
+
+/** Single facts about the business, such as contacts. Edited in /admin/settings. */
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 /* ------------------------------ points --------------------------------- */
@@ -257,7 +302,7 @@ export const places = pgTable("places", {
   nameI18n: jsonb("name_i18n").$type<I18n>().notNull(),
   descriptionI18n: jsonb("description_i18n").$type<I18n>(),
   priceFromTetri: integer("price_from_tetri"),
-  hours: jsonb("hours"),
+  hours: jsonb("hours").$type<I18n>(),
   phone: text("phone"),
   bookingUrl: text("booking_url"),
   images: jsonb("images").$type<string[]>(),
@@ -287,6 +332,8 @@ export const events = pgTable("events", {
   organiserPartnerId: uuid("organiser_partner_id").references(() => partners.id),
   routeId: uuid("route_id").references(() => routes.id),
   images: jsonb("images").$type<string[]>(),
+  /** Who sent it through the form on /events. Never shown on the site. */
+  submittedBy: jsonb("submitted_by").$type<{ name: string; email: string; phone?: string }>(),
   featured: boolean("featured").notNull().default(false),
   status: text("status", {
     enum: ["draft", "pending", "published", "past"],

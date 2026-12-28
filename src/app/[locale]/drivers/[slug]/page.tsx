@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -131,7 +131,7 @@ export default async function DriverPage({
         <div>
           {d.photo ? (
             <div className="relative aspect-[4/5] overflow-hidden rounded-lg border border-line">
-              <Image
+              <Photo
                 src={d.photo}
                 alt={d.firstName}
                 fill

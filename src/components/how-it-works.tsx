@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import { getTranslations } from "next-intl/server";
 import { SectionHeader } from "@/components/ui/section-header";
 import { stepImages } from "@/lib/images";
@@ -41,7 +41,7 @@ export async function HowItWorks() {
             className="relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface"
           >
             <div className="relative h-56 overflow-hidden">
-              <Image
+              <Photo
                 src={s.img.src}
                 alt={s.img.alt}
                 fill

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import type { ResortSlug } from "@/content/types";
 import { resortImages } from "@/lib/images";
 
@@ -6,7 +6,7 @@ export function ResortThumb({ slug }: { slug: ResortSlug }) {
   const img = resortImages[slug];
   return (
     <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-glacier">
-      <Image
+      <Photo
         src={img.src}
         alt={img.alt}
         fill

@@ -8,8 +8,9 @@ export const NEWS_TAG = "news";
 export const NEWS_CATEGORIES = ["news", "price", "infrastructure", "event", "guide"] as const;
 export const VIDEO_RESORTS = ["gudauri", "bakuriani", "kazbegi"] as const;
 
-async function loadPublished(): Promise<Article[]> {
-  const [{ db }, { newsPosts }, { desc, eq }] = await Promise.all([
+/** Published posts, plus the slugs of all posts: a hidden one must not come back from the bundled copy. */
+async function loadPosts(): Promise<{ posts: Article[]; slugs: string[] }> {
+  const [{ db }, { newsPosts }, { desc }] = await Promise.all([
     import("@/db/client"),
     import("@/db/schema"),
     import("drizzle-orm"),
@@ -17,9 +18,9 @@ async function loadPublished(): Promise<Article[]> {
   const rows = await db
     .select()
     .from(newsPosts)
-    .where(eq(newsPosts.status, "published"))
     .orderBy(desc(newsPosts.publishedAt));
-  return rows.map((r) => ({
+  const bundled = new Map(articles.map((a) => [a.slug, a]));
+  const posts = rows.filter((r) => r.status === "published").map((r): Article => ({
     slug: r.slug,
     locale: "all",
     template: "news",
@@ -34,19 +35,21 @@ async function loadPublished(): Promise<Article[]> {
     sourceUrl: r.sourceUrl ?? undefined,
     sourceName: r.sourceName ?? undefined,
     youtubeId: r.youtubeId ?? undefined,
+    cover: bundled.get(r.slug)?.cover,
   }));
+  return { posts, slugs: rows.map((r) => r.slug) };
 }
 
-const cachedPublished = unstable_cache(loadPublished, ["news-posts"], { tags: [NEWS_TAG], revalidate: 900 });
+const cachedPosts = unstable_cache(loadPosts, ["news-posts-v2"], { tags: [NEWS_TAG], revalidate: 900 });
 
 /** Posts published from the admin, merged with the articles kept in code. */
 export async function getArticles(): Promise<Article[]> {
   if (!dbEnabled()) return articles;
-  const posts = await cachedPublished().catch((err) => {
+  const { posts, slugs } = await cachedPosts().catch((err) => {
     console.error("[news] database unavailable", err);
-    return [] as Article[];
+    return { posts: [] as Article[], slugs: [] as string[] };
   });
-  const taken = new Set(posts.map((p) => p.slug));
+  const taken = new Set(slugs);
   return [...posts, ...articles.filter((a) => !taken.has(a.slug))].sort((a, b) =>
     b.publishedAt.localeCompare(a.publishedAt),
   );

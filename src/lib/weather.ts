@@ -63,6 +63,11 @@ export function parseForecast(json: unknown, now: Date = new Date()): Weather | 
   };
 }
 
+/** Real snowfall today or tomorrow: at least 5 mm of water while it is freezing. */
+export function snowLikely(weather: Weather): boolean {
+  return weather.days.slice(0, 2).some((d) => d.precipMm >= 5 && d.minC <= 0);
+}
+
 export async function getWeather(place: { lat: number; lng: number; altMinM: number }): Promise<Weather | null> {
   const url = `${ENDPOINT}?lat=${place.lat.toFixed(4)}&lon=${place.lng.toFixed(4)}&altitude=${place.altMinM}`;
   try {

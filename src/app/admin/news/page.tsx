@@ -1,4 +1,4 @@
-import { desc, ne } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import { resorts } from "@/content/resorts";
 import { dbEnabled } from "@/lib/db-enabled";
@@ -10,11 +10,12 @@ import { Flash, NoDatabase, Page, Panel, SelectInput, TextArea, TextInput, type 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
+const STATUS = { published: "გამოქვეყნებული", draft: "დრაფტი", hidden: "დამალული" } as const;
 const LANGS = [["ka", "ქართული"], ["en", "ინგლისური"], ["ru", "რუსული"]] as const;
 
 async function load() {
   const [{ db }, { newsPosts }] = await Promise.all([import("@/db/client"), import("@/db/schema")]);
-  return db.select().from(newsPosts).where(ne(newsPosts.status, "hidden")).orderBy(desc(newsPosts.createdAt)).limit(60);
+  return db.select().from(newsPosts).orderBy(desc(newsPosts.createdAt)).limit(200);
 }
 type Post = Awaited<ReturnType<typeof load>>[number];
 
@@ -40,12 +41,12 @@ export default async function NewsAdmin({ searchParams }: { searchParams: Promis
               <PostForm />
             </details>
           </Panel>
-          <Panel title="დრაფტები და გამოქვეყნებული">
+          <Panel title="ყველა სიახლე">
             {posts.length === 0 ? <p className="text-small text-ink-muted">ჯერ არაფერია.</p> : null}
             {posts.map((p) => (
               <details key={p.id} className="border-t border-line py-3 first:border-t-0">
                 <summary className="cursor-pointer">
-                  {p.title.ka} <span className="text-small text-ink-muted">({p.status === "published" ? "გამოქვეყნებული" : "დრაფტი"})</span>
+                  {p.title.ka} <span className="text-small text-ink-muted">({STATUS[p.status]})</span>
                 </summary>
                 <PostForm post={p} />
               </details>
@@ -90,7 +91,7 @@ function PostForm({ post }: { post?: Post }) {
       <div className="flex flex-wrap gap-3">
         <Button type="submit" name="status" value="published" size="sm">{post?.status === "published" ? "შენახვა" : "გამოქვეყნება"}</Button>
         <Button type="submit" name="status" value="draft" size="sm" variant="outline">{post?.status === "published" ? "დრაფტად დაბრუნება" : "დრაფტად შენახვა"}</Button>
-        {post ? <Button type="submit" name="status" value="hidden" size="sm" variant="ghost">სიიდან დამალვა</Button> : null}
+        {post ? <Button type="submit" name="status" value="hidden" size="sm" variant="ghost">დამალვა</Button> : null}
       </div>
     </form>
   );

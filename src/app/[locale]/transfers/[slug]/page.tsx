@@ -14,11 +14,12 @@ import { SeatAlertForm } from "@/components/seat-alert-form";
 import { getRoute, getRoutes } from "@/lib/catalog";
 import { getRoads } from "@/lib/conditions";
 import { RESTRICTION_KEY } from "@/lib/restrictions";
-import { findResort, resorts } from "@/content/resorts";
+import { resorts } from "@/content/resorts";
+import { getResort } from "@/lib/content";
 import { ResortMap } from "@/components/resort-map";
 import { driversForRoute } from "@/content/drivers";
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import { clip, pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, faqLd, productWithOfferLd } from "@/lib/jsonld";
 import { routeFromPrice, sortedVehicleClasses } from "@/lib/route-pricing";
@@ -61,7 +62,7 @@ export default async function RoutePage({
   setRequestLocale(l);
   const r = await getRoute(slug);
   if (!r) notFound();
-  const resort = r.toResort ? findResort(r.toResort) : undefined;
+  const resort = r.toResort ? await getResort(r.toResort) : undefined;
 
   const [tc, ts, t, tq] = await Promise.all([
     getTranslations("conditions"),
@@ -217,7 +218,7 @@ export default async function RoutePage({
                       >
                         {d.photo ? (
                           <span className="relative inline-block h-10 w-10 shrink-0 overflow-hidden rounded-full border border-line">
-                            <Image src={d.photo} alt={d.firstName} fill sizes="40px" className="object-cover" />
+                            <Photo src={d.photo} alt={d.firstName} fill sizes="40px" className="object-cover" />
                           </span>
                         ) : (
                           <span className="inline-block h-10 w-10 shrink-0 rounded-full border border-line bg-surface-raised" />

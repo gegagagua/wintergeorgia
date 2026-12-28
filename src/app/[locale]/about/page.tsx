@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "@/components/photo";
 import { setRequestLocale } from "next-intl/server";
 import { ShieldCheck, Phone, MessageCircle, Mail, MapPin, Clock, BadgeCheck } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -8,6 +8,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { company, isCompanyBlockReady } from "@/config/company";
+import { getContacts } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
@@ -140,7 +141,16 @@ export default async function AboutPage({
     },
   }[l];
 
-  const c = company;
+  const saved = await getContacts();
+  const c = {
+    ...company,
+    contacts: {
+      ...company.contacts,
+      phone: saved.phone ?? null,
+      whatsapp: saved.whatsapp ?? null,
+      email: saved.email ?? null,
+    },
+  };
   const ready = isCompanyBlockReady();
   const stats = c.publicStats;
 
@@ -193,7 +203,7 @@ export default async function AboutPage({
               <div className="mt-4 flex flex-col gap-5 md:flex-row">
                 {c.founder.photo ? (
                   <div className="relative h-28 w-28 overflow-hidden rounded-md">
-                    <Image
+                    <Photo
                       src={c.founder.photo}
                       alt={c.founder.name}
                       fill
@@ -245,7 +255,7 @@ export default async function AboutPage({
                   <Card key={d.slug}>
                     {d.photo ? (
                       <div className="relative aspect-[4/3] overflow-hidden rounded-md">
-                        <Image
+                        <Photo
                           src={d.photo}
                           alt={d.firstName}
                           fill

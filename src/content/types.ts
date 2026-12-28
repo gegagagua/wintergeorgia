@@ -63,6 +63,8 @@ export type Resort = {
   liftsTotal: number;
   seasonFrom?: string;
   seasonTo?: string;
+  /** Owner's decision that wins over the dates. */
+  seasonOverride?: { state: "preseason" | "open" | "closed"; note?: I18n };
   description: I18n;
   highlights: I18n[];
   bestFor: I18n;
@@ -136,6 +138,8 @@ export type Road = {
   slug: RoadSlug;
   name: I18n;
   serves: ResortSlug[];
+  /** Highest point of the road, for the forecast. */
+  top: { lat: number; lng: number; altM: number };
 };
 
 export type Place = {
@@ -159,7 +163,7 @@ export type Place = {
   description: I18n;
   priceFromGel?: number;
   hours?: I18n;
-  phone: string;
+  phone?: string;
   bookingUrl?: string;
   tags: string[];
 };
@@ -235,10 +239,12 @@ export type Article = {
 
 export type Price = {
   resort: ResortSlug;
-  liftPassDayGel: number;
-  liftPassWeekGel: number;
-  rentalSetDayGel: number;
-  instructorHourGel: number;
+  liftPassDayGel?: number;
+  /** Day pass for visitors without Georgian residence, where it differs. */
+  liftPassDayVisitorGel?: number;
+  liftPassWeekGel?: number;
+  rentalSetDayGel?: number;
+  instructorHourGel?: number;
   season: string;
   /** ISO date confirming when the figure was last verified. */
   asOf: string;

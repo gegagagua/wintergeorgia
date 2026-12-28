@@ -5,6 +5,7 @@ import { LogoLockup } from "./logo";
 import { LanguageLinks } from "./language-links";
 import { getRoutes } from "@/lib/catalog";
 import { resorts } from "@/content/resorts";
+import { getContacts } from "@/lib/content";
 
 export async function Footer() {
   const t = await getTranslations("footer");
@@ -12,7 +13,7 @@ export async function Footer() {
   const tc = await getTranslations("conditions");
   const l = (await getLocale()) as Locale;
   // All routes, not just a hand-picked 5. Keeps every booking page one click from any page.
-  const routes = await getRoutes();
+  const [routes, contacts] = await Promise.all([getRoutes(), getContacts()]);
   const year = new Date().getFullYear();
 
   return (
@@ -23,6 +24,20 @@ export async function Footer() {
           <p className="mt-4 max-w-sm text-small text-white/70">
             {t("tagline")}
           </p>
+          <ul className="mt-4 text-small text-white/75">
+            {contacts.phone ? (
+              <li><a href={`tel:${contacts.phone.replace(/\s+/g, "")}`} className="inline-block py-1 tabular hover:text-snow">{contacts.phone}</a></li>
+            ) : null}
+            {contacts.whatsapp ? (
+              <li><a href={`https://wa.me/${contacts.whatsapp.replace(/\D/g, "")}`} className="inline-block py-1 hover:text-snow">WhatsApp</a></li>
+            ) : null}
+            {contacts.email ? (
+              <li><a href={`mailto:${contacts.email}`} className="inline-block py-1 hover:text-snow">{contacts.email}</a></li>
+            ) : null}
+            {contacts.facebook ? <li><a href={contacts.facebook} className="inline-block py-1 hover:text-snow">Facebook</a></li> : null}
+            {contacts.instagram ? <li><a href={contacts.instagram} className="inline-block py-1 hover:text-snow">Instagram</a></li> : null}
+            {contacts.youtube ? <li><a href={contacts.youtube} className="inline-block py-1 hover:text-snow">YouTube</a></li> : null}
+          </ul>
         </div>
         <FooterColumn title={t("routes")}>
           {routes.map((r) => (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { LinkButton } from "@/components/ui/button";
-import { company } from "@/config/company";
+import { getContacts } from "@/lib/content";
 import { legal } from "@/content/legal";
 import type { Locale } from "@/i18n/routing";
 import { breadcrumbLd } from "@/lib/jsonld";
@@ -18,7 +18,7 @@ export function legalMetadata(slug: Slug, locale: Locale): Metadata {
 export async function LegalPage({ slug, locale }: { slug: Slug; locale: Locale }) {
   const page = legal[slug];
   const t = await getTranslations("conditions");
-  const email = company.contacts.email;
+  const email = (await getContacts()).email;
   const sections = page.sections.filter((s) => email || !s.body[locale].includes("{email}"));
   const crumbs = [
     { name: "Home", path: "/" },

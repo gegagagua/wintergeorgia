@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { events } from "@/content/events";
+import { getEvents } from "@/lib/content";
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");
 
-  let list = events;
+  let list = await getEvents();
   if (resort) list = list.filter((e) => e.resort === resort);
   if (category) list = list.filter((e) => e.category === category);
   if (from) list = list.filter((e) => e.startsAt >= from);

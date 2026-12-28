@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { getRoutes } from "./catalog";
 import { resorts } from "@/content/resorts";
 import { roads } from "@/content/roads";
-import { articles } from "@/content/articles";
+import { getArticles } from "./news";
 import type { Locale } from "@/i18n/routing";
 import type { ResortSlug, RouteSlug, RoadSlug } from "@/content/types";
 
@@ -22,6 +22,7 @@ export async function relatedForResort(slug: ResortSlug, locale: Locale, limit =
   const routes = await getRoutes();
   const r = resorts.find((x) => x.slug === slug);
   if (!r) return [];
+  const articles = await getArticles();
   const list: Related[] = [];
 
   // All routes serving this resort.
@@ -43,7 +44,7 @@ export async function relatedForResort(slug: ResortSlug, locale: Locale, limit =
   }
 
   // Journal entries tagged with this resort.
-  for (const a of articles.filter((x) => x.resort === slug).slice(0, 3)) {
+  for (const a of articles.filter((x) => x.resort === slug && !x.draft).slice(0, 3)) {
     list.push({
       href: a.template === "qa" ? `/answers/${a.slug}` : `/journal/${a.slug}`,
       title: a.title[locale],
@@ -59,6 +60,7 @@ export async function relatedForRoute(slug: RouteSlug, locale: Locale, limit = 6
   const routes = await getRoutes();
   const r = routes.find((x) => x.slug === slug);
   if (!r) return [];
+  const articles = await getArticles();
   const list: Related[] = [];
 
   // Destination resort.
@@ -164,6 +166,7 @@ export async function relatedForRoad(slug: RoadSlug, locale: Locale, limit = 6):
 export async function relatedForArticle(slug: string, locale: Locale, limit = 6): Promise<Related[]> {
   const t = await getTranslations({ locale, namespace: "route" });
   const routes = await getRoutes();
+  const articles = await getArticles();
   const a = articles.find((x) => x.slug === slug);
   if (!a) return [];
   const list: Related[] = [];

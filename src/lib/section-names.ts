@@ -1,4 +1,4 @@
-import type { AnswerTopic } from "@/content/types";
+import type { AnswerTopic, EventItem, Place } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
 
 type Names = Record<Locale, string>;
@@ -31,6 +31,12 @@ export function sectionName(item: { name: string; path?: string }, locale: Local
     : Object.values(sections).find((names) => names.en.toLowerCase() === item.name.toLowerCase());
   return known?.[locale] ?? item.name;
 }
+
+export const EVENT_CATEGORIES = ["season-opening", "party", "competition", "festival", "family"] as const satisfies readonly EventItem["category"][];
+export const PLACE_CATEGORIES = [
+  "paragliding", "quad", "snowmobile", "tubing", "horse-riding", "heliski",
+  "bar", "restaurant", "apres", "spa", "ski-school", "rental",
+] as const satisfies readonly Place["category"][];
 
 const categories: Record<string, Names> = {
   news: { en: "News", ru: "Новости", ka: "სიახლე" },

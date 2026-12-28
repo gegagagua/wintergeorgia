@@ -307,14 +307,16 @@ const pages: Article[] = [
       ru: "Ски-пасс Гудаури на сезон 2026/27",
       ka: "გუდაურის აბონემენტის ფასი 2026/27",
     },
-    excerpt: E(
-      "Day, multi-day, child and season passes — confirmed with the resort office.",
-    ),
+    excerpt: {
+      en: "Day pass prices for visitors and for Georgian residents.",
+      ru: "Цены дневного ски-пасса для гостей и для жителей Грузии.",
+      ka: "დღიური აბონემენტის ფასი ვიზიტორებისა და საქართველოს რეზიდენტებისთვის.",
+    },
     targetQuery: "gudauri ski pass price",
     oneSentenceAnswer: {
-      en: "The 2026/27 Gudauri day pass is 90 GEL (confirmed with the resort office, 5 Oct 2026); the week pass is 470 GEL and children under 6 are free with a paying adult.",
-      ru: "На сезон 2026/27 дневной ски-пасс Гудаури — 90 GEL (подтверждено с офисом курорта 5 октября 2026); недельный — 470 GEL, дети до 6 лет бесплатно со взрослым.",
-      ka: "2026/27 სეზონზე გუდაურის დღიური აბონემენტი — 90 GEL (დადასტურებული კურორტის ოფისთან 5 ოქტ 2026); კვირის — 470 GEL, 6 წლამდე ბავშვები უფასოდ ზრდასრულთან ერთად.",
+      en: "In the {pass.season} season an adult day pass at Gudauri is {pass.visitor} GEL for visitors and {pass.day} GEL for Georgian residents. Children under 6 ride free.",
+      ru: "В сезоне {pass.season} взрослый дневной ски-пасс в Гудаури стоит {pass.visitor} GEL для гостей и {pass.day} GEL для жителей Грузии. Дети до 6 лет катаются бесплатно.",
+      ka: "{pass.season} სეზონში გუდაურის ზრდასრულის დღიური აბონემენტი ვიზიტორისთვის {pass.visitor} GEL ღირს, საქართველოს რეზიდენტისთვის {pass.day} GEL. 6 წლამდე ბავშვებისთვის უფასოა.",
     },
     body: E(""),
     faqs: [],

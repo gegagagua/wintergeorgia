@@ -37,6 +37,15 @@ const nextConfig: NextConfig = {
     ],
   },
   typedRoutes: true,
+  async headers() {
+    return [
+      {
+        // The version is in the file name.
+        source: "/fonts/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
   async redirects() {
     const redirects: Array<{
       source: string;
@@ -50,6 +59,16 @@ const nextConfig: NextConfig = {
         destination: `${prefix}/road-status`,
         permanent: true,
       });
+    }
+    // News that turned out to be wrong, and a price list that /prices replaces.
+    for (const [from, to] of [
+      ["gudauri-opens-december-14", "/journal/ski-season-opens-december-20-2026"],
+      ["gudauri-season-opening-party", "/journal/ski-season-opens-december-20-2026"],
+      ["lift-pass-price-2026-27", "/prices"],
+    ]) {
+      for (const prefix of ["", "/ru", "/ka"]) {
+        redirects.push({ source: `${prefix}/journal/${from}`, destination: `${prefix}${to}`, permanent: true });
+      }
     }
     for (const slug of QA_SLUGS) {
       redirects.push({

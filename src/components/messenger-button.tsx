@@ -2,8 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 /** Plain m.me link, no Facebook script. Hidden until the page name or id is configured. */
-export async function MessengerButton() {
-  const page = process.env.NEXT_PUBLIC_MESSENGER_PAGE;
+export async function MessengerButton({ page = process.env.NEXT_PUBLIC_MESSENGER_PAGE }: { page?: string }) {
   if (!page || !/^[\w.-]+$/.test(page)) return null;
   const t = await getTranslations("nav");
   return (
