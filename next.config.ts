@@ -60,14 +60,43 @@ const nextConfig: NextConfig = {
         permanent: true,
       });
     }
-    // News that turned out to be wrong, and a price list that /prices replaces.
+    // Items that turned out to be wrong or could not be confirmed.
     for (const [from, to] of [
-      ["gudauri-opens-december-14", "/journal/ski-season-opens-december-20-2026"],
-      ["gudauri-season-opening-party", "/journal/ski-season-opens-december-20-2026"],
-      ["lift-pass-price-2026-27", "/prices"],
+      ["/journal/gudauri-opens-december-14", "/journal/ski-season-opens-december-20-2026"],
+      ["/journal/gudauri-season-opening-party", "/journal/ski-season-opens-december-20-2026"],
+      ["/journal/lift-pass-price-2026-27", "/prices"],
+      ["/journal/gudauri-new-kobi-gondola-section", "/resorts/gudauri"],
+      ["/journal/gudauri-cat-skiing-chaukhi", "/resorts/gudauri"],
+      ["/journal/bakuriani-didveli-children-ski-school", "/resorts/bakuriani"],
+      ["/journal/bakuriani-apres-ski-new-wine-bar", "/resorts/bakuriani"],
+      ["/journal/bakuriani-biathlon-world-cup-training", "/resorts/bakuriani"],
+      ["/journal/tetnuldi-upper-chair-reopens-after-overhaul", "/resorts/tetnuldi"],
+      ["/journal/tetnuldi-backcountry-route-guida-dalla-mestia", "/resorts/tetnuldi"],
+      ["/journal/tetnuldi-avalanche-safety-course-december", "/resorts/tetnuldi"],
+      ["/journal/hatsvali-cafe-renovation", "/resorts/hatsvali"],
+      ["/journal/hatsvali-family-ski-weekend-january", "/resorts/hatsvali"],
+      ["/journal/hatsvali-skinning-track-mestia", "/resorts/hatsvali"],
+      ["/journal/goderdzi-new-upper-lift-online", "/resorts/goderdzi"],
+      ["/journal/goderdzi-batumi-driver-meetup", "/resorts/goderdzi"],
+      ["/journal/goderdzi-storm-skier-primer", "/resorts/goderdzi"],
+      ["/journal/kazbegi-stepantsminda-winter-service", "/resorts/kazbegi"],
+      ["/journal/kazbegi-winter-day-trip-guide", "/resorts/kazbegi"],
+      ["/journal/kazbegi-ice-climbing-festival", "/resorts/kazbegi"],
+      ["/things-to-do/gudauri/gudauri-paragliding", "/things-to-do/gudauri"],
+      ["/things-to-do/gudauri/gudauri-cozy-corner", "/things-to-do/gudauri"],
+      ["/things-to-do/gudauri/gudauri-black-bar", "/things-to-do/gudauri"],
+      ["/things-to-do/gudauri/gudauri-rent-and-ride", "/things-to-do/gudauri"],
+      ["/things-to-do/bakuriani/bakuriani-tubing-park", "/things-to-do/bakuriani"],
+      ["/things-to-do/bakuriani/bakuriani-ski-school-alpina", "/things-to-do/bakuriani"],
+      ["/things-to-do/kazbegi/kazbegi-freeride-guides", "/things-to-do/kazbegi"],
+      ["/things-to-do/tetnuldi/mestia-cafe-laila", "/things-to-do/hatsvali/mestia-cafe-laila"],
+      ["/events/gudauri-season-opening-2026", "/events"],
+      ["/events/new-year-in-gudauri", "/events"],
+      ["/events/bakuriani-freestyle-cup", "/events"],
+      ["/events/mestia-heliski-week", "/events"],
     ]) {
       for (const prefix of ["", "/ru", "/ka"]) {
-        redirects.push({ source: `${prefix}/journal/${from}`, destination: `${prefix}${to}`, permanent: true });
+        redirects.push({ source: `${prefix}${from}`, destination: `${prefix}${to}`, permanent: true });
       }
     }
     for (const slug of QA_SLUGS) {

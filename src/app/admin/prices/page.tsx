@@ -19,7 +19,7 @@ function currentSeason(): string {
 const FIELDS = [
   ["liftDayVisitorTetri", "დღე, ვიზიტორი", "liftPassDayVisitorGel"],
   ["liftDayTetri", "დღე, რეზიდენტი", "liftPassDayGel"],
-  ["liftWeekTetri", "კვირა", "liftPassWeekGel"],
+  ["liftWeekTetri", "7 დღე, ვიზიტორი", "liftPassWeekGel"],
   ["rentalDayTetri", "ქირავნობა, დღე", "rentalSetDayGel"],
   ["instructorHourTetri", "ინსტრუქტორი, საათი", "instructorHourGel"],
 ] as const;

@@ -12,9 +12,9 @@ import { categoryName } from "@/lib/section-names";
 import type { Locale } from "@/i18n/routing";
 
 const LABELS = {
-  en: { hours: "Hours", phone: "Phone", notes: "Notes", from: "From", ask: "Ask for the price", partner: "Book with the partner", transfer: "Book a transfer" },
-  ru: { hours: "Часы работы", phone: "Телефон", notes: "Полезно знать", from: "От", ask: "Цена по запросу", partner: "Забронировать у партнёра", transfer: "Заказать трансфер" },
-  ka: { hours: "სამუშაო საათები", phone: "ტელეფონი", notes: "დეტალები", from: "ფასი იწყება", ask: "ფასი შეკითხვით", partner: "პარტნიორთან დაჯავშნა", transfer: "ტრანსფერის დაჯავშნა" },
+  en: { hours: "Hours", phone: "Phone", notes: "Notes", from: "From", ask: "Ask for the price", partner: "Book on their website", transfer: "Book a transfer" },
+  ru: { hours: "Часы работы", phone: "Телефон", notes: "Полезно знать", from: "От", ask: "Цена по запросу", partner: "Забронировать на сайте", transfer: "Заказать трансфер" },
+  ka: { hours: "სამუშაო საათები", phone: "ტელეფონი", notes: "დეტალები", from: "ფასი იწყება", ask: "ფასი შეკითხვით", partner: "მათ საიტზე დაჯავშნა", transfer: "ტრანსფერის დაჯავშნა" },
 } as const;
 
 export async function generateStaticParams() {

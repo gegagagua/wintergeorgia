@@ -16,6 +16,12 @@ import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import type { Locale } from "@/i18n/routing";
 
+const META = {
+  en: { title: (n: string) => `Things to do in ${n}`, desc: (n: string) => `Restaurants, bars, ski rental, ski schools and activities in ${n}, with prices and phone numbers.`, none: "No places here yet", noneBody: "We add a place only after checking it. The resort page has the slopes, weather and road." },
+  ru: { title: (n: string) => `Чем заняться: ${n}`, desc: (n: string) => `${n}: рестораны, бары, прокат, школы катания и развлечения с ценами и телефонами.`, none: "Пока ничего не добавлено", noneBody: "Мы добавляем место только после проверки. На странице курорта есть трассы, погода и дорога." },
+  ka: { title: (n: string) => `${n}: რა გავაკეთოთ`, desc: (n: string) => `${n}: რესტორნები, ბარები, გაქირავება, სათხილამურო სკოლები და გართობა ფასებითა და ტელეფონებით.`, none: "აქ ადგილები ჯერ არ არის დამატებული", noneBody: "ადგილს მხოლოდ შემოწმების შემდეგ ვამატებთ. კურორტის გვერდზე ნახავთ ტრასებს, ამინდსა და გზას." },
+} as const;
+
 export function generateStaticParams() {
   return resorts.map((r) => ({ resort: r.slug }));
 }
@@ -32,9 +38,11 @@ export async function generateMetadata({
   return pageMetadata({
     locale: l,
     path: `/things-to-do/${resort}`,
-    title: `Things to do in ${r.name[l]}`,
-    description: `Vetted rental shops, ski schools, restaurants, bars, tubing, paragliding and more at ${r.name[l]}.`,
-    ogTitle: `Things to do in ${r.name[l]}`,
+    title: META[l].title(r.name[l]),
+    description: META[l].desc(r.name[l]),
+    ogTitle: META[l].title(r.name[l]),
+    // Nothing to show a searcher until the first place is added.
+    index: (await getPlaces()).some((p) => p.resort === r.slug),
   });
 }
 
@@ -57,7 +65,8 @@ export default async function ThingsResort({
   const q = str(sp.q) ?? "";
   const qLower = q.trim().toLowerCase();
 
-  let list = (await getPlaces()).filter((p) => p.resort === r.slug);
+  const all = (await getPlaces()).filter((p) => p.resort === r.slug);
+  let list = all;
   if (category !== "all") list = list.filter((p) => p.category === category);
   if (qLower)
     list = list.filter((p) => {
@@ -86,9 +95,15 @@ export default async function ThingsResort({
       ]} />
       <SectionHeader as="h1" title={t("thingsIn", { name: r.name[l] })} action={<LinkButton href="/transfers" variant="cta" size="sm">{t("ctaTitle")}</LinkButton>} />
 
-      <PlacesFilters category={category} q={q} />
+      {all.length > 0 ? <PlacesFilters category={category} q={q} /> : null}
 
-      {list.length === 0 ? (
+      {all.length === 0 ? (
+        <EmptyState
+          title={META[l].none}
+          description={META[l].noneBody}
+          action={<LinkButton href={`/resorts/${r.slug}`} variant="outline" size="sm">{r.name[l]}</LinkButton>}
+        />
+      ) : list.length === 0 ? (
         <EmptyState title={t("noMatches")} description={t("noMatchesBody")} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

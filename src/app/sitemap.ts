@@ -66,12 +66,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     pushForAllLocales(`${base}/${a.slug}`, 0.6, a.updatedAt ?? a.publishedAt, articleImage(a));
   });
   comparisons.forEach((c) => pushForAllLocales(`/compare/${c.slug}`, 0.7));
-  (await getPlaces()).forEach((p) =>
+  const places = await getPlaces();
+  places.forEach((p) =>
     pushForAllLocales(`/things-to-do/${p.resort}/${p.slug}`, 0.5),
   );
 
   // Things-to-do per resort index pages
-  resorts.forEach((r) => pushForAllLocales(`/things-to-do/${r.slug}`, 0.7));
+  // Empty lists are noindex.
+  resorts
+    .filter((r) => places.some((p) => p.resort === r.slug))
+    .forEach((r) => pushForAllLocales(`/things-to-do/${r.slug}`, 0.7));
 
   return entries;
 }

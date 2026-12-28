@@ -1,3 +1,4 @@
+import { hasStartTime } from "@/lib/dates";
 import type { Metadata } from "next";
 import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -83,7 +84,7 @@ export default async function EventsIndex({
               <Link key={e.slug} href={`/events/${e.slug}` as never} className="group">
                 <Card interactive className="h-full">
                   <p className="text-small tabular text-link">
-                    {fmt.dateTime(new Date(e.startsAt), { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tbilisi" })}
+                    {fmt.dateTime(new Date(e.startsAt), { weekday: "short", day: "numeric", month: "long", ...(hasStartTime(e.startsAt) ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: "Asia/Tbilisi" })}
                   </p>
                   <h2 className="mt-1 font-serif text-[24px] leading-[32px] group-hover:text-primary">{e.title[l]}</h2>
                   <p className="mt-2 line-clamp-3 text-small text-ink-muted">{e.body[l]}</p>

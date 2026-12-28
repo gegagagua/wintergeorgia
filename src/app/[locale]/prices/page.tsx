@@ -48,7 +48,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       transferHead: "Transfers from Tbilisi",
       day: "Day, residents",
       visitor: "Day, visitors",
-      week: "Week",
+      week: "7 days, visitors",
       rental: "Rental (day)",
       instructor: "Instructor (hr)",
       resort: "Resort",
@@ -60,7 +60,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       shared: "Shared seat",
       asOf: "as of",
       source: "Source",
-      note: "Resorts can change prices at any time. The date shows when we last checked each row.",
+      note: "Resorts can change prices at any time. The date shows how recent each row is.",
       archive: "Price archive",
       bookRow: "Book",
     },
@@ -71,7 +71,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       transferHead: "Трансферы из Тбилиси",
       day: "День, жители Грузии",
       visitor: "День, гости",
-      week: "Неделя",
+      week: "7 дней, гости",
       rental: "Прокат (день)",
       instructor: "Инструктор (час)",
       resort: "Курорт",
@@ -83,7 +83,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       shared: "Место",
       asOf: "на дату",
       source: "Источник",
-      note: "Курорты могут изменить цены в любой момент. Дата показывает, когда мы проверяли строку в последний раз.",
+      note: "Курорты могут изменить цены в любой момент. Дата показывает, на какой день верна каждая строка.",
       archive: "Архив цен",
       bookRow: "Заказать",
     },
@@ -94,7 +94,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       transferHead: "ტრანსფერები თბილისიდან",
       day: "დღე, რეზიდენტი",
       visitor: "დღე, ვიზიტორი",
-      week: "კვირა",
+      week: "7 დღე, ვიზიტორი",
       rental: "ქირავნობა (დღე)",
       instructor: "ინსტრუქტორი (სთ)",
       resort: "კურორტი",
@@ -106,7 +106,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
       shared: "ადგილი",
       asOf: "მდგომარეობით",
       source: "წყარო",
-      note: "კურორტმა ფასი ნებისმიერ დროს შეიძლება შეცვალოს. თარიღი აჩვენებს, როდის შევამოწმეთ თითოეული სტრიქონი.",
+      note: "კურორტმა ფასი ნებისმიერ დროს შეიძლება შეცვალოს. თარიღი აჩვენებს, რომელი დღის მდგომარეობითაა თითოეული სტრიქონი.",
       archive: "ფასების არქივი",
       bookRow: "დაჯავშნა",
     },
@@ -114,6 +114,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
 
   const current = prices.filter((p) => p.season === CURRENT_SEASON);
   const seasons = [...new Set(prices.map((p) => p.season))].filter((s) => s !== CURRENT_SEASON);
+  const hasInstructor = current.some((p) => p.instructorHourGel);
   const gel = (n: number | undefined) => (n ? `${n} ₾` : "—");
   const tbilisiRoutes = routes.filter((r) => r.fromSlug === "tbilisi" || r.fromSlug === "tbilisi-airport");
 
@@ -143,7 +144,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
               <TH align="right">{label.day}</TH>
               <TH align="right">{label.week}</TH>
               <TH align="right">{label.rental}</TH>
-              <TH align="right">{label.instructor}</TH>
+              {hasInstructor ? <TH align="right">{label.instructor}</TH> : null}
               <TH align="right">{label.asOf}</TH>
             </TR>
           </THead>
@@ -165,7 +166,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
                   <TD align="right">{gel(p.liftPassDayGel)}</TD>
                   <TD align="right">{gel(p.liftPassWeekGel)}</TD>
                   <TD align="right">{gel(p.rentalSetDayGel)}</TD>
-                  <TD align="right">{gel(p.instructorHourGel)}</TD>
+                  {hasInstructor ? <TD align="right">{gel(p.instructorHourGel)}</TD> : null}
                   <TD align="right" className="tabular text-small text-ink-muted">
                     {fmt.dateTime(new Date(p.asOf), { month: "short", day: "numeric", year: "numeric" })}
                   </TD>
