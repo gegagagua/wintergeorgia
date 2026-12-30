@@ -18,11 +18,27 @@
   unicode-range: U+10A0-10FF, U+1C90-1CBF;
 }
 
+/* Russian letters: the Georgian fonts have none. */
+@font-face {
+  font-family: "Noto Sans Cyrillic";
+  src: url("/fonts/noto-sans-cyrillic-v1.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Noto Serif Cyrillic";
+  src: url("/fonts/noto-serif-cyrillic-v1.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
 /* next/font provides the Latin variables on <html>; we point --font-sans /
    --font-serif at them so nothing in design-tokens.css needs to change. */
 :root {
-  --font-sans: "Noto Sans Georgian", var(--font-noto-sans-latin), system-ui, -apple-system, sans-serif;
-  --font-serif: "Noto Serif Georgian", var(--font-noto-serif-latin), Georgia, serif;
+  --font-sans: "Noto Sans Georgian", "Noto Sans Cyrillic", var(--font-noto-sans-latin), system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif Georgian", "Noto Serif Cyrillic", var(--font-noto-serif-latin), Georgia, serif;
 }
 
 @theme inline {
@@ -176,4 +192,65 @@ h1, h2, h3 { overflow-wrap: break-word; }
     repeating-radial-gradient(circle at 30% 60%, transparent 0 22px, rgba(255,255,255,.045) 22px 23px),
     repeating-radial-gradient(circle at 70% 30%, transparent 0 28px, rgba(255,255,255,.04) 28px 29px);
   background-color: var(--gw-glacier);
+}
+
+/* ---------- Depth and motion ---------- */
+
+/* Header over a dark first screen: same components, tokens for a dark ground. */
+.gw-head header,
+.gw-head > div:first-child { transition: background-color 250ms var(--ease), border-color 250ms var(--ease); }
+body:has([data-hero]) .gw-head:not([data-stuck]):not(:has([aria-modal])) {
+  --surface: transparent;
+  --ink: var(--gw-snow);
+  --ink-muted: var(--gw-snow);
+  --line: rgb(255 255 255 / .22);
+  --link: var(--gw-snow);
+  --primary: var(--gw-dawn-soft);
+  --primary-hover: var(--gw-dawn-soft);
+}
+body:has([data-hero]) .gw-head:not([data-stuck]):not(:has([aria-modal])) .bg-night { background-color: transparent; }
+body:has([data-hero]) .gw-head:not([data-stuck]):not(:has([aria-modal])) .text-ice { color: var(--gw-snow); }
+.gw-head header { color: var(--ink); }
+.gw-head option { background: var(--gw-snow); color: var(--gw-night); }
+
+.gw-slider {
+  --gap: var(--space-4);
+  --side: max(var(--space-4), calc((100vw - var(--container-site)) / 2 + var(--space-4)));
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--side);
+  padding: var(--space-3) var(--side) var(--space-5);
+  overscroll-behavior-x: contain;
+}
+@media (min-width: 768px) {
+  .gw-slider { --side: max(var(--space-6), calc((100vw - var(--container-site)) / 2 + var(--space-6))); }
+}
+.gw-slider > li { scroll-snap-align: start; flex: none; perspective: 1100px; }
+
+/* Cards that lean towards the mouse. Layers inside sit at different depths. */
+[data-tilt] {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 450ms var(--ease);
+}
+[data-tilt][data-lean] { transition-duration: 120ms; }
+[data-tilt] [data-near] { transform: translateZ(0); transition: transform 450ms var(--ease); }
+[data-tilt][data-lean] [data-near] { transform: translateZ(38px); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt], [data-tilt][data-lean], [data-tilt][data-lean] [data-near] { transform: none; }
+}
+
+/* Parallax tied to scrolling, done by the browser; without support pictures stay still. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes gw-pan-y { from { transform: scale(1.18) translateY(-7%); } to { transform: scale(1.18) translateY(7%); } }
+    @keyframes gw-pan-x { from { transform: scale(1.22) translateX(-8%); } to { transform: scale(1.22) translateX(8%); } }
+    @keyframes gw-recede { to { transform: scale(.94); } }
+    .gw-pan-y img { animation: gw-pan-y linear both; animation-timeline: view(); }
+    .gw-pan-x img { animation: gw-pan-x linear both; animation-timeline: view(inline); }
+    .gw-stack > *:not(:last-child) > * { animation: gw-recede linear both; animation-timeline: view(); animation-range: exit-crossing 0% exit-crossing 100%; transform-origin: 50% 0; }
+  }
 }

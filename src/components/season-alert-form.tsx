@@ -71,7 +71,7 @@ export function SeasonAlertForm({ resort, tone = "light" }: Props) {
   const dark = tone === "dark";
 
   return (
-    <form onSubmit={submit} className="grid gap-2 sm:flex sm:gap-2">
+    <form onSubmit={submit} className="grid max-w-[520px] gap-2 sm:flex sm:flex-wrap sm:gap-2">
       <Input
         type="email"
         placeholder={t.placeholder}
@@ -80,7 +80,7 @@ export function SeasonAlertForm({ resort, tone = "light" }: Props) {
         required
         className={
           dark
-            ? "min-w-0 flex-1 border-white/20 bg-white/5 text-snow placeholder:text-white/50"
+            ? "min-w-0 flex-1 border-white/20 bg-white/5 text-snow placeholder:text-white/70"
             : "min-w-0 flex-1"
         }
       />
@@ -98,7 +98,7 @@ export function SeasonAlertForm({ resort, tone = "light" }: Props) {
           {result.message}
         </p>
       ) : (
-        <p className={dark ? "text-small text-white/55 sm:basis-full" : "text-small text-ink-muted sm:basis-full"}>
+        <p className={dark ? "text-small text-white/80 sm:basis-full" : "text-small text-ink-muted sm:basis-full"}>
           {t.privacy}
         </p>
       )}

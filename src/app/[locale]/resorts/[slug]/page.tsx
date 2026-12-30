@@ -21,6 +21,7 @@ import { seasonStateFor } from "@/config/season";
 import { SeasonAlertForm } from "@/components/season-alert-form";
 import { resortImages } from "@/lib/images";
 import { ResortVideos } from "@/components/resort-videos";
+import { Relief } from "@/components/relief";
 import { ResortMap } from "@/components/resort-map";
 import { RelatedStrip } from "@/components/related-strip";
 import { relatedForResort } from "@/lib/related";
@@ -129,8 +130,9 @@ export default async function ResortPage({
       />
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-line contour text-snow">
-        <div className="relative site-container py-10 md:py-16">
+      <section data-hero className="relative -mt-[102px] overflow-hidden bg-glacier pt-[102px] text-snow">
+        <Relief view={r.slug} locale={l} />
+        <div className="site-container relative flex flex-col pb-6 pt-6 md:min-h-[max(620px,calc(92svh-102px))] md:pb-8 md:pt-8">
           <Breadcrumb
             tone="dark"
             items={[
@@ -139,12 +141,12 @@ export default async function ResortPage({
               { name: r.name[l] },
             ]}
           />
-          <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
-            <div>
-              <h1 className="mt-2 font-serif text-[40px] leading-[48px] md:text-[60px] md:leading-[64px]">
+          <div className="flex flex-1 flex-col gap-8">
+            <div className="max-w-[560px]">
+              <h1 className="mt-2 font-serif text-[44px] leading-[52px] md:text-[76px] md:leading-[84px] md:[&:lang(ka)]:text-[60px]">
                 {r.name[l]}
               </h1>
-              <p className="mt-6 max-w-[62ch] text-white/85">{r.description[l]}</p>
+              <p className="mt-4 text-white/90">{r.description[l]}</p>
               <div className="mt-6 flex flex-wrap gap-2 text-small">
                 <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1">
                   {t("altitudeRange", { min: r.altMinM, max: r.altMaxM })}
@@ -154,9 +156,11 @@ export default async function ResortPage({
                     {t("slopes", { n: r.slopeKm })}
                   </span>
                 ) : null}
-                <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1">
-                  {t("liftsCount", { n: r.liftsTotal })}
-                </span>
+                {r.liftsTotal > 0 ? (
+                  <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1">
+                    {t("liftsCount", { n: r.liftsTotal })}
+                  </span>
+                ) : null}
                 {r.seasonFrom ? (
                   <span className="rounded-pill border border-white/20 bg-white/5 px-3 py-1 tabular">
                     {fmt.dateTime(new Date(r.seasonFrom), { month: "short", day: "numeric" })} –{" "}
@@ -166,12 +170,12 @@ export default async function ResortPage({
               </div>
             </div>
 
-            <aside className="rounded-lg border border-white/10 bg-glacier/60 p-5">
+            <aside className="mt-[200px] rounded-lg bg-night/95 p-5 md:mt-auto">
               <p className="text-small text-white/70">
                 {season.state === "open" ? t("liveAt", { name: r.name[l] }) : season.state === "preseason" ? t("preseason") : t("seasonClosed")}
               </p>
               {season.state === "open" ? (
-                <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-6">
                   {weather ? (
                     <>
                       <Stat label={t("temperature")} value={`${weather.tempC > 0 ? "+" : ""}${weather.tempC}°C`} />
@@ -186,7 +190,7 @@ export default async function ResortPage({
                       <Stat label={t("liftsHeading")} value={`${snow.liftsOpen}/${snow.liftsTotal}`} />
                     </>
                   ) : (
-                    <p className="col-span-2 text-small text-white/70">{t("notMeasuredYet")}</p>
+                    <p className="col-span-2 text-small text-white/80 md:col-span-4">{t("notMeasuredYet")}</p>
                   )}
                 </div>
               ) : season.state === "preseason" ? (
@@ -212,10 +216,10 @@ export default async function ResortPage({
                 <p className="mt-3 text-small text-white/70">{t("backNextWinter")}</p>
               )}
               <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-                <LinkButton href="/transfers" variant="cta" size="sm" className="flex-1">
+                <LinkButton href="/transfers" variant="cta" size="sm">
                   {t("bookTransfer")}
                 </LinkButton>
-                <LinkButton href="/snow-report" variant="outline" size="sm" tone="dark" className="flex-1">
+                <LinkButton href="/snow-report" variant="outline" size="sm" tone="dark">
                   {t("fullReport")}
                 </LinkButton>
               </div>
@@ -225,7 +229,7 @@ export default async function ResortPage({
       </section>
 
       <div className="site-container pt-10">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-glacier md:aspect-[21/9]">
+        <div className="gw-pan-y relative aspect-[4/3] overflow-hidden rounded-md bg-glacier md:aspect-[21/9]">
           <Photo
             src={resortImages[r.slug].src}
             alt={resortImages[r.slug].alt}

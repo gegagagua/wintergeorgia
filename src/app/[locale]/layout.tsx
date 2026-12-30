@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Analytics } from "@/components/analytics";
 import { AttributionCapture } from "@/components/attribution-capture";
 import { PageViewBeacon } from "@/components/page-view-beacon";
+import { HeaderScroll } from "@/components/header-scroll";
 import { SoftNavigation } from "@/components/soft-navigation";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -14,7 +15,7 @@ import { organizationLd, webSiteLd, localBusinessLd } from "@/lib/jsonld";
 import { company } from "@/config/company";
 import { getContacts } from "@/lib/content";
 import { aggregateRating } from "@/config/reviews";
-import { georgianFonts, sans, serif } from "@/lib/fonts";
+import { georgianFonts, cyrillicFonts, sans, serif } from "@/lib/fonts";
 import { pagePhoto } from "@/lib/images";
 import { OG_LOCALE } from "@/lib/metadata";
 import { siteUrl } from "@/lib/site";
@@ -102,11 +103,9 @@ export default async function LocaleLayout({
       className={`${sans.variable} ${serif.variable}`}
     >
       <head>
-        {typedLocale === "ka"
-          ? georgianFonts.map((href) => (
-              <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
-            ))
-          : null}
+        {(typedLocale === "ka" ? georgianFonts : typedLocale === "ru" ? cyrillicFonts : []).map((href) => (
+          <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
@@ -149,6 +148,7 @@ export default async function LocaleLayout({
             <AttributionCapture />
             <PageViewBeacon />
             <SoftNavigation />
+            <HeaderScroll />
         </NextIntlClientProvider>
       </body>
     </html>

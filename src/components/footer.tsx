@@ -68,7 +68,7 @@ export async function Footer() {
 
       <div className="border-t border-white/10">
         <div className="site-container flex flex-col items-start justify-between gap-2 py-5 text-small text-white/70 md:flex-row md:items-center">
-          <span>© {year} georgiawinter. {t("rights")}</span>
+          <span>© {year} georgiawinter. {t("rights")} {t("relief")}</span>
           <LanguageLinks label={tl("switch")} />
         </div>
       </div>

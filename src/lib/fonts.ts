@@ -23,4 +23,7 @@ export const serif = localFont({
   variable: "--font-noto-serif-latin",
 });
 
+/** Russian pages need these for every word. From the Noto Sans and Noto Serif families, same licence. */
+export const cyrillicFonts = ["/fonts/noto-sans-cyrillic-v1.woff2", "/fonts/noto-serif-cyrillic-v1.woff2"];
+
 export const georgianFonts = ["/fonts/noto-sans-georgian-v1.woff2", "/fonts/noto-serif-georgian-v1.woff2"];

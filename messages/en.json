@@ -40,7 +40,27 @@
     "bulletinTitle": "One email each Friday. Snow, roads, and what is on this weekend.",
     "bulletinPrivacy": "No cookies. No cross-tracking. Unsubscribe any time.",
     "metaTitle": "Transfers to Gudauri, Bakuriani and Kazbegi — georgiawinter",
-    "metaDescription": "Fixed-price transfers from Tbilisi and the airports to Gudauri, Bakuriani, Kazbegi and Mestia. Book online, with a full refund if the road closes."
+    "metaDescription": "Fixed-price transfers from Tbilisi and the airports to Gudauri, Bakuriani, Kazbegi and Mestia. Book online, with a full refund if the road closes.",
+    "pickResort": "Choose a resort",
+    "prev": "Previous",
+    "next": "Next",
+    "pause": "Stop changing resorts",
+    "play": "Show resorts in turn",
+    "tabWeather": "{m} m, {t}°C",
+    "tabHeight": "{m} m",
+    "allResorts": "All resorts",
+    "allEvents": "All events",
+    "allNews": "All news",
+    "roadTitle": "The road from Mleta to Kazbegi",
+    "roadHeight": "Height of the road",
+    "metre": "m",
+    "aboutResort": "About the resort",
+    "stop1Title": "Mleta",
+    "stop1Body": "The valley ends here. The road turns uphill and climbs to Gudauri in switchbacks.",
+    "stop2Body": "Slopes from {min} to {max} m and {n} lifts. The driver takes you to your hotel.",
+    "stop3Body": "The highest point of the road. In heavy snow it can close. If that stops your trip, you get all your money back.",
+    "stop4Title": "Stepantsminda",
+    "stop4Body": "The main town of Kazbegi, right below Mount Kazbek."
   },
   "howItWorks": {
     "title": "From booking to the base station",
@@ -174,7 +194,8 @@
     "webcams": "Webcams",
     "prices": "Prices",
     "rights": "All rights reserved.",
-    "tagline": "Transfers and live conditions for Georgia's ski season."
+    "tagline": "Transfers and live conditions for Georgia's ski season.",
+    "relief": "Relief data: AWS Terrain Tiles (SRTM, EU-DEM)"
   },
   "theme": {
     "toggle": "Toggle theme",

@@ -13,7 +13,7 @@ export async function Header() {
   const t = await getTranslations("nav");
   const locale = (await getLocale()) as Locale;
   return (
-    <div className="sticky top-0 z-40">
+    <div className="gw-head sticky top-0 z-40">
       <ConditionsBar locale={locale} />
       <header
         className="border-b border-line bg-surface"

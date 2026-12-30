@@ -9,7 +9,7 @@ The visual language comes from the real language of winter mountains — avalanc
 slope difficulty markings, road status boards, topographic contour lines. The site reads as a
 **live status board**, not a travel brochure.
 
-Deliberately avoided: cream/terracotta editorial look, hero photo with a headline on top,
+Deliberately avoided: cream/terracotta editorial look, stock hero photo with a headline on top,
 identical rounded cards with soft grey shadows, all-caps eyebrow labels, gradient washes.
 
 ## Three principles
@@ -18,8 +18,8 @@ identical rounded cards with soft grey shadows, all-caps eyebrow labels, gradien
    That is the reason people come back every morning.
 2. **Cold and light.** A cold dark base with a single warm accent — mountain dawn light.
    No second accent color.
-3. **One motion.** One orchestrated animation: the status board figures rise on page load.
-   Everything else is a 150–200ms response to a user action.
+3. **The mountain moves.** Depth and motion belong to the relief: the real terrain in 3D, a road
+   that draws itself, a camera that follows the scroll. Interface controls stay at 150–200ms.
 
 ## Logo
 
@@ -75,8 +75,18 @@ Georgian body text: line-height 1.65, max line length 70 characters.
 
 ## Motion
 
-One orchestrated moment: status board values fade and rise 8px, staggered 130ms, on load.
-Everything else 150–200ms. Respect `prefers-reduced-motion` — this is not optional.
+Changed at the owner's request on 31 December 2026 (before: one animation per page).
+
+- **Relief** (`components/relief.tsx`): real terrain on the home, resort and route pages. It moves with
+  the mouse and the scroll. Moving between regions turns one range into the next.
+- **Road scene** (`components/road-journey.tsx`): the camera follows the road from Mleta to Stepantsminda.
+- **Sliders** (`components/slider.tsx`): sideways rows with arrows and swipe; photo cards lean in 3D.
+- **Parallax**: photos shift inside their frame while scrolling, in CSS only.
+- **Status board**: values fade and rise 8px, staggered 130ms, on load.
+
+Anything that moves by itself for more than five seconds has a pause button. With
+`prefers-reduced-motion` or data saving the relief is a still picture. Text over the relief sits on
+mist or on a dark panel, never straight on bright snow.
 
 ## Accessibility
 

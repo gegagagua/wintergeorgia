@@ -16,6 +16,7 @@ import { getRoads } from "@/lib/conditions";
 import { RESTRICTION_KEY } from "@/lib/restrictions";
 import { resorts } from "@/content/resorts";
 import { getResort } from "@/lib/content";
+import { Relief } from "@/components/relief";
 import { ResortMap } from "@/components/resort-map";
 import { driversForRoute } from "@/content/drivers";
 import { Link } from "@/i18n/navigation";
@@ -103,29 +104,36 @@ export default async function RoutePage({
         }}
       />
 
-      <section className="relative overflow-hidden border-b border-line contour text-snow">
-        <div className="relative site-container py-10 md:py-14">
+      <section data-hero className="relative -mt-[102px] overflow-hidden bg-glacier pt-[102px] text-snow">
+        {r.toResort ? (
+          <Relief view={r.toResort} locale={l} />
+        ) : routeImages[r.slug] ? (
+          <div className="gw-pan-y absolute inset-0 opacity-30">
+            <Photo src={routeImages[r.slug].src} alt="" fill priority quality={60} sizes="100vw" className="object-cover" />
+          </div>
+        ) : null}
+        <div className="site-container relative flex flex-col gap-6 pb-6 pt-6 md:min-h-[600px] md:pb-8 md:pt-8">
           <Breadcrumb tone="dark" items={[
             { name: "Home", path: "/" },
             { name: "Transfers", path: "/transfers" },
             { name: `${r.from[l]} → ${r.to[l]}` },
           ]} />
-          <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
-            <div>
-              <h1 className="font-serif text-[34px] leading-[42px] md:text-[48px] md:leading-[56px] md:[&:lang(ka)]:text-[38px]">
-                {r.from[l]} → {r.to[l]}
-              </h1>
-              <p className="mt-4 max-w-2xl text-white/85">{r.description[l]}</p>
-            </div>
-            <aside>
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/15 bg-white/15 [&>div]:bg-glacier [&>div]:p-4">
+          <div className="max-w-[560px]">
+            <h1 className="font-serif text-[36px] leading-[44px] md:text-[56px] md:leading-[64px] md:[&:lang(ka)]:text-[44px] md:[&:lang(ka)]:leading-[56px]">
+              {r.from[l]} → {r.to[l]}
+            </h1>
+            <p className="mt-4 text-white/90">{r.description[l]}</p>
+          </div>
+          <div className="mt-[180px] rounded-lg bg-night/95 p-5 md:mt-auto">
+            <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+              <dl className="grid grid-cols-2 gap-x-7 gap-y-4 md:flex">
                 <div className="col-span-2">
-                  <dt className="text-small text-white/75">{t("price")}</dt>
+                  <dt className="text-small text-white/80">{t("price")}</dt>
                   <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                     {fromPrice ? (
                       <>
                         <Price gel={fromPrice.priceGel} size="lg" />
-                        <span className="text-small text-white/85">
+                        <span className="text-small text-white/90">
                           {fromPrice.perSeat ? t("perSeat") : t("perVehicleUpTo", { n: fromPrice.maxPax })}
                         </span>
                       </>
@@ -133,18 +141,21 @@ export default async function RoutePage({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-small text-white/75">{t("distanceLabel")}</dt>
+                  <dt className="text-small text-white/80">{t("distanceLabel")}</dt>
                   <dd className="tabular mt-1 font-serif text-[22px] leading-[30px]">{t("distance", { km: r.distanceKm })}</dd>
                 </div>
                 <div>
-                  <dt className="text-small text-white/75">{t("timeLabel")}</dt>
+                  <dt className="text-small text-white/80">{t("timeLabel")}</dt>
                   <dd className="tabular mt-1 font-serif text-[22px] leading-[30px]">{t("hours", { h: r.durationMin / 60 })}</dd>
                 </div>
               </dl>
-              <p className="mt-3 text-small text-white/85">
-                {t("fixed")}{r.requires4x4 ? ` ${t("winter4x4")}` : ""}{r.isScheduled ? ` ${t("shuttle")}.` : ""}
-              </p>
-            </aside>
+              <a href="#book" className="inline-flex min-h-[48px] items-center justify-center rounded-md bg-accent px-5 text-[15px] font-semibold leading-[20px] text-night transition-colors duration-150 hover:bg-dawn-soft">
+                {t("book")}
+              </a>
+            </div>
+            <p className="mt-3 text-small text-white/85">
+              {t("fixed")}{r.requires4x4 ? ` ${t("winter4x4")}` : ""}{r.isScheduled ? ` ${t("shuttle")}.` : ""}
+            </p>
           </div>
         </div>
       </section>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { AlertBanner } from "@/components/ui/alert-banner";
+import { Relief } from "@/components/relief";
 import { RouteBoard } from "@/components/route-board";
 import { getRoutes } from "@/lib/catalog";
 import { getRoads } from "@/lib/conditions";
@@ -42,11 +43,12 @@ export default async function TransfersIndex({ params }: { params: Promise<{ loc
         }}
       />
 
-      <section className="border-b border-line contour text-snow">
-        <div className="site-container py-10 md:py-14">
+      <section data-hero className="relative -mt-[102px] overflow-hidden bg-glacier pt-[102px] text-snow">
+        <Relief view="gudauri" locale={l} />
+        <div className="site-container relative pb-[240px] pt-6 md:min-h-[480px] md:pb-10 md:pt-10">
           <Breadcrumb tone="dark" items={[{ name: "Home", path: "/" }, { name: "Transfers" }]} />
-          <h1 className="max-w-3xl font-serif text-[34px] leading-[42px] md:text-[52px] md:leading-[60px] md:[&:lang(ka)]:text-[42px]">{tr("allTitle")}</h1>
-          <p className="mt-5 max-w-2xl text-white/85">{tr("allBody", { n: routes.length })}</p>
+          <h1 className="max-w-[560px] font-serif text-[34px] leading-[42px] md:text-[52px] md:leading-[60px] md:[&:lang(ka)]:text-[42px]">{tr("allTitle")}</h1>
+          <p className="mt-5 max-w-[480px] text-white/90">{tr("allBody", { n: routes.length })}</p>
         </div>
       </section>
 
