@@ -3,23 +3,27 @@ import { regionName } from "@/lib/section-names";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Price } from "@/components/ui/price";
 import { LinkButton } from "@/components/ui/button";
-import { getEvents } from "@/lib/content";
+import { getEvents, getUpcomingEvents } from "@/lib/content";
 import { findResort } from "@/content/resorts";
 import { getRoute } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, eventLd } from "@/lib/jsonld";
-import { routeFromPrice, sortedVehicleClasses } from "@/lib/route-pricing";
+import { sortedVehicleClasses } from "@/lib/route-pricing";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { resortImages } from "@/lib/images";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
+import { Photo } from "@/components/photo";
+import { Slider } from "@/components/slider";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 const LABELS = {
-  en: { ticket: "Ticket", ask: "See the organiser's page for details", open: "Open the organiser's page", calendar: "Add to calendar (.ics)", way: "Getting there", book: "Book this transfer", any: "Book a transfer", to: "Transfer to", from: "From", km: "km", h: "h", seat: "/seat", car: "/vehicle", cls: "Car", pax: "Passengers", price: "Price", go: "Continue to booking" },
-  ru: { ticket: "Билет", ask: "Подробности на странице организатора", open: "Страница организатора", calendar: "Добавить в календарь (.ics)", way: "Как добраться", book: "Заказать трансфер", any: "Заказать трансфер", to: "Трансфер:", from: "От", km: "км", h: "ч", seat: "/место", car: "/машина", cls: "Машина", pax: "Пассажиры", price: "Цена", go: "Перейти к бронированию" },
-  ka: { ticket: "ბილეთი", ask: "დეტალები ორგანიზატორის გვერდზეა", open: "ორგანიზატორის გვერდი", calendar: "კალენდარში დამატება (.ics)", way: "როგორ მივიდეთ", book: "ტრანსფერის დაჯავშნა", any: "ტრანსფერის დაჯავშნა", to: "ტრანსფერი:", from: "ფასი იწყება", km: "კმ", h: "სთ", seat: "/ადგილი", car: "/მანქანა", cls: "მანქანა", pax: "მგზავრები", price: "ფასი", go: "დაჯავშნაზე გადასვლა" },
+  en: { ticket: "Ticket", ask: "See the organiser's page for details", open: "Open the organiser's page", calendar: "Add to calendar (.ics)", book: "Book this transfer", any: "Book a transfer", km: "km", h: "h", seat: "/seat", car: "/vehicle", cls: "Car", pax: "Passengers", price: "Price", },
+  ru: { ticket: "Билет", ask: "Подробности на странице организатора", open: "Страница организатора", calendar: "Добавить в календарь (.ics)", book: "Заказать трансфер", any: "Заказать трансфер", km: "км", h: "ч", seat: "/место", car: "/машина", cls: "Машина", pax: "Пассажиры", price: "Цена", },
+  ka: { ticket: "ბილეთი", ask: "დეტალები ორგანიზატორის გვერდზეა", open: "ორგანიზატორის გვერდი", calendar: "კალენდარში დამატება (.ics)", book: "ტრანსფერის დაჯავშნა", any: "ტრანსფერის დაჯავშნა", km: "კმ", h: "სთ", seat: "/ადგილი", car: "/მანქანა", cls: "მანქანა", pax: "მგზავრები", price: "ფასი", },
 } as const;
 
 export async function generateStaticParams() {
@@ -60,6 +64,10 @@ export default async function EventPage({
   const r = findResort(e.resort);
   const transferRoute = e.transferRoute ? await getRoute(e.transferRoute) : undefined;
 
+  const t = await getTranslations("pages");
+  const th = await getTranslations("home");
+  const others = (await getUpcomingEvents()).filter((x) => x.slug !== e.slug).slice(0, 8);
+
   return (
     <>
       <script
@@ -87,28 +95,31 @@ export default async function EventPage({
           ]),
         }}
       />
-      <div className="site-container py-10 md:py-14">
-        <Breadcrumb items={[
-          { name: "Home", path: "/" },
-          { name: "Events", path: "/events" },
-          { name: e.title[l] },
-        ]} />
-
-        <div className="grid gap-8 md:grid-cols-[1.5fr_1fr]">
-          <div>
-            <p className="text-small tabular text-link">
+      <PageHero
+        view={e.resort}
+        locale={l}
+        size="detail"
+        crumbs={[{ name: "Home", path: "/" }, { name: "Events", path: "/events" }, { name: e.title[l] }]}
+        lead={
+          <span className="tabular">
               {fmt.dateTime(new Date(e.startsAt), { weekday: "long", day: "numeric", month: "long", year: "numeric", ...(hasStartTime(e.startsAt) ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: "Asia/Tbilisi" })}
               {e.endsAt ? ` – ${fmt.dateTime(new Date(e.endsAt), hasStartTime(e.startsAt) ? { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tbilisi" } : { day: "numeric", month: "long", timeZone: "Asia/Tbilisi" })}` : ""}
-            </p>
-            <h1 className="mt-1 font-serif text-[40px] leading-[48px] md:text-[52px] md:leading-[60px]">{e.title[l]}</h1>
-            <p className="mt-4 text-ink">{e.body[l]}</p>
-            {r ? (
-              <p className="mt-4 text-small text-ink-muted">{r.name[l]} · {regionName(r.region, l)}</p>
-            ) : null}
-          </div>
+          </span>
+        }
+        title={e.title[l]}
+      >
+        {r ? <p>{r.name[l]}, {regionName(r.region, l)}</p> : null}
+      </PageHero>
 
-          <aside className="space-y-4">
-            <div className="rounded-lg border border-line bg-surface-raised p-5">
+      <div className="site-container grid items-start gap-8 py-10 md:py-12 lg:grid-cols-[1fr_360px]">
+        <div>
+          <p className="max-w-[680px] text-[18px] leading-[1.65] text-ink">{e.body[l]}</p>
+          <div className="gw-pan-y relative mt-8 aspect-[4/3] overflow-hidden rounded-lg bg-glacier md:aspect-[2/1]">
+            <Photo src={resortImages[e.resort].src} alt={resortImages[e.resort].alt} fill quality={60} sizes="(max-width: 1024px) 110vw, 900px" className="object-cover" />
+          </div>
+        </div>
+          <aside className="space-y-4 lg:sticky lg:top-[96px]">
+            <div className="rounded-lg border border-line bg-surface p-5">
               <p className="text-small text-ink-muted">{label.ticket}</p>
               {e.ticketPriceGel ? <div className="mt-1"><Price gel={e.ticketPriceGel} size="lg" /></div> : <p className="mt-1 text-ink">{label.ask}</p>}
               {e.ticketUrl ? (
@@ -121,50 +132,23 @@ export default async function EventPage({
               </a>
             </div>
 
-            {transferRoute ? (
-              <div className="rounded-lg border border-line bg-surface p-5">
-                <p className="text-small text-ink-muted">{label.way}</p>
-                <p className="mt-1 text-ink">{transferRoute.from[l]} → {transferRoute.to[l]}</p>
-                <p className="mt-2 text-small text-ink-muted">
-                  {transferRoute.distanceKm} {label.km} · ~{Math.round(transferRoute.durationMin / 15) * 15 / 60} {label.h}
-                </p>
-                <div className="mt-4">
-                  <LinkButton href={`/transfers/${transferRoute.slug}`} variant="cta" className="w-full justify-center">
-                    {label.book}
-                  </LinkButton>
-                </div>
-              </div>
-            ) : (
-              <LinkButton href="/transfers" variant="cta" className="w-full justify-center">{label.any}</LinkButton>
-            )}
+            {transferRoute ? null : <LinkButton href="/transfers" variant="cta" className="w-full justify-center">{label.any}</LinkButton>}
           </aside>
-        </div>
+      </div>
 
-        {transferRoute ? (() => {
-          const from = routeFromPrice(transferRoute);
-          const ordered = sortedVehicleClasses(transferRoute);
-          return (
-            <section className="mt-12 rounded-lg border border-line bg-surface-raised p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <div>
-                  <p className="text-small text-ink-muted">{label.to} {r?.name[l] ?? e.resort}</p>
-                  <h2 className="mt-1 font-serif text-[24px] leading-[32px]">
-                    {transferRoute.from[l]} → {transferRoute.to[l]}
-                  </h2>
-                </div>
-                {from ? (
-                  <div className="text-right">
-                    <p className="text-small text-ink-muted">{label.from}</p>
-                    <p className="font-serif text-[28px] leading-[32px] tabular text-ink">
-                      {from.priceGel} ₾
-                      <span className="ml-1 text-small font-sans text-ink-muted">
-                        {from.perSeat ? label.seat : label.car}
-                      </span>
-                    </p>
-                  </div>
-                ) : null}
+      {transferRoute ? (
+        <section className="border-t border-line bg-surface-raised py-12">
+          <div className="site-container grid items-start gap-6 lg:grid-cols-[1fr_1.3fr] lg:gap-10">
+            <div>
+              <h2 className="font-serif text-[28px] leading-[36px] md:text-[36px] md:leading-[46px]">{transferRoute.from[l]} → {transferRoute.to[l]}</h2>
+              <p className="tabular mt-3 text-ink-muted">
+                {transferRoute.distanceKm} {label.km}, ~{(Math.round(transferRoute.durationMin / 15) * 15) / 60} {label.h}
+              </p>
+              <div className="mt-6">
+                <LinkButton href={`/transfers/${transferRoute.slug}`} variant="cta" arrow>{label.book}</LinkButton>
               </div>
-              <div className="mt-5 overflow-hidden rounded-md border border-line bg-surface">
+            </div>
+            <div className="overflow-hidden rounded-lg border border-line bg-surface">
                 <Table>
                   <THead>
                     <TR>
@@ -174,7 +158,7 @@ export default async function EventPage({
                     </TR>
                   </THead>
                   <tbody>
-                    {ordered.map(([vc, meta]) => (
+                    {sortedVehicleClasses(transferRoute).map(([vc, meta]) => (
                       <TR key={vc}>
                         <TD>{tv(vc)}</TD>
                         <TD align="right">{meta.maxPax}</TD>
@@ -185,16 +169,29 @@ export default async function EventPage({
                     ))}
                   </tbody>
                 </Table>
-              </div>
-              <div className="mt-5">
-                <LinkButton href={`/transfers/${transferRoute.slug}`} variant="cta">
-                  {label.go}
-                </LinkButton>
-              </div>
-            </section>
-          );
-        })() : null}
-      </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {others.length > 0 ? (
+        <section className="overflow-hidden border-t border-line py-12">
+          <Slider title={t("moreEvents")} labels={{ prev: th("prev"), next: th("next") }}>
+            {others.map((x) => (
+              <li key={x.slug} className="w-[78vw] max-w-[340px]">
+                <Link href={`/events/${x.slug}` as never} data-tilt className="group flex h-full min-h-[220px] flex-col rounded-lg border border-line bg-surface p-5 transition-colors duration-150 hover:border-primary">
+                  <span data-near className="flex items-end gap-3">
+                    <span className="tabular font-serif text-[56px] font-semibold leading-[56px]">{fmt.dateTime(new Date(x.startsAt), { day: "numeric", timeZone: "Asia/Tbilisi" })}</span>
+                    <span className="pb-1">{fmt.dateTime(new Date(x.startsAt), { month: "long", timeZone: "Asia/Tbilisi" })}</span>
+                  </span>
+                  <span className="mt-auto block pt-5 font-serif text-[20px] font-semibold leading-[28px] group-hover:text-primary">{x.title[l]}</span>
+                </Link>
+              </li>
+            ))}
+          </Slider>
+        </section>
+      ) : null}
+      {transferRoute ? null : <NextStep />}
     </>
   );
 }

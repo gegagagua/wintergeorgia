@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale, getFormatter } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
+import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { LinkButton } from "@/components/ui/button";
 import { getPrices } from "@/lib/content";
 import { findResort } from "@/content/resorts";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateStaticParams() {
@@ -44,7 +44,7 @@ export default async function PriceArchive({
   const { locale, year } = await params;
   const l = locale as Locale;
   setRequestLocale(l);
-  const fmt = await getFormatter();
+  const [fmt, t] = await Promise.all([getFormatter(), getTranslations("pages")]);
 
   const season = seasonFromParam(year);
   const rows = (await getPrices()).filter((p) => p.season === season);
@@ -52,7 +52,7 @@ export default async function PriceArchive({
   if (rows.length === 0) notFound();
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -65,15 +65,8 @@ export default async function PriceArchive({
           ),
         }}
       />
-      <Breadcrumb
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Prices", path: "/prices" },
-          { name: season },
-        ]}
-      />
-      <SectionHeader kicker="Archive" title={`Prices for the ${season} season`} />
-
+      <PageHero view="tetnuldi" locale={l} crumbs={[ { name: "Home", path: "/" }, { name: "Prices", path: "/prices" }, { name: season }, ]} title={t("archiveTitle", { season })} />
+      <div className="site-container py-10 md:py-12">
       <Table>
         <THead>
           <TR>
@@ -107,9 +100,11 @@ export default async function PriceArchive({
 
       <div className="mt-8">
         <LinkButton href="/prices" variant="outline" size="sm">
-          Back to current prices →
+          {t("archiveCurrent")}
         </LinkButton>
       </div>
-    </div>
+      </div>
+      <NextStep />
+    </>
   );
 }

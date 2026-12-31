@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
-import { Card } from "@/components/ui/card";
 import { comparisons } from "@/content/comparisons";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
+import { Photo } from "@/components/photo";
+import { TiltGrid } from "@/components/tilt-grid";
+import { resortImages } from "@/lib/images";
 import type { Locale } from "@/i18n/routing";
 
 const PAGE = {
@@ -46,27 +48,40 @@ export default async function CompareIndex({ params }: { params: Promise<{ local
   const tp = await getTranslations("pages");
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbLd(l, [{ name: "Home", path: "/" }, { name: t.label, path: "/compare" }])),
         }}
       />
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: t.label }]} />
-      <SectionHeader as="h1" title={t.title} />
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {comparisons.map((c) => (
-          <Link key={c.slug} href={`/compare/${c.slug}` as never} className="group">
-            <Card interactive className="h-full">
-              <p className="text-small text-ink-muted">{tp(c.topic === "resort-vs" ? "resortVs" : c.topic === "best-for" ? "bestFor" : "when")}</p>
-              <h2 className="mt-1 font-serif text-[22px] leading-[28px] group-hover:text-primary">{c.title[l]}</h2>
-              <p className="mt-2 line-clamp-3 text-small text-ink-muted">{c.intro[l]}</p>
-            </Card>
-          </Link>
-        ))}
+      <PageHero view="goderdzi" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: t.label }]} title={t.title} />
+      <div className="site-container py-10 md:py-12">
+      <TiltGrid className="gap-4 md:grid-cols-2">
+          {comparisons.map((c) => {
+            const pair = [...new Set(c.columns.flatMap((x) => (x.resort ? [x.resort] : [])))].slice(0, 2);
+            return (
+              <li key={c.slug}>
+                <Link href={`/compare/${c.slug}` as never} data-tilt className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 hover:border-primary">
+                  <span className="flex h-[220px] gap-1 bg-surface">
+                      {(pair.length > 0 ? pair.map((slug) => resortImages[slug].src) : ["/terrain/hatsvali-d.webp"]).map((src) => (
+                        <span key={src} className="gw-pan-y relative block flex-1 overflow-hidden bg-glacier">
+                          <Photo src={src} alt="" fill quality={60} sizes="(max-width: 768px) 110vw, 760px" className="object-cover" />
+                        </span>
+                      ))}
+                    </span>
+                  <span className="block p-5">
+                    <span className="block text-small text-ink-muted">{tp(c.topic === "resort-vs" ? "resortVs" : c.topic === "best-for" ? "bestFor" : "when")}</span>
+                    <span className="mt-1 block font-serif text-[22px] font-semibold leading-[30px] group-hover:text-primary">{c.title[l]}</span>
+                    <span className="mt-2 line-clamp-3 text-small text-ink-muted">{c.intro[l]}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </TiltGrid>
       </div>
-    </div>
+      <NextStep />
+    </>
   );
 }

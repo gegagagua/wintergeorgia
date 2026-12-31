@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
-import { LinkButton } from "@/components/ui/button";
-import { AlertBanner } from "@/components/ui/alert-banner";
 import { Link } from "@/i18n/navigation";
 import { getPrices } from "@/lib/content";
 import { findResort } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateMetadata({
@@ -38,7 +36,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
   const prices = await getPrices();
   const CURRENT_SEASON = prices[0]!.season;
   const fmt = await getFormatter();
-  const [t, tr] = await Promise.all([getTranslations("pages"), getTranslations("route")]);
+  const tr = await getTranslations("route");
 
   const label = {
     en: {
@@ -119,7 +117,7 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
   const tbilisiRoutes = routes.filter((r) => r.fromSlug === "tbilisi" || r.fromSlug === "tbilisi-airport");
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -129,12 +127,12 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
           ])),
         }}
       />
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <SectionHeader as="h1" title={label.title} />
+      <PageHero view="tetnuldi" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: label.crumb }]} title={label.title}>
+        <p>{label.note}</p>
+      </PageHero>
+      <div className="site-container py-10 md:py-12">
 
-      <AlertBanner tone="info" title={label.note} />
-
-      <div className="mt-8">
+      <div>
         <h2 className="mb-4 font-serif text-[28px] leading-[36px]">{label.liftHead}</h2>
         <Table>
           <THead>
@@ -232,15 +230,8 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
         </div>
       ) : null}
 
-      <div className="mt-10 rounded-lg border border-line bg-surface-raised p-6">
-        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-          <div>
-            <h2 className="font-serif text-[20px] leading-[28px]">{t("ctaTitle")}</h2>
-            <p className="mt-1 text-small text-ink-muted">{t("ctaBody")}</p>
-          </div>
-          <LinkButton href="/transfers" variant="cta">{t("ctaTitle")}</LinkButton>
-        </div>
       </div>
-    </div>
+      <NextStep />
+    </>
   );
 }

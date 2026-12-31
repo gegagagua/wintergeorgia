@@ -24,6 +24,8 @@ const QA_SLUGS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Title and description always in <head>: Next otherwise streams them into <body> on filtered lists.
+  htmlLimitedBots: /.*/,
   reactStrictMode: true,
   poweredByHeader: false,
   images: {

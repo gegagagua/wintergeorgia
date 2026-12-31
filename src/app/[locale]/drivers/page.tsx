@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { Photo } from "@/components/photo";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LinkButton } from "@/components/ui/button";
 import { drivers } from "@/content/drivers";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateMetadata({
@@ -82,7 +82,7 @@ export default async function DriversPage({
   }[l];
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -94,9 +94,8 @@ export default async function DriversPage({
           ),
         }}
       />
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <SectionHeader kicker={label.kicker} title={label.title} />
-
+      <PageHero view="gudauri" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: label.crumb }]} title={label.title} />
+      <div className="site-container py-10 md:py-12">
       {list.length === 0 ? (
         <EmptyState
           title={label.empty}
@@ -143,6 +142,8 @@ export default async function DriversPage({
           ))}
         </div>
       )}
-    </div>
+      </div>
+      <NextStep />
+    </>
   );
 }

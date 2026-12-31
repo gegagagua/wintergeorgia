@@ -2,10 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { StatusPill } from "@/components/ui/status-pill";
-import { LinkButton } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { articles } from "@/content/articles";
 import { getArticles } from "@/lib/news";
@@ -17,7 +13,11 @@ import { relatedForArticle } from "@/lib/related";
 import { categoryName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { videoObjectLd, breadcrumbLd, newsArticleLd, faqLd } from "@/lib/jsonld";
-import { articleImage } from "@/lib/images";
+import { articleImage, distinctCovers } from "@/lib/images";
+import { PageHero } from "@/components/page-hero";
+import { Photo } from "@/components/photo";
+import { Slider } from "@/components/slider";
+import { TripCard } from "@/components/trip-card";
 import type { Locale } from "@/i18n/routing";
 import type { Article } from "@/content/types";
 
@@ -58,7 +58,7 @@ export default async function ArticlePage({
   const l = locale as Locale;
   setRequestLocale(l);
   const fmt = await getFormatter();
-  const [tc, tr] = await Promise.all([getTranslations("conditions"), getTranslations("pages")]);
+  const [th, tr] = await Promise.all([getTranslations("home"), getTranslations("pages")]);
   const a = (await getArticles()).find((x) => x.slug === slug && x.template !== "qa");
   if (!a) notFound();
 
@@ -69,9 +69,12 @@ export default async function ArticlePage({
 
   const related = (await getArticles())
     .filter((x) => x.slug !== a.slug && x.template === a.template)
-    .slice(0, 2);
+    .slice(0, 6);
 
   const template = a.template ?? "news";
+
+  const ta = await getTranslations("answers");
+  const covers = distinctCovers([a, ...related]);
 
   return (
     <>
@@ -103,56 +106,29 @@ export default async function ArticlePage({
           ]),
         }}
       />
+      <PageHero
+        view={a.resort ?? "gudauri"}
+        locale={l}
+        size="detail"
+        crumbs={[{ name: "Home", path: "/" }, { name: "Journal", path: "/journal" }, { name: a.title[l] }]}
+        lead={
+          <>
+            <span>{categoryName(a.category, l)}</span>
+            <span className="tabular">{fmt.dateTime(new Date(a.publishedAt), { day: "numeric", month: "long", year: "numeric" })}</span>
+            {a.isAlert ? <span className="rounded-pill bg-night/80 px-2">{th("alert")}</span> : null}
+            {a.draft ? <span className="rounded-pill bg-night/80 px-2">{tr("draft")}</span> : null}
+          </>
+        }
+        title={a.title[l]}
+      />
 
-      <article className="site-container py-10 md:py-14">
-        <Breadcrumb
-          items={[
-            { name: "Home", path: "/" },
-            { name: "Journal", path: "/journal" },
-            { name: a.title[l] },
-          ]}
-        />
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-2 text-small">
-            <span className="text-link">{categoryName(a.category, l)}</span>
-            {a.isAlert ? <StatusPill status="closed" label="Alert" /> : null}
-            {a.draft ? (
-              <span className="rounded-pill border border-status-limited/40 bg-status-limited/10 px-2 py-0.5 text-status-limited">
-                Draft
-              </span>
-            ) : null}
-            <span className="ml-auto tabular text-ink-muted">
-              {template === "qa" ? (
-                <>
-                  <span className="text-ink-muted">Updated </span>
-                  {fmt.dateTime(new Date(a.updatedAt ?? a.publishedAt), {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </>
-              ) : (
-                fmt.dateTime(new Date(a.publishedAt), {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })
-              )}
-            </span>
+      <div className="site-container grid items-start gap-8 py-10 md:py-12 lg:grid-cols-[1fr_360px] lg:gap-10">
+        <article className="min-w-0">
+          <p className="max-w-[680px] font-serif text-[22px] leading-[1.55]">{a.excerpt[l]}</p>
+          <div className="gw-pan-y relative mt-8 aspect-[4/3] overflow-hidden rounded-lg bg-glacier md:aspect-[2/1]">
+            <Photo src={covers[0]!} alt="" fill quality={60} sizes="(max-width: 1024px) 110vw, 900px" className="object-cover" />
           </div>
-          <h1 className="mt-3 font-serif text-[40px] leading-[48px] md:text-[60px] md:leading-[64px]">
-            {a.title[l]}
-          </h1>
-
-          {/* QA pages must answer in the first sentence. */}
-          {template === "qa" && a.oneSentenceAnswer ? (
-            <p className="mt-5 rounded-lg border border-primary/20 bg-primary/5 p-5 font-medium text-ink">
-              {a.oneSentenceAnswer[l]}
-            </p>
-          ) : (
-            <p className="mt-5 text-ink-muted">{a.excerpt[l]}</p>
-          )}
-
+          <div className="max-w-[680px]">
           {a.youtubeId ? (
             <ResortVideos
               videos={[{ youtubeId: a.youtubeId, title: a.title }]}
@@ -164,7 +140,7 @@ export default async function ArticlePage({
           {a.body[l] ? (
             <div className="prose prose-neutral mt-6 max-w-none">
               {a.body[l].split("\n\n").map((p, i) => (
-                <p key={i} className="mt-4 text-ink">
+                <p key={i} className="mt-5 text-[18px] leading-[1.65] text-ink">
                   {p}
                 </p>
               ))}
@@ -207,7 +183,7 @@ export default async function ArticlePage({
           {a.faqs && a.faqs.length > 0 ? (
             <section className="mt-10">
               <h2 className="font-serif text-[24px] leading-[32px]">
-                {template === "qa" ? "Follow-up questions" : "Common questions"}
+                {tr("commonQuestions")}
               </h2>
               <dl className="mt-5 grid gap-3">
                 {a.faqs.map((f, i) => (
@@ -237,63 +213,32 @@ export default async function ArticlePage({
             ) : null}
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            {ctaResort ? (
-              <LinkButton
-                href={`/resorts/${ctaResort.slug}` as never}
-                variant="outline"
-                size="sm"
-              >
-                {ctaResort.name[l]}
-              </LinkButton>
-            ) : null}
-            {ctaRoute ? (
-              <LinkButton
-                href={`/transfers/${ctaRoute.slug}` as never}
-                variant="cta"
-                size="sm"
-              >
-                {tc("book")}: {ctaRoute.from[l]} → {ctaRoute.to[l]}
-              </LinkButton>
-            ) : (
-              <LinkButton href="/transfers" variant="cta" size="sm">
-                {tc("book")}
-              </LinkButton>
-            )}
           </div>
-        </div>
+        </article>
+        <TripCard route={ctaRoute} resort={ctaResort} locale={l} />
+      </div>
 
-        {related.length > 0 ? (
-          <section className="mt-14 border-t border-line pt-10">
-            <h2 className="mb-6 font-serif text-[28px] leading-[36px]">
-              More from the journal
-            </h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              {related.map((x) => (
-                <Link
-                  key={x.slug}
-                  href={`/journal/${x.slug}` as never}
-                  className="group"
-                >
-                  <Card interactive className="h-full">
-                    <p className="text-small text-ink-muted">
-                      {categoryName(x.category, l)}
-                    </p>
-                    <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">
-                      {x.title[l]}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 text-small text-ink-muted">
-                      {x.excerpt[l]}
-                    </p>
-                  </Card>
+      {related.length > 0 ? (
+        <section className="overflow-hidden border-t border-line bg-surface-raised py-12">
+          <Slider title={tr("moreNews")} labels={{ prev: th("prev"), next: th("next") }}>
+            {related.map((x, i) => (
+              <li key={x.slug} className="w-[78vw] max-w-[340px]">
+                <Link href={`/journal/${x.slug}` as never} data-tilt className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 hover:border-primary">
+                  <span className="gw-pan-x relative block h-[190px] overflow-hidden bg-glacier">
+                    <Photo src={covers[i + 1]!} alt="" fill quality={60} sizes="440px" className="object-cover" />
+                  </span>
+                  <span className="block p-5">
+                    <span className="block text-small text-ink-muted">{categoryName(x.category, l)}</span>
+                    <span className="mt-1 block font-serif text-[20px] font-semibold leading-[28px] group-hover:text-primary">{x.title[l]}</span>
+                  </span>
                 </Link>
-              ))}
-            </div>
-          </section>
-        ) : null}
-      </article>
+              </li>
+            ))}
+          </Slider>
+        </section>
+      ) : null}
 
-      <RelatedStrip items={await relatedForArticle(a.slug, l)} title="Related" />
+      <RelatedStrip items={await relatedForArticle(a.slug, l)} title={ta("related")} />
     </>
   );
 }

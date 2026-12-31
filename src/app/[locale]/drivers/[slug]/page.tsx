@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Photo } from "@/components/photo";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -10,6 +9,7 @@ import { drivers, findDriver } from "@/content/drivers";
 import { getRoutes } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
 import type { Locale } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -48,6 +48,7 @@ export default async function DriverPage({
   const label = {
     en: {
       crumb: "Drivers",
+      cta: "Book a transfer",
       vehicle: "Vehicle",
       plate: "Plate",
       languages: "Languages",
@@ -66,6 +67,7 @@ export default async function DriverPage({
     },
     ru: {
       crumb: "Водители",
+      cta: "Заказать трансфер",
       vehicle: "Автомобиль",
       plate: "Номер",
       languages: "Языки",
@@ -84,6 +86,7 @@ export default async function DriverPage({
     },
     ka: {
       crumb: "მძღოლები",
+      cta: "ტრანსფერის დაჯავშნა",
       vehicle: "ავტომობილი",
       plate: "ნომერი",
       languages: "ენები",
@@ -106,7 +109,7 @@ export default async function DriverPage({
   const servedRoutes = (await getRoutes()).filter((r) => d.routes.includes(r.slug));
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -119,13 +122,8 @@ export default async function DriverPage({
           ),
         }}
       />
-      <Breadcrumb
-        items={[
-          { name: "Home", path: "/" },
-          { name: label.crumb, path: "/drivers" },
-          { name: d.firstName },
-        ]}
-      />
+      <PageHero view="gudauri" locale={l} size="detail" crumbs={[ { name: "Home", path: "/" }, { name: label.crumb, path: "/drivers" }, { name: d.firstName }, ]} title={d.firstName} />
+      <div className="site-container py-10 md:py-12">
 
       <div className="mt-6 grid gap-8 md:grid-cols-[1fr_1.3fr]">
         <div>
@@ -147,9 +145,6 @@ export default async function DriverPage({
         </div>
 
         <div>
-          <h1 className="font-serif text-[40px] leading-[48px] md:text-[52px] md:leading-[60px]">
-            {d.firstName}
-          </h1>
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
             <Fact label={label.vehicle} value={`${d.vehicle.make} ${d.vehicle.model}${d.vehicle.year ? ` · ${d.vehicle.year}` : ""}`} />
             <Fact label={label.plate} value={<span className="tabular">{d.vehicle.plate}</span>} />
@@ -211,12 +206,13 @@ export default async function DriverPage({
 
           <div className="mt-8">
             <LinkButton href="/transfers" variant="cta">
-              Book a transfer →
+              {label.cta}
             </LinkButton>
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

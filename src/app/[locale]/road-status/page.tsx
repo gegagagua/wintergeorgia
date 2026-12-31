@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { LinkButton } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/status-pill";
 import { getRoads } from "@/lib/conditions";
 import { getWeather, snowLikely, type Weather } from "@/lib/weather";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/metadata";
 import { RESTRICTION_KEY } from "@/lib/restrictions";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
 import type { Locale } from "@/i18n/routing";
 
 export const revalidate = 900;
@@ -31,17 +31,18 @@ export default async function RoadStatusPage({ params }: Props) {
   ]);
   const forecasts = await Promise.all(roads.map((r) => getWeather({ lat: r.top.lat, lng: r.top.lng, altMinM: r.top.altM })));
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbLd(l, [{ name: t("home"), path: "/" }, { name: t("road"), path: "/road-status" }])),
         }}
       />
-      <Breadcrumb items={[{ name: t("home"), path: "/" }, { name: t("road") }]} />
-      <h1 className="max-w-3xl font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{t("roadTitle")}</h1>
-      <p className="mt-4 max-w-2xl text-ink-muted">{t("roadIntro")}</p>
-      <ul className="mt-8 grid gap-4 md:grid-cols-2">
+      <PageHero view="kazbegi" locale={l} crumbs={[{ name: t("home"), path: "/" }, { name: t("road") }]} title={t("roadTitle")}>
+        <p>{t("roadIntro")}</p>
+      </PageHero>
+      <div className="site-container py-10 md:py-12">
+      <ul className="grid gap-4 md:grid-cols-2">
         {roads.map((r, i) => (
           <li key={r.slug} className="rounded-lg border border-line bg-surface p-6">
             <h2 className="font-serif text-[22px] leading-[30px]">{r.name[l]}</h2>
@@ -66,11 +67,10 @@ export default async function RoadStatusPage({ params }: Props) {
         {t("forecastNote")}{" "}
         <a href="https://api.met.no/" className="underline hover:text-primary">{t("credit")}</a> (CC BY 4.0)
       </p>
-      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-lg border border-line bg-surface-raised p-6 sm:flex-row sm:items-center">
-        <p>{t("bookNote")}</p>
-        <LinkButton href="/transfers" variant="cta">{t("book")}</LinkButton>
+
       </div>
-    </div>
+      <NextStep />
+    </>
   );
 }
 

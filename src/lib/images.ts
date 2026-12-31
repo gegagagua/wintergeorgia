@@ -211,6 +211,17 @@ export function articleImage(a: Pick<Article, "cover" | "resort">): string {
   return a.cover ?? resortImages[a.resort ?? "gudauri"].src;
 }
 
+/** One photo per article, none next to its twin: a repeat takes another mountain photo. */
+export function distinctCovers(list: Pick<Article, "cover" | "resort">[]): string[] {
+  const spare = ["gudauri-kazbegi", "mestia-hatsvali", "kutaisi-airport-mestia", "tbilisi-airport-gudauri", "zugdidi-mestia"].map((n) => `/routes/${n}.jpg`);
+  const used: string[] = [];
+  for (const a of list) {
+    const own = articleImage(a);
+    used.push([own, ...spare].find((src) => !used.includes(src)) ?? own);
+  }
+  return used;
+}
+
 /** Share photo for a page: its route or resort when the path names one. */
 export function pagePhoto(path: string): string {
   const slugs = path.split("/").reverse();

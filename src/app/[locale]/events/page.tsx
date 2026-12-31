@@ -2,9 +2,6 @@ import { hasStartTime } from "@/lib/dates";
 import type { Metadata } from "next";
 import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
-import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { EventFilters } from "@/components/event-filters";
@@ -13,6 +10,13 @@ import { getUpcomingEvents } from "@/lib/content";
 import { findResort, resorts } from "@/content/resorts";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
+import { Photo } from "@/components/photo";
+import { TiltGrid } from "@/components/tilt-grid";
+import { resortImages } from "@/lib/images";
+import { categoryName } from "@/lib/section-names";
+import type { EventItem } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateMetadata({
@@ -52,53 +56,92 @@ export default async function EventsIndex({
   if (resort !== "all") filtered = filtered.filter((e) => e.resort === resort);
   if (category !== "all") filtered = filtered.filter((e) => e.category === category);
 
+  const tz = "Asia/Tbilisi";
+  const day = (e: EventItem) => fmt.dateTime(new Date(e.startsAt), { day: "numeric", timeZone: tz });
+  const when = (e: EventItem) =>
+    fmt.dateTime(new Date(e.startsAt), { weekday: "long", ...(hasStartTime(e.startsAt) ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: tz });
+  const next = filtered[0];
+  const months = new Map<string, EventItem[]>();
+  for (const e of filtered.slice(1)) {
+    const key = fmt.dateTime(new Date(e.startsAt), { month: "long", year: "numeric", timeZone: tz });
+    months.set(key, [...(months.get(key) ?? []), e]);
+  }
+
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbLd(l, [{ name: "Home", path: "/" }, { name: "Events", path: "/events" }])),
         }}
       />
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Events" }]} />
-      <SectionHeader
-        as="h1"
-        title={t("eventsTitle")}
-        action={<LinkButton href="/events/submit" variant="outline" size="sm">{t("submitEvent")}</LinkButton>}
-      />
+      <PageHero view="bakuriani" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: "Events" }]} title={t("eventsTitle")}>
+        <LinkButton href="/events/submit" variant="outline" tone="dark">{t("submitEvent")}</LinkButton>
+      </PageHero>
 
-      <EventFilters
-        current={{ resort, category, view }}
-        resorts={resorts.map((r) => ({ slug: r.slug, name: r.name[l] }))}
-      />
+      <div className="site-container py-10 md:py-12">
+        <EventFilters
+          current={{ resort, category, view }}
+          resorts={resorts.map((r) => ({ slug: r.slug, name: r.name[l] }))}
+        />
 
-      {filtered.length === 0 ? (
-        <EmptyState title={t("noMatches")} description={t("noEventsBody")} />
-      ) : view === "month" ? (
-        <EventMonth events={filtered} locale={l} />
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {filtered.map((e) => {
-            const r = findResort(e.resort);
-            return (
-              <Link key={e.slug} href={`/events/${e.slug}` as never} className="group">
-                <Card interactive className="h-full">
-                  <p className="text-small tabular text-link">
-                    {fmt.dateTime(new Date(e.startsAt), { weekday: "short", day: "numeric", month: "long", ...(hasStartTime(e.startsAt) ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: "Asia/Tbilisi" })}
-                  </p>
-                  <h2 className="mt-1 font-serif text-[24px] leading-[32px] group-hover:text-primary">{e.title[l]}</h2>
-                  <p className="mt-2 line-clamp-3 text-small text-ink-muted">{e.body[l]}</p>
-                  <div className="mt-4 flex items-center gap-3 text-small">
-                    {r ? <span className="text-ink-muted">{r.name[l]}</span> : null}
-                    <span className="text-link">{t("eventPage")}</span>
-                  </div>
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
-      )}
-    </div>
+        {!next ? (
+          <EmptyState title={t("noMatches")} description={t("noEventsBody")} />
+        ) : view === "month" ? (
+          <EventMonth events={filtered} locale={l} />
+        ) : (
+          <>
+            <TiltGrid>
+              <li>
+                <Link href={`/events/${next.slug}` as never} data-tilt className="group grid overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 hover:border-primary md:grid-cols-[1.2fr_1fr]">
+                  <span className="gw-pan-y relative block h-[220px] overflow-hidden bg-glacier md:h-auto md:min-h-[400px]">
+                    <Photo src={resortImages[next.resort].src} alt="" fill quality={60} sizes="(max-width: 768px) 110vw, 760px" className="object-cover" />
+                  </span>
+                  <span className="flex flex-col p-5 md:p-6">
+                    <span className="text-small text-ink-muted">{t("nextEvent")}</span>
+                    <span data-near className="mt-3 flex items-end gap-3">
+                      <span className="tabular font-serif text-[72px] font-semibold leading-[72px]">{day(next)}</span>
+                      <span className="pb-1 text-small text-ink-muted">
+                        <span className="block text-[17px] leading-[24px] text-ink">{fmt.dateTime(new Date(next.startsAt), { month: "long", timeZone: tz })}</span>
+                        <span className="tabular">{when(next)}</span>
+                      </span>
+                    </span>
+                    <span className="mt-6 block font-serif text-[24px] font-semibold leading-[32px] group-hover:text-primary">{next.title[l]}</span>
+                    <span className="mt-2 line-clamp-4 text-ink-muted">{next.body[l]}</span>
+                    <span className="mt-auto block pt-5 text-small">{findResort(next.resort)?.name[l]}</span>
+                  </span>
+                </Link>
+              </li>
+            </TiltGrid>
+
+            {[...months].map(([month, list]) => (
+              <section key={month} className="mt-10 grid gap-x-8 gap-y-3 md:mt-12 lg:grid-cols-[260px_1fr]">
+                <h2 className="self-start font-serif text-[28px] leading-[36px] lg:sticky lg:top-[96px]">{month}</h2>
+                <ul className="border-t border-line">
+                  {list.map((e) => (
+                    <li key={e.slug} className="border-b border-line">
+                      <Link href={`/events/${e.slug}` as never} className="group grid grid-cols-[64px_1fr] gap-x-4 py-5 md:grid-cols-[96px_1fr_180px] md:gap-x-6">
+                        <span className="tabular font-serif text-[44px] font-semibold leading-[44px] transition-colors duration-150 group-hover:text-primary md:text-[60px] md:leading-[56px]">{day(e)}</span>
+                        <span>
+                          <span className="block font-serif text-[20px] font-semibold leading-[28px] group-hover:text-primary">{e.title[l]}</span>
+                          <span className="mt-1 line-clamp-2 text-small text-ink-muted">{e.body[l]}</span>
+                        </span>
+                        <span className="col-start-2 mt-2 flex flex-wrap gap-x-4 text-small text-ink-muted md:col-start-3 md:mt-0 md:block md:text-right">
+                          <span className="block text-ink">{findResort(e.resort)?.name[l]}</span>
+                          <span className="tabular block">{when(e)}</span>
+                          <span className="block">{categoryName(e.category, l)}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
+      <NextStep />
+    </>
   );
 }
 

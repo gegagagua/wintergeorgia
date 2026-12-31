@@ -12,8 +12,9 @@ type Props = {
  * so the pattern of "when things happen" is legible.
  */
 export function EventMonth({ events, locale }: Props) {
-  const now = new Date();
-  const start = startOfWeek(now);
+  // Calendar days in Georgia, kept as UTC midnights so the server's own time zone never shifts them.
+  const nowIso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tbilisi" }).format(new Date());
+  const start = startOfWeek(new Date(`${nowIso}T00:00:00Z`));
   const weeks = 12;
 
   const byDate = new Map<string, EventItem[]>();
@@ -26,16 +27,17 @@ export function EventMonth({ events, locale }: Props) {
   const cells: { date: Date; iso: string }[] = [];
   for (let i = 0; i < weeks * 7; i++) {
     const d = new Date(start);
-    d.setDate(start.getDate() + i);
+    d.setUTCDate(start.getUTCDate() + i);
     cells.push({ date: d, iso: d.toISOString().slice(0, 10) });
   }
 
-  const dayLabels = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-  const monthFmt = new Intl.DateTimeFormat(locale, { month: "short" });
-  const nowIso = now.toISOString().slice(0, 10);
+  const dayFmt = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+  const dayLabels = cells.slice(0, 7).map((c) => dayFmt.format(c.date));
+  const monthFmt = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
 
   return (
-    <div className="rounded-lg border border-line bg-surface p-4">
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface p-4">
+      <div className="min-w-[760px]">
       <div className="mb-2 grid grid-cols-7 gap-1 text-small text-ink-muted">
         {dayLabels.map((d) => (
           <div key={d} className="px-2 py-1 text-center">{d}</div>
@@ -44,7 +46,7 @@ export function EventMonth({ events, locale }: Props) {
       <div className="grid grid-cols-7 gap-1">
         {cells.map(({ date, iso }, i) => {
           const dayEvents = byDate.get(iso) ?? [];
-          const isMonthStart = date.getDate() === 1;
+          const isMonthStart = date.getUTCDate() === 1;
           const isToday = iso === nowIso;
           return (
             <div
@@ -56,7 +58,7 @@ export function EventMonth({ events, locale }: Props) {
             >
               <div className="flex items-baseline justify-between text-small">
                 <span className={"tabular " + (isToday ? "text-link font-semibold" : "text-ink-muted")}>
-                  {date.getDate()}
+                  {date.getUTCDate()}
                 </span>
                 {isMonthStart ? (
                   <span className="text-small text-ink-muted">{monthFmt.format(date)}</span>
@@ -67,7 +69,7 @@ export function EventMonth({ events, locale }: Props) {
                   <Link
                     key={e.slug}
                     href={`/events/${e.slug}` as never}
-                    className="block truncate rounded-sm bg-accent/15 px-1.5 py-0.5 text-small text-accent hover:bg-accent/25"
+                    className="block truncate rounded-sm bg-surface-raised px-1.5 py-0.5 text-small text-link hover:underline"
                   >
                     {e.title[locale]}
                   </Link>
@@ -80,14 +82,14 @@ export function EventMonth({ events, locale }: Props) {
           );
         })}
       </div>
+      </div>
     </div>
   );
 }
 
 function startOfWeek(d: Date) {
   const c = new Date(d);
-  c.setHours(0, 0, 0, 0);
-  const day = (c.getDay() + 6) % 7; // Mon = 0
-  c.setDate(c.getDate() - day);
+  const day = (c.getUTCDay() + 6) % 7; // Mon = 0
+  c.setUTCDate(c.getUTCDate() - day);
   return c;
 }

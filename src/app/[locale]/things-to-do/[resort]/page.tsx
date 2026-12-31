@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
-import { Card } from "@/components/ui/card";
 import { Price } from "@/components/ui/price";
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -14,6 +11,9 @@ import { getPlaces } from "@/lib/content";
 import { categoryName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
+import type { Place } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
 
 const META = {
@@ -76,8 +76,11 @@ export default async function ThingsResort({
       return hay.includes(qLower);
     });
 
+  const groups = new Map<string, Place[]>();
+  for (const p of list) groups.set(p.category, [...(groups.get(p.category) ?? []), p]);
+
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -88,41 +91,51 @@ export default async function ThingsResort({
           ])),
         }}
       />
-      <Breadcrumb items={[
-        { name: "Home", path: "/" },
-        { name: "Things to do", path: "/things-to-do" },
-        { name: r.name[l] },
-      ]} />
-      <SectionHeader as="h1" title={t("thingsIn", { name: r.name[l] })} action={<LinkButton href="/transfers" variant="cta" size="sm">{t("ctaTitle")}</LinkButton>} />
+      <PageHero
+        view={r.slug}
+        locale={l}
+        crumbs={[{ name: "Home", path: "/" }, { name: "Things to do", path: "/things-to-do" }, { name: r.name[l] }]}
+        title={t("thingsIn", { name: r.name[l] })}
+      >
+        <LinkButton href={`/resorts/${r.slug}`} variant="outline" tone="dark">{r.name[l]}</LinkButton>
+      </PageHero>
 
-      {all.length > 0 ? <PlacesFilters category={category} q={q} /> : null}
+      <div className="site-container py-10 md:py-12">
+        {all.length > 0 ? <PlacesFilters category={category} q={q} /> : null}
 
-      {all.length === 0 ? (
-        <EmptyState
-          title={META[l].none}
-          description={META[l].noneBody}
-          action={<LinkButton href={`/resorts/${r.slug}`} variant="outline" size="sm">{r.name[l]}</LinkButton>}
-        />
-      ) : list.length === 0 ? (
-        <EmptyState title={t("noMatches")} description={t("noMatchesBody")} />
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {list.map((p) => (
-            <Link key={p.slug} href={`/things-to-do/${r.slug}/${p.slug}` as never} className="group">
-              <Card interactive className="h-full">
-                <p className="text-small text-ink-muted">{categoryName(p.category, l)}</p>
-                <h3 className="mt-1 font-serif text-[20px] leading-[28px] group-hover:text-primary">{p.name[l]}</h3>
-                <p className="mt-2 line-clamp-2 text-small text-ink-muted">{p.description[l]}</p>
-                <div className="mt-4 flex items-end justify-between">
-                  {p.priceFromGel ? <Price gel={p.priceFromGel} from /> : <span className="text-small text-ink-muted">{t("askPrice")}</span>}
-                  <span className="text-small text-link">{t("details")}</span>
-                </div>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
+        {all.length === 0 ? (
+          <EmptyState
+            title={META[l].none}
+            description={META[l].noneBody}
+            action={<LinkButton href={`/resorts/${r.slug}`} variant="outline" size="sm">{r.name[l]}</LinkButton>}
+          />
+        ) : list.length === 0 ? (
+          <EmptyState title={t("noMatches")} description={t("noMatchesBody")} />
+        ) : (
+          [...groups].map(([kind, items]) => (
+            <section key={kind} className="grid gap-x-8 gap-y-3 pt-6 lg:grid-cols-[260px_1fr]">
+              <h2 className="self-start font-serif text-[24px] leading-[32px] lg:sticky lg:top-[96px]">{categoryName(items[0]!.category, l)}</h2>
+              <ul className="border-t border-line">
+                {items.map((p) => (
+                  <li key={p.slug} className="border-b border-line">
+                    <Link href={`/things-to-do/${r.slug}/${p.slug}` as never} className="group grid gap-x-6 gap-y-2 py-5 md:grid-cols-[1fr_180px]">
+                      <span>
+                        <span className="block font-serif text-[22px] font-semibold leading-[30px] group-hover:text-primary">{p.name[l]}</span>
+                        <span className="mt-1 line-clamp-2 text-ink-muted">{p.description[l]}</span>
+                      </span>
+                      <span className="md:text-right">
+                        {p.priceFromGel ? <Price gel={p.priceFromGel} from /> : <span className="text-small text-ink-muted">{t("askPrice")}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </div>
+      <NextStep />
+    </>
   );
 }
 

@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { Card } from "@/components/ui/card";
-import { LinkButton } from "@/components/ui/button";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { getResorts } from "@/lib/content";
 import { getWeather } from "@/lib/weather";
-import { ResortThumb } from "@/components/resort-thumb";
 import { regionName } from "@/lib/section-names";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
+import { ResortCard } from "@/components/resort-card";
+import { TiltGrid } from "@/components/tilt-grid";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateMetadata({
@@ -52,52 +50,40 @@ export default async function ResortsIndex({ params }: { params: Promise<{ local
   const weather = await Promise.all(resorts.map((r) => getWeather(r)));
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbLd(l, [{ name: "Home", path: "/" }, { name: label.crumb, path: "/resorts" }])),
         }}
       />
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <h1 className="font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{label.title}</h1>
-      <p className="mb-6 mt-3 max-w-2xl text-ink-muted">{t("resortsBody")}</p>
+      <PageHero view="hatsvali" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: label.crumb }]} title={label.title}>
+        <p>{t("resortsBody")}</p>
+      </PageHero>
+      <div className="site-container py-10 md:py-12">
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {resorts.map((r, i) => {
-          const w = weather[i];
-          return (
-            <Link key={r.slug} href={`/resorts/${r.slug}` as never} className="group">
-              <Card interactive className="h-full">
-                <ResortThumb slug={r.slug} />
-                <div className="mt-4 flex items-center gap-2 text-small text-ink-muted">
-                  <span>{regionName(r.region, l)}</span>
-                  {!r.isLiftResort ? (
-                    <span className="rounded-pill border border-line px-2">
-                      {t("backcountry")}
-                    </span>
-                  ) : null}
-                </div>
-                <h2 className="mt-1 font-serif text-[28px] leading-[36px] group-hover:text-primary">
-                  {r.name[l]}
-                </h2>
-                <p className="mt-2 line-clamp-3 text-ink-muted">{r.description[l]}</p>
-                <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-line pt-4 text-small">
-                  <div><dt className="text-ink-muted">{t("altitude")}</dt><dd className="mt-0.5 tabular">{t("metres", { min: r.altMinM, max: r.altMaxM })}</dd></div>
-                  <div><dt className="text-ink-muted">{t("lifts")}</dt><dd className="mt-0.5 tabular">{r.liftsTotal}</dd></div>
-                  <div><dt className="text-ink-muted">{t("today")}</dt><dd className="mt-0.5 tabular">{w ? `${w.tempC > 0 ? "+" : ""}${w.tempC}°C` : "—"}</dd></div>
-                </dl>
-              </Card>
-            </Link>
-          );
-        })}
+      <TiltGrid className="gap-x-4 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+          {resorts.map((r, i) => {
+            const w = weather[i];
+            return (
+              <li key={r.slug}>
+                <ResortCard slug={r.slug} href={`/resorts/${r.slug}`} name={r.name[l]} pan="y">
+                  <span className="mt-1 block text-small text-ink-muted">
+                    {regionName(r.region, l)}{r.isLiftResort ? "" : `, ${t("backcountry")}`}
+                  </span>
+                  <span className="mt-3 line-clamp-3 text-small">{r.description[l]}</span>
+                  <span className="tabular mt-4 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-line pt-3 text-small">
+                    <span>{t("metres", { min: r.altMinM, max: r.altMaxM })}</span>
+                    {r.liftsTotal > 0 ? <span>{t("lifts")}: {r.liftsTotal}</span> : null}
+                    {w ? <span>{t("today")}: {w.tempC > 0 ? "+" : ""}{w.tempC}°C</span> : null}
+                  </span>
+                </ResortCard>
+              </li>
+            );
+          })}
+        </TiltGrid>
       </div>
-
-      <div className="mt-10 rounded-lg border border-line bg-surface-raised p-6">
-        <SectionHeader title={t("ctaTitle")} />
-        <p className="text-ink-muted">{t("ctaBody")}</p>
-        <div className="mt-4"><LinkButton href="/transfers" variant="cta">{t("ctaTitle")}</LinkButton></div>
-      </div>
-    </div>
+      <NextStep />
+    </>
   );
 }

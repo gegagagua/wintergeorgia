@@ -77,7 +77,8 @@ Georgian body text: line-height 1.65, max line length 70 characters.
 
 Changed at the owner's request on 31 December 2026 (before: one animation per page).
 
-- **Relief** (`components/relief.tsx`): real terrain on the home, resort and route pages. It moves with
+- **Relief** (`components/relief.tsx`): real terrain on the home page, and on inner pages through
+  `components/page-hero.tsx`. It moves with
   the mouse and the scroll. Moving between regions turns one range into the next.
 - **Road scene** (`components/road-journey.tsx`): the camera follows the road from Mleta to Stepantsminda.
 - **Sliders** (`components/slider.tsx`): sideways rows with arrows and swipe; photo cards lean in 3D.

@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Photo } from "@/components/photo";
 import { setRequestLocale } from "next-intl/server";
 import { ShieldCheck, Phone, MessageCircle, Mail, MapPin, Clock, BadgeCheck } from "lucide-react";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AlertBanner } from "@/components/ui/alert-banner";
@@ -11,6 +9,8 @@ import { company, isCompanyBlockReady } from "@/config/company";
 import { getContacts } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateMetadata({
@@ -155,7 +155,7 @@ export default async function AboutPage({
   const stats = c.publicStats;
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -167,10 +167,8 @@ export default async function AboutPage({
           ),
         }}
       />
-
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <SectionHeader as="h1" title={label.title} />
-
+      <PageHero view="gudauri" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: label.crumb }]} title={label.title} />
+      <div className="site-container py-10 md:py-12">
       {!ready ? (
         <AlertBanner tone="info" title={label.skeletonTitle}>
           {label.skeletonBody}
@@ -179,6 +177,7 @@ export default async function AboutPage({
 
       <div className="mt-8 grid gap-8 md:grid-cols-[2fr_1fr]">
         <div className="space-y-8">
+          {c.legalName || c.idNumber || c.registeredAddress || c.operatingBase || c.foundedYear ? (
           <Card>
             <dl className="grid gap-4 sm:grid-cols-2">
               {c.legalName ? <Fact label={label.legal} value={c.legalName} /> : null}
@@ -196,6 +195,7 @@ export default async function AboutPage({
               ) : null}
             </dl>
           </Card>
+          ) : null}
 
           {c.founder ? (
             <Card>
@@ -362,7 +362,9 @@ export default async function AboutPage({
           </Card>
         </aside>
       </div>
-    </div>
+      </div>
+      <NextStep />
+    </>
   );
 }
 

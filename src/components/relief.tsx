@@ -114,7 +114,7 @@ export function Relief({
         now.x += (aim.x - now.x) * 0.05;
         now.y += (aim.y - now.y) * 0.05;
         const rect = el.getBoundingClientRect();
-        const gone = Math.min(Math.max(-rect.top / Math.max(rect.height, 1), 0), 1);
+        const gone = Math.min(Math.max(window.scrollY / Math.max(rect.height, 1), 0), 1);
         const sway = Math.sin(ms / 9000) * 3;
         scene.resize(slow ? 0.8 : 1.5);
         scene.draw(

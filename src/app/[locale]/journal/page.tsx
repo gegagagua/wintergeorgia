@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 import { Photo } from "@/components/photo";
 import { setRequestLocale, getFormatter } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
-import { Card } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/status-pill";
 import { getArticles } from "@/lib/news";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
+import { TiltGrid } from "@/components/tilt-grid";
+import { distinctCovers } from "@/lib/images";
 import type { Locale } from "@/i18n/routing";
+
+const metaDesc = {
+  en: "Season news, price updates, road alerts and long-form guides for Georgia's ski season.",
+  ru: "Новости сезона, изменения цен, дорожные оповещения и подробные гиды по горнолыжному сезону Грузии.",
+  ka: "სეზონის სიახლეები, ფასების ცვლილებები, გზების გაფრთხილებები და გრძელი გზამკვლევები საქართველოს სათხილამურო სეზონისთვის.",
+};
 
 export async function generateMetadata({
   params,
@@ -19,9 +26,9 @@ export async function generateMetadata({
   const { locale } = await params;
   const l = locale as Locale;
   const t = {
-    en: { title: "News — season updates, alerts and guides", desc: "Season news, price updates, road alerts and long-form guides for Georgia's ski season." },
-    ru: { title: "Новости — сезонные обновления, оповещения, гиды", desc: "Новости сезона, изменения цен, дорожные оповещения и подробные гиды по горнолыжному сезону Грузии." },
-    ka: { title: "სიახლეები — სეზონის ახალი ამბები, გაფრთხილებები, გზამკვლევები", desc: "სეზონის სიახლეები, ფასების ცვლილებები, გზების გაფრთხილებები და გრძელი გზამკვლევები საქართველოს სათხილამურო სეზონისთვის." },
+    en: { title: "News — season updates, alerts and guides", desc: metaDesc.en },
+    ru: { title: "Новости — сезонные обновления, оповещения, гиды", desc: metaDesc.ru },
+    ka: { title: "სიახლეები — სეზონის ახალი ამბები, გაფრთხილებები, გზამკვლევები", desc: metaDesc.ka },
   }[l];
   return pageMetadata({ locale: l, path: "/journal", title: t.title, description: t.desc });
 }
@@ -45,7 +52,6 @@ export default async function JournalIndex({
   const homeLabel = { en: "Home", ru: "Главная", ka: "მთავარი" }[l];
   const draftLabel = { en: "Draft", ru: "Черновик", ka: "მონახაზი" }[l];
   const alertLabel = { en: "Alert", ru: "Оповещение", ka: "გაფრთხილება" }[l];
-  const updatedLabel = { en: "Updated", ru: "Обновлено", ka: "განახლდა" }[l];
   // News keeps news and guides. Q&A pages live under /answers.
   const nonQa = (await getArticles()).filter((a) => a.template !== "qa");
   const categoryLabels: Record<string, { en: string; ru: string; ka: string }> = {
@@ -62,71 +68,64 @@ export default async function JournalIndex({
     .filter((a) => (activeCategory ? a.category === activeCategory : true))
     .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
 
+  const covers = distinctCovers(sorted);
+
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(l, [{ name: homeLabel, path: "/" }, { name: label, path: "/journal" }])) }}
       />
-      <Breadcrumb items={[{ name: homeLabel, path: "/" }, { name: label }]} />
-      <SectionHeader as="h1" title={label} />
+      <PageHero view="hatsvali" locale={l} crumbs={[{ name: homeLabel, path: "/" }, { name: label }]} title={label}>
+        <p>{metaDesc[l]}</p>
+      </PageHero>
 
-      <nav aria-label={label} className="mb-6 flex flex-wrap gap-2">
-        <Link
-          href="/journal"
-          className={`rounded-pill border px-3 py-1 text-small ${activeCategory === "" ? "border-primary bg-primary/10 text-link" : "border-line bg-surface text-ink-muted hover:text-ink"}`}
-        >
-          {allLabel}
-        </Link>
-        {categories.map((c) => (
-          <Link
-            key={c}
-            href={{ pathname: "/journal", query: { category: c } }}
-            className={`rounded-pill border px-3 py-1 text-small ${activeCategory === c ? "border-primary bg-primary/10 text-link" : "border-line bg-surface text-ink-muted hover:text-ink"}`}
-          >
-            {categoryLabels[c]?.[l] ?? c}
-          </Link>
-        ))}
-      </nav>
+      <div className="site-container py-10 md:py-12">
+        <nav aria-label={label} className="scrollbar-none -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+          {["", ...categories].map((c) => (
+            <Link
+              key={c}
+              href={(c ? `/journal?category=${encodeURIComponent(c)}` : "/journal") as never}
+              aria-current={activeCategory === c ? "page" : undefined}
+              className={`inline-flex h-[44px] flex-none items-center rounded-pill border px-4 text-small transition-colors duration-150 ${activeCategory === c ? "border-ink bg-ink text-bg" : "border-line bg-surface text-ink hover:border-primary"}`}
+            >
+              {c ? (categoryLabels[c]?.[l] ?? c) : allLabel}
+            </Link>
+          ))}
+        </nav>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {sorted.map((a) => (
-          <Link key={a.slug} href={`/journal/${a.slug}` as never} className="group">
-            <Card interactive className="flex h-full flex-col overflow-hidden !p-0">
-              {a.cover ? (
-                <div className="relative aspect-[16/9] w-full overflow-hidden">
-                  <Photo
-                    src={a.cover}
-                    alt={a.title[l]}
-                    fill
-                    quality={60}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
-              ) : null}
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-center gap-2 text-small">
-                  <span className="text-link">{categoryLabels[a.category]?.[l] ?? a.category}</span>
-                  {a.isAlert ? <StatusPill status="closed" label={alertLabel} /> : null}
-                  {a.draft ? (
-                    <span className="rounded-pill border border-status-limited/40 bg-status-limited/10 px-2 py-0.5 text-small text-status-limited">
-                      {draftLabel}
-                    </span>
-                  ) : null}
-                  <span className="ml-auto tabular text-ink-muted">
-                    {a.template === "qa"
-                      ? `${updatedLabel} ${fmt.dateTime(new Date(a.updatedAt ?? a.publishedAt), { day: "numeric", month: "short" })}`
-                      : fmt.dateTime(new Date(a.publishedAt), { day: "numeric", month: "short" })}
+        <TiltGrid className="gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {sorted.map((a, i) => {
+            const lead = i === 0;
+            return (
+              <li key={a.slug} className={lead ? "md:col-span-2 lg:col-span-3" : undefined}>
+                <Link
+                  href={`/journal/${a.slug}` as never}
+                  data-tilt
+                  className={`group grid h-full overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 hover:border-primary ${lead ? "md:grid-cols-[1.4fr_1fr]" : "grid-rows-[auto_1fr]"}`}
+                >
+                  <span className={`gw-pan-y relative block overflow-hidden bg-glacier ${lead ? "h-[240px] md:h-auto md:min-h-[400px]" : "h-[220px]"}`}>
+                    <Photo src={covers[i]!} alt="" fill quality={60} sizes={lead ? "(max-width: 768px) 110vw, 860px" : "(max-width: 768px) 110vw, 480px"} className="object-cover" />
                   </span>
-                </div>
-                <h2 className="mt-2 font-serif text-[20px] leading-[28px] group-hover:text-primary">{a.title[l]}</h2>
-                <p className="mt-2 line-clamp-3 flex-1 text-small leading-[1.5] text-ink-muted">{a.excerpt[l]}</p>
-              </div>
-            </Card>
-          </Link>
-        ))}
+                  <span className={`flex flex-col p-5 ${lead ? "md:justify-center md:p-7" : ""}`}>
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ink-muted">
+                      <span className="text-link">{categoryLabels[a.category]?.[l] ?? a.category}</span>
+                      <span className="tabular">{fmt.dateTime(new Date(a.publishedAt), { day: "numeric", month: "long" })}</span>
+                      {a.isAlert ? <StatusPill status="closed" label={alertLabel} /> : null}
+                      {a.draft ? <span className="rounded-pill border border-line px-2">{draftLabel}</span> : null}
+                    </span>
+                    <span role="heading" aria-level={2} className={`mt-2 block font-serif font-semibold group-hover:text-primary ${lead ? "text-[24px] leading-[32px] md:text-[32px] md:leading-[42px]" : "text-[20px] leading-[28px]"}`}>
+                      {a.title[l]}
+                    </span>
+                    <span className="mt-2 line-clamp-3 text-small text-ink-muted">{a.excerpt[l]}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </TiltGrid>
       </div>
-    </div>
+      <NextStep />
+    </>
   );
 }

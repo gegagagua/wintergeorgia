@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
+import { lean } from "@/lib/lean";
 
 /**
  * Sideways row of cards: swipe, trackpad, keyboard or arrows. Cards marked
@@ -43,22 +44,6 @@ export function Slider({
     if (!el || !card) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: dir * (card.offsetWidth + 16) * Math.max(1, Math.floor(el.clientWidth / card.offsetWidth) - 1), behavior: still ? "auto" : "smooth" });
-  };
-
-  const lean = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    const card = (e.target as Element).closest<HTMLElement>("[data-tilt]");
-    row.current?.querySelectorAll<HTMLElement>("[data-tilt][data-lean]").forEach((c) => {
-      if (c === card) return;
-      delete c.dataset.lean;
-      c.style.removeProperty("--rx");
-      c.style.removeProperty("--ry");
-    });
-    if (!card) return;
-    const r = (card.parentElement ?? card).getBoundingClientRect();
-    card.dataset.lean = "";
-    card.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width - 0.5) * 12).toFixed(2)}deg`);
-    card.style.setProperty("--rx", `${((0.5 - (e.clientY - r.top) / r.height) * 9).toFixed(2)}deg`);
   };
 
   const arrow =

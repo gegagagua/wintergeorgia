@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { PartnerApplicationForm } from "@/components/partner-application-form";
 import { pageMetadata } from "@/lib/metadata";
+import { PageHero } from "@/components/page-hero";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -17,14 +17,16 @@ export default async function Partners({ params }: { params: Promise<{ locale: s
   const t = await getTranslations("pages");
 
   return (
-    <div className="site-container py-10 md:py-14">
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: "Partners" }]} />
+    <>
+      <PageHero view="bakuriani" locale={locale as Locale} crumbs={[{ name: "Home", path: "/" }, { name: "Partners" }]} title={t("partnersTitle")}>
+        <p>{t("partnersBody")}</p>
+      </PageHero>
+      <div className="site-container py-10 md:py-12">
       <div className="grid gap-10 md:grid-cols-[1.3fr_1fr]">
         <div>
-          <h1 className="font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{t("partnersTitle")}</h1>
-          <p className="mt-4 max-w-[60ch]">{t("partnersBody")}</p>
+
           {(["drivers", "hotels", "shops"] as const).map((k) => (
-            <section key={k} className="mt-8 max-w-[60ch]">
+            <section key={k} className="mb-8 max-w-[60ch]">
               <h2 className="font-serif text-[22px] leading-[30px]">{t(k)}</h2>
               <p className="mt-2">{t(`${k}Body`)}</p>
             </section>
@@ -36,6 +38,7 @@ export default async function Partners({ params }: { params: Promise<{ locale: s
           <div className="mt-4"><PartnerApplicationForm /></div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { PageHero } from "@/components/page-hero";
 import { LinkButton } from "@/components/ui/button";
 import { getContacts } from "@/lib/content";
 import { legal } from "@/content/legal";
@@ -25,15 +25,15 @@ export async function LegalPage({ slug, locale }: { slug: Slug; locale: Locale }
     { name: page.title[locale], path: `/${slug}` },
   ];
   return (
-    <article className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(locale, crumbs)) }}
       />
-      <Breadcrumb items={[crumbs[0]!, { name: page.title[locale] }]} />
-      <div className="max-w-[70ch]">
-        <h1 className="font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{page.title[locale]}</h1>
-        <p className="mt-5 text-ink">{page.intro[locale]}</p>
+      <PageHero view="kazbegi" locale={locale} size="detail" crumbs={[crumbs[0]!, { name: page.title[locale] }]} title={page.title[locale]} />
+      <article className="site-container py-10 md:py-12">
+        <div className="max-w-[70ch]">
+        <p className="text-[18px] leading-[1.65] text-ink">{page.intro[locale]}</p>
         {sections.map((s) => (
           <section key={s.title.en} className="mt-8">
             <h2 className="font-serif text-[22px] leading-[30px]">{s.title[locale]}</h2>
@@ -43,7 +43,8 @@ export async function LegalPage({ slug, locale }: { slug: Slug; locale: Locale }
         <div className="mt-10">
           <LinkButton href="/transfers" variant="cta">{t("book")}</LinkButton>
         </div>
-      </div>
-    </article>
+        </div>
+      </article>
+    </>
   );
 }

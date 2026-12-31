@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
-import { Card } from "@/components/ui/card";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { getAnswers } from "@/lib/answers";
 import { TOPIC_LABELS } from "@/lib/section-names";
 import type { AnswerTopic } from "@/content/types";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
 import type { Locale } from "@/i18n/routing";
 
 const ORDER: AnswerTopic[] = ["getting-there", "conditions", "prices", "gear"];
@@ -51,41 +50,40 @@ export default async function AnswersIndex({ params }: { params: Promise<{ local
   const answers = await getAnswers(l);
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbLd(l, [{ name: "Home", path: "/" }, { name: t.label, path: "/answers" }])),
         }}
       />
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: t.label }]} />
-      <SectionHeader as="h1" title={t.title} />
-
+      <PageHero view="bakuriani" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: t.label }]} title={t.title} />
+      <div className="site-container py-10 md:py-12">
       <div className="space-y-10">
         {ORDER.map((topic) => {
           const inTopic = answers.filter((a) => a.topic === topic);
           if (inTopic.length === 0) return null;
           return (
-            <section key={topic}>
-              <h2 className="mb-4 font-serif text-[22px] leading-[28px] text-link">
+            <section key={topic} className="grid gap-x-8 gap-y-3 lg:grid-cols-[240px_1fr]">
+              <h2 className="self-start font-serif text-[24px] leading-[32px] lg:sticky lg:top-[96px]">
                 {TOPIC_LABELS[topic][l]}
               </h2>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {inTopic.map((a) => (
-                  <Link key={a.slug} href={`/answers/${a.slug}` as never} className="group">
-                    <Card interactive className="h-full">
-                      <h3 className="font-serif text-[20px] leading-[28px] group-hover:text-primary">{a.title[l]}</h3>
-                      <p className="mt-2 line-clamp-3 text-small text-ink-muted">
-                        {a.text}
-                      </p>
-                    </Card>
-                  </Link>
-                ))}
-              </div>
+              <ul className="border-t border-line md:grid md:grid-cols-2 md:gap-x-10">
+          {inTopic.map((x) => (
+            <li key={x.slug} className="border-b border-line">
+              <Link href={`/answers/${x.slug}` as never} className="group block h-full py-5">
+                <span className="block font-serif text-[20px] font-semibold leading-[28px] group-hover:text-primary">{x.title[l]}</span>
+                <span className="mt-2 line-clamp-2 text-small text-ink-muted">{x.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
             </section>
           );
         })}
       </div>
-    </div>
+      </div>
+      <NextStep />
+    </>
   );
 }

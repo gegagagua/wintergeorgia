@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { LinkButton } from "@/components/ui/button";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
 import { comparisons, findComparison } from "@/content/comparisons";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { NextStep } from "@/components/next-step";
 import type { Locale } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -42,6 +43,8 @@ export default async function ComparisonPage({
   const c = findComparison(slug);
   if (!c) notFound();
 
+  const [t, fmt] = await Promise.all([getTranslations("pages"), getFormatter()]);
+
   return (
     <>
       <script
@@ -56,23 +59,12 @@ export default async function ComparisonPage({
           ),
         }}
       />
-      <article className="site-container py-10 md:py-14">
-        <Breadcrumb
-          items={[
-            { name: "Home", path: "/" },
-            { name: "Compare", path: "/compare" },
-            { name: c.title[l] },
-          ]}
-        />
+      <>
+        <PageHero view={c.columns.find((x) => x.resort)?.resort ?? "gudauri"} locale={l} size="detail" crumbs={[ { name: "Home", path: "/" }, { name: "Compare", path: "/compare" }, { name: c.title[l] }, ]} lead={<span className="tabular">{t("updated", { date: fmt.dateTime(new Date(c.updatedAt), { day: "numeric", month: "long", year: "numeric" }) })}</span>} title={c.title[l]} />
+        <article className="site-container py-10 md:py-12">
         <div className="max-w-3xl">
-          <p className="text-small text-ink-muted">Compare</p>
-          <h1 className="mt-2 font-serif text-[40px] leading-[48px] md:text-[52px] md:leading-[60px]">
-            {c.title[l]}
-          </h1>
-          <p className="mt-5 text-ink">{c.intro[l]}</p>
-          <p className="mt-3 text-small text-ink-muted tabular">
-            Updated {c.updatedAt}
-          </p>
+          <p className="text-[18px] leading-[1.65] text-ink">{c.intro[l]}</p>
+
         </div>
 
         <section className="mt-10">
@@ -99,7 +91,7 @@ export default async function ComparisonPage({
         </section>
 
         <section className="mt-12">
-          <h2 className="font-serif text-[28px] leading-[36px]">Verdict by reader</h2>
+          <h2 className="font-serif text-[28px] leading-[36px]">{t("verdictBy")}</h2>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {c.verdictByReader.map((v, i) => (
               <div key={i} className="rounded-lg border border-line bg-surface p-5">
@@ -124,7 +116,9 @@ export default async function ComparisonPage({
               </LinkButton>
             ))}
         </section>
-      </article>
+        </article>
+        <NextStep />
+      </>
     </>
   );
 }

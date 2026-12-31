@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { articles } from "@/content/articles";
 import { getAnswers } from "@/lib/answers";
@@ -14,6 +12,8 @@ import { RelatedStrip } from "@/components/related-strip";
 import { relatedForArticle } from "@/lib/related";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd, faqLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
+import { TripCard } from "@/components/trip-card";
 import type { Locale } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -77,41 +77,22 @@ export default async function AnswerPage({
         }}
       />
 
-      <article className="site-container py-10 md:py-14">
-        <Breadcrumb
-          items={[
-            { name: "Home", path: "/" },
-            { name: label, path: "/answers" },
-            { name: a.title[l] },
-          ]}
-        />
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-2 text-small">
-            <span className="text-link">{label}</span>
-            {a.topic ? (
-              <span className="rounded-pill border border-line bg-surface-raised px-2 py-0.5 tabular text-ink-muted">
-                {TOPIC_LABELS[a.topic][l]}
-              </span>
-            ) : null}
-            <span className="ml-auto tabular text-ink-muted">
-              {t("updated")}{" "}
-              {fmt.dateTime(new Date(dateModified), {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-          </div>
-          <h1 className="mt-3 font-serif text-[40px] leading-[48px] md:text-[52px] md:leading-[60px]">
-            {a.title[l]}
-          </h1>
-
-          <p className="mt-5 rounded-lg border border-primary/20 bg-primary/5 p-5 font-medium text-ink">{a.text}</p>
+      <>
+        <PageHero view={a.resort ?? "gudauri"} locale={l} size="detail" crumbs={[ { name: "Home", path: "/" }, { name: label, path: "/answers" }, { name: a.title[l] }, ]} lead={
+          <>
+            <span>{a.topic ? TOPIC_LABELS[a.topic][l] : label}</span>
+            <span className="tabular">{t("updated")} {fmt.dateTime(new Date(dateModified), { day: "numeric", month: "long", year: "numeric" })}</span>
+          </>
+        } title={a.title[l]} />
+        <article className="site-container py-10 md:py-12">
+        <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px] lg:gap-10">
+          <div className="max-w-[720px]">
+          <p className="font-serif text-[22px] leading-[1.55]">{a.text}</p>
 
           {a.body[l] ? (
             <div className="prose prose-neutral mt-6 max-w-none">
               {a.body[l].split("\n\n").map((p, i) => (
-                <p key={i} className="mt-4 text-ink">
+                <p key={i} className="mt-5 text-[18px] leading-[1.65] text-ink">
                   {p}
                 </p>
               ))}
@@ -132,22 +113,8 @@ export default async function AnswerPage({
             </section>
           ) : null}
 
-          <div className="mt-10 flex flex-wrap gap-3 border-t border-line pt-6">
-            {ctaResort ? (
-              <LinkButton href={`/resorts/${ctaResort.slug}` as never} variant="outline" size="sm">
-                {t("resort", { name: ctaResort.name[l] })}
-              </LinkButton>
-            ) : null}
-            {ctaRoute ? (
-              <LinkButton href={`/transfers/${ctaRoute.slug}` as never} variant="cta" size="sm">
-                {t("book", { route: `${ctaRoute.from[l]} → ${ctaRoute.to[l]}` })}
-              </LinkButton>
-            ) : (
-              <LinkButton href="/transfers" variant="cta" size="sm">
-                {t("bookAny")}
-              </LinkButton>
-            )}
           </div>
+          <TripCard route={ctaRoute} resort={ctaResort} locale={l} />
         </div>
 
         {siblings.length > 0 ? (
@@ -168,7 +135,8 @@ export default async function AnswerPage({
             </div>
           </section>
         ) : null}
-      </article>
+        </article>
+      </>
 
       <RelatedStrip items={await relatedForArticle(a.slug, l)} title={t("related")} />
     </>

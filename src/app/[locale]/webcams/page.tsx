@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ExternalLink, Video } from "lucide-react";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,6 +10,7 @@ import { getWebcams } from "@/lib/content";
 import { resorts } from "@/content/resorts";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
+import { PageHero } from "@/components/page-hero";
 import type { Locale } from "@/i18n/routing";
 
 export async function generateMetadata({
@@ -93,7 +92,7 @@ export default async function WebcamsPage({
   }));
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -105,13 +104,13 @@ export default async function WebcamsPage({
           ),
         }}
       />
-
-      <Breadcrumb items={[{ name: "Home", path: "/" }, { name: label.crumb }]} />
-      <SectionHeader as="h1" title={label.title} />
+      <PageHero view="kazbegi" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: label.crumb }]} title={label.title}>
+        <p>{label.body}</p>
+      </PageHero>
+      <div className="site-container py-10 md:py-12">
 
       <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
         <div>
-          <p className="text-ink-muted">{label.body}</p>
 
           {grouped.every((g) => g.cams.length === 0) ? (
             <div className="mt-6">
@@ -188,6 +187,7 @@ export default async function WebcamsPage({
           </div>
         </aside>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

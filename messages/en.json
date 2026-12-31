@@ -383,7 +383,20 @@
     "errorTitle": "This page didn't load",
     "errorBody": "Try again. If it still doesn't work, open the home page.",
     "retry": "Try again",
-    "source": "Source:"
+    "source": "Source:",
+    "ctaButton": "Choose a route",
+    "moreNews": "More news",
+    "moreEvents": "More events",
+    "morePlaces": "More places nearby",
+    "updated": "Updated {date}",
+    "draft": "Draft",
+    "commonQuestions": "Common questions",
+    "verdictBy": "Who should pick which",
+    "archiveTitle": "Prices for the {season} season",
+    "archiveCurrent": "Current prices",
+    "submitTitle": "Submit an event",
+    "submitBody": "Listing is free. We check every event before it appears.",
+    "nextEvent": "Next up"
   },
   "forms": {
     "resort": "Resort",

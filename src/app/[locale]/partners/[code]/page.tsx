@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { SectionHeader } from "@/components/ui/section-header";
 import { Card } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { partners, findPartner } from "@/content/partners";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/site";
+import { PageHero } from "@/components/page-hero";
 import type { Locale } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -47,7 +46,7 @@ export default async function PartnerDashboard({
   const qrUrl = `/api/partners/${partner.code}/qr.pdf`;
 
   return (
-    <div className="site-container py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -60,15 +59,8 @@ export default async function PartnerDashboard({
           ),
         }}
       />
-      <Breadcrumb
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Partners", path: "/partners" },
-          { name: partner.name },
-        ]}
-      />
-      <SectionHeader kicker="Partner" title={partner.name} />
-
+      <PageHero view="bakuriani" locale={l} crumbs={[ { name: "Home", path: "/" }, { name: "Partners", path: "/partners" }, { name: partner.name }, ]} title={partner.name} />
+      <div className="site-container py-10 md:py-12">
       <div className="grid gap-6 md:grid-cols-[1.3fr_1fr]">
         <Card>
           <p className="text-small text-ink-muted">Referral code</p>
@@ -101,7 +93,8 @@ export default async function PartnerDashboard({
           </p>
         </Card>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

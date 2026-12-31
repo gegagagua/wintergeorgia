@@ -12,9 +12,10 @@ import type { ResortSlug, RouteSlug } from "@/content/types";
 import { HomeHero, type HeroSlide } from "@/components/home-hero";
 import { Photo } from "@/components/photo";
 import { RoadJourney } from "@/components/road-journey";
+import { ResortCard } from "@/components/resort-card";
 import { Slider } from "@/components/slider";
 import { getRoads } from "@/lib/conditions";
-import { articleImage, resortImages } from "@/lib/images";
+import { articleImage, distinctCovers } from "@/lib/images";
 import { routeFromPrice } from "@/lib/route-pricing";
 import { getWeather } from "@/lib/weather";
 import { HowItWorks } from "@/components/how-it-works";
@@ -124,12 +125,7 @@ export default async function HomePage({
 
   const featured = (await getUpcomingEvents()).slice(0, 8);
   const latest = (await getArticles()).slice(0, 3);
-  // Three stories, three different photos.
-  const covers: string[] = [];
-  for (const a of latest) {
-    const spare = [articleImage(a), "/routes/gudauri-kazbegi.jpg", "/routes/mestia-hatsvali.jpg", "/routes/kutaisi-airport-mestia.jpg"];
-    covers.push(spare.find((src) => !covers.includes(src)) ?? articleImage(a));
-  }
+  const covers = distinctCovers(latest);
   const topReviews = latestReviews(5);
   const agg = aggregateRating();
 
@@ -204,18 +200,12 @@ export default async function HomePage({
         >
           {resorts.map((r) => (
             <li key={r.slug} className="w-[78vw] max-w-[340px] md:w-[360px] md:max-w-none">
-              <Link href={`/resorts/${r.slug}` as never} data-tilt className="group relative block h-full pb-7">
-                <span className="gw-pan-x relative block h-[380px] overflow-hidden rounded-lg bg-glacier md:h-[440px]">
-                  <Photo src={resortImages[r.slug].src} alt={resortImages[r.slug].alt} fill quality={60} sizes="(max-width: 768px) 110vw, 660px" className="object-cover" />
+              <ResortCard slug={r.slug} href={`/resorts/${r.slug}`} name={r.name[l]}>
+                <span className="tabular mt-1 flex flex-wrap gap-x-4 text-small text-ink-muted">
+                  <span>{t("altitudeRange", { min: r.altMinM, max: r.altMaxM })}</span>
+                  <span>{r.isLiftResort ? t("liftsCount", { n: r.liftsTotal }) : t("backcountry")}</span>
                 </span>
-                <span data-near className="absolute inset-x-4 bottom-0 block rounded-md border border-line bg-surface p-4 text-ink">
-                  <span className="block font-serif text-[24px] font-semibold leading-[32px] group-hover:text-primary">{r.name[l]}</span>
-                  <span className="tabular mt-1 flex flex-wrap gap-x-4 text-small text-ink-muted">
-                    <span>{t("altitudeRange", { min: r.altMinM, max: r.altMaxM })}</span>
-                    <span>{r.isLiftResort ? t("liftsCount", { n: r.liftsTotal }) : t("backcountry")}</span>
-                  </span>
-                </span>
-              </Link>
+              </ResortCard>
             </li>
           ))}
         </Slider>
