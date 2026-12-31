@@ -4,6 +4,33 @@ import { contentPages } from "./content-pages";
 /** Starting copy for the news table (see db/seed.ts). After that news is edited in /admin/news. */
 export const seedArticles: Article[] = [
   {
+    slug: "new-year-2027-georgian-ski-resorts",
+    locale: "all",
+    template: "news",
+    title: {
+      en: "New Year 2027 at Georgia's ski resorts: the night and the first days",
+      ru: "Новый год 2027 на курортах Грузии: праздничная ночь и первые дни",
+      ka: "ახალი წელი 2027 ქართულ კურორტებზე: სადღესასწაულო ღამე და პირველი დღეები",
+    },
+    excerpt: {
+      en: "Where to see in the New Year in Gudauri and Bakuriani, when the lifts run, and what to sort out before the banks close.",
+      ru: "Где встретить Новый год в Гудаури и Бакуриани, когда работают подъёмники и что успеть до закрытия банков.",
+      ka: "სად შევხვდეთ ახალ წელს გუდაურსა და ბაკურიანში, როდის მუშაობს საბაგირო და რა მოვასწროთ ბანკების დაკეტვამდე.",
+    },
+    body: {
+      en: "In Gudauri, Snow Time Bar at Ereto Hotel has a DJ, live music and fireworks from 23:00 on 31 December. In Bakuriani, Dialog Kokhta holds a gala dinner with singer Giorgi Lapachishvili; music starts at 22:30. The next party in Bakuriani is on 2 January at Area 26.\n\nThe usual lift hours in Gudauri and Bakuriani are 10:00 to 17:00. Gudauri's night skiing normally runs on Fridays and Saturdays from 20:00 to 22:00, and this year 1 and 2 January are a Friday and a Saturday. We have not found a separate holiday timetable, so check with the resort in the morning.\n\n1 and 2 January are public holidays and banks are closed. Take cash out in advance. Taxis are hard to find on 31 December and 1 January, so book your ride early too.\n\nWinter tyres are required on designated mountain roads from 1 December to 1 March. Carry chains, drive in daylight and leave more time than usual: this is one of the busiest weeks of the winter at the resorts.\n\nHappy New Year from georgiawinter. We wish you snow and open roads.",
+      ru: "В Гудаури, в баре Snow Time отеля Ereto, 31 декабря с 23:00 играют диджей и живая музыка, будет фейерверк. В Бакуриани Dialog Kokhta устраивает гала-ужин с певцом Гиорги Лапачишвили, музыка начинается в 22:30. Следующая вечеринка в Бакуриани пройдёт 2 января в Area 26.\n\nОбычные часы работы подъёмников в Гудаури и Бакуриани: с 10:00 до 17:00. Вечернее катание в Гудаури обычно проходит по пятницам и субботам с 20:00 до 22:00, а 1 и 2 января в этом году как раз пятница и суббота. Отдельного праздничного расписания мы не нашли, поэтому утром уточните на курорте.\n\n1 и 2 января выходные дни, банки закрыты. Снимите наличные заранее. 31 декабря и 1 января трудно найти такси, поэтому и машину лучше заказать заранее.\n\nС 1 декабря по 1 марта на установленных горных дорогах обязательны зимние шины. Возьмите цепи, выезжайте засветло и закладывайте больше времени: это одна из самых загруженных недель зимы на курортах.\n\nС Новым годом! Команда georgiawinter желает вам снега и открытых дорог.",
+      ka: "გუდაურში, სასტუმრო Ereto-ს Snow Time Bar-ში, 31 დეკემბერს 23:00-დან დიჯეი, ცოცხალი მუსიკა და ფეიერვერკია. ბაკურიანში Dialog Kokhta გალა ვახშამს მართავს მომღერალ გიორგი ლაფაჩიშვილთან ერთად, მუსიკა 22:30-ზე იწყება. ბაკურიანში შემდეგი წვეულება 2 იანვარს არის, Area 26-ში.\n\nგუდაურსა და ბაკურიანში საბაგიროები ჩვეულებრივ 10:00-დან 17:00-მდე მუშაობს. გუდაურში საღამოს სრიალი, როგორც წესი, პარასკევსა და შაბათსაა, 20:00-დან 22:00-მდე. წელს 1 და 2 იანვარი სწორედ პარასკევი და შაბათია. ცალკე სადღესასწაულო განრიგი ვერ ვიპოვეთ, ამიტომ დილით კურორტზე გადაამოწმეთ.\n\n1 და 2 იანვარი უქმე დღეებია და ბანკები დაკეტილია. ნაღდი ფული წინასწარ გამოიტანეთ. 31 დეკემბერსა და 1 იანვარს ტაქსის პოვნა რთულია, ამიტომ მანქანაც ადრე დაჯავშნეთ.\n\n1 დეკემბრიდან 1 მარტამდე მთის დადგენილ გზებზე ზამთრის საბურავები სავალდებულოა. თან იქონიეთ ჯაჭვები, იარეთ დღის სინათლეზე და გზას ჩვეულებრივზე მეტი დრო დაუთმეთ: კურორტებზე ეს ზამთრის ერთ-ერთი ყველაზე დატვირთული კვირაა.\n\ngeorgiawinter გილოცავთ ახალ წელს! გისურვებთ თოვლსა და ღია გზებს.",
+    },
+    category: "news",
+    author: "georgiawinter editorial",
+    publishedAt: "2026-12-31T18:20:00Z",
+    resort: "gudauri",
+    ctaRoute: "tbilisi-gudauri",
+    sourceName: "Maspindzeli",
+    sourceUrl: "https://maspindzeli.ge/guides/new-year-in-gudauri/",
+  },
+  {
     slug: "ski-season-opens-december-20-2026",
     locale: "all",
     template: "news",

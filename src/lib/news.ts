@@ -36,6 +36,7 @@ async function loadPosts(): Promise<{ posts: Article[]; slugs: string[] }> {
     sourceName: r.sourceName ?? undefined,
     youtubeId: r.youtubeId ?? undefined,
     cover: bundled.get(r.slug)?.cover,
+    ctaRoute: bundled.get(r.slug)?.ctaRoute,
   }));
   return { posts, slugs: rows.map((r) => r.slug) };
 }
