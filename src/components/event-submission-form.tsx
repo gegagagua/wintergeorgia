@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { track } from "@/lib/analytics";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
@@ -33,6 +34,7 @@ export function EventSubmissionForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (res.ok) track("event_submitted");
       const body = (await res.json().catch(() => ({}))) as { message?: string; ok?: boolean };
       setResult({ ok: res.ok, message: body.message ?? (res.ok ? "Received." : "Something went wrong. Try again.") });
     });

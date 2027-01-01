@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { track } from "@/lib/analytics";
 import { Input } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "next-intl";
@@ -64,7 +65,10 @@ export function SeasonAlertForm({ resort, tone = "light" }: Props) {
       });
       const body = (await res.json().catch(() => ({}))) as { message?: string };
       setResult({ ok: res.ok, message: body.message ?? (res.ok ? t.ok : t.err) });
-      if (res.ok) setEmail("");
+      if (res.ok) {
+        setEmail("");
+        track("alert_subscribed", { topic: "season_opening", resort });
+      }
     });
   };
 

@@ -1,12 +1,15 @@
+import { createHash } from "node:crypto";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ContactBlock } from "@/components/contact-block";
 import { PaymentRefresh } from "@/components/payment-refresh";
+import { TrackOnce } from "@/components/track-once";
 import { LinkButton } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { StatusPill } from "@/components/ui/status-pill";
 import { findRoute } from "@/content/routes";
+import { transferProps } from "@/lib/analytics";
 import { extrasLabel, paidOnline, vehicleLabel } from "@/lib/booking-labels";
 import { getBooking } from "@/lib/booking-store";
 import { getRoute } from "@/lib/catalog";
@@ -17,7 +20,8 @@ import type { Locale } from "@/i18n/routing";
 const REFUND_TEXT = { pending: "refundPending", succeeded: "refundSent", failed: "refundFailed" } as const;
 
 export const dynamic = "force-dynamic";
-export const metadata = { robots: { index: false, follow: false } };
+// The address opens the booking: do not pass it on to the next site or to analytics.
+export const metadata = { referrer: "strict-origin" as const, robots: { index: false, follow: false } };
 
 export default async function ConfirmationPage({
   params,
@@ -41,8 +45,16 @@ export default async function ConfirmationPage({
   const failed = b.status === "pending" || b.cancelledReason === "payment_declined";
   const heading = confirmed ? t("title") : waiting ? t("waitingTitle") : failed ? t("failedTitle") : t("cancelledTitle");
 
+  // For analytics: an id that cannot be turned back into the booking reference.
+  const trackingId = createHash("sha256").update(`${b.ref}|${b.createdAt}|${b.email}`).digest("hex").slice(0, 20);
+  const trip = { ...transferProps(b.routeSlug, b.vehicleClass, b.currency === "USD" ? b.amount : undefined), pax: b.pax };
+  const fresh = Date.now() - Date.parse(b.createdAt) < 24 * 3_600_000;
+
   return (
     <div className="site-container py-10 md:py-14">
+      {fresh && confirmed ? <TrackOnce event="booking_confirmed" id={trackingId} props={{ ...trip, payment: paidOnline(b) ? "online" : "later" }} /> : null}
+      {fresh && confirmed && paidOnline(b) ? <TrackOnce event="purchase" id={trackingId} props={{ ...trip, transaction_id: trackingId }} /> : null}
+      {fresh && failed && !waiting ? <TrackOnce event="payment_failed" id={trackingId} props={trip} /> : null}
       <Breadcrumb
         items={[
           { name: t("home"), path: "/" },

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { Route, VehicleClass } from "@/content/types";
+import { track, transferProps } from "@/lib/analytics";
 import { pickDefaultClass, quoteRoute } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
 
@@ -49,6 +50,7 @@ export function QuickBookWidget({ routes, suggested }: Props) {
   }, [suggested, routes]);
 
   const goBook = () => {
+    track("quick_book", { ...transferProps(routeSlug, vc, quote.valid ? quote.amount : undefined), pax });
     startTransition(() => {
       const query = new URLSearchParams({ date: travelDate, pax: String(pax), vehicle: vc });
       router.push(`/transfers/${routeSlug}?${query}#book` as never);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useLocale } from "next-intl";
 import type { Route, VehicleClass } from "@/content/types";
 import { Field, Input, Checkbox, RadioGroup } from "@/components/ui/form";
@@ -13,7 +13,7 @@ import {
   quoteRoute,
   type Extras,
 } from "@/lib/pricing";
-import { readAttribution, track } from "@/lib/analytics";
+import { readAttribution, track, transferProps } from "@/lib/analytics";
 
 const tomorrow = () => {
   const d = new Date();
@@ -174,6 +174,42 @@ export function BookingForm({ route }: { route: Route }) {
         ? t.sharedMax(quote.maxPax)
         : t.overCapacity(quote.maxPax);
 
+  // What analytics reports if the visitor leaves: nothing until they touch the form.
+  const progress = useRef<{ started: boolean; booked: boolean; lastField: string }>({ started: false, booked: false, lastField: "" });
+  const details = { ...transferProps(route.slug, vc, quote.valid ? quote.amount : undefined), pax };
+
+  useEffect(() => {
+    track("view_item", transferProps(route.slug));
+    const state = progress.current;
+    const leave = () => {
+      if (!state.started || state.booked) return;
+      state.started = false;
+      track("booking_abandoned", { route: route.slug, last_field: state.lastField });
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [route.slug]);
+
+  const onFormChange = (e: React.FormEvent) => {
+    const el = e.target as HTMLInputElement;
+    progress.current.lastField = el.id || el.name || "extras";
+    if (progress.current.started) return;
+    progress.current.started = true;
+    track("begin_checkout", details);
+  };
+
+  // The browser refuses to submit and marks each bad field: report the first.
+  const invalidReported = useRef(false);
+  const onInvalid = (e: React.FormEvent) => {
+    if (invalidReported.current) return;
+    invalidReported.current = true;
+    setTimeout(() => (invalidReported.current = false));
+    track("booking_error", { route: route.slug, reason: "field", field: (e.target as HTMLInputElement).id });
+  };
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -182,7 +218,7 @@ export function BookingForm({ route }: { route: Route }) {
     }
     startTransition(async () => {
       const attribution = readAttribution();
-      track("booking_started", { routeSlug: route.slug, vehicleClass: vc, pax });
+      track("booking_submitted", details);
       const res = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -207,22 +243,27 @@ export function BookingForm({ route }: { route: Route }) {
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: unknown };
+        track("booking_error", { route: route.slug, reason: typeof body.error === "string" ? body.error : "rejected" });
         setError(body.error === "payment_unavailable" ? t.payFail : body.error === "price_changed" ? t.priceFail : t.fail);
         return;
       }
       const body = (await res.json()) as { ref: string; redirectUrl: string };
+      progress.current.booked = true;
       window.location.href = body.redirectUrl;
     });
   };
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} onChange={onFormChange} onInvalidCapture={onInvalid} className="space-y-6">
       <div>
         <p className="mb-3 text-small font-medium text-ink">{t.vehicle}</p>
         <RadioGroup
           name="vehicleClass"
           value={vc}
-          onChange={(v) => setVc(v as VehicleClass)}
+          onChange={(v) => {
+            setVc(v as VehicleClass);
+            track("vehicle_selected", { route: route.slug, vehicle: v });
+          }}
           options={classes.map(([k, v]) => ({
             value: k,
             label:

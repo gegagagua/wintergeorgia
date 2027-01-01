@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useLocale } from "next-intl";
+import { track } from "@/lib/analytics";
 import { Input } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
@@ -59,7 +60,10 @@ export function SeatAlertForm({ routeSlug }: { routeSlug: string }) {
       });
       const body = (await res.json().catch(() => ({}))) as { message?: string };
       setResult({ ok: res.ok, message: body.message ?? (res.ok ? t.ok : t.err) });
-      if (res.ok) setEmail("");
+      if (res.ok) {
+        setEmail("");
+        track("alert_subscribed", { topic: "seat_available", route: routeSlug });
+      }
     });
   };
 

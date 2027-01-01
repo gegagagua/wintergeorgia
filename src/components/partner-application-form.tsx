@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { track } from "@/lib/analytics";
 import { useTranslations } from "next-intl";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ export function PartnerApplicationForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (res.ok) track("partner_applied", { partner_type: String(fd.get("type")) });
       setResult({ ok: res.ok, message: res.ok ? t("received") : t("failed") });
     });
   };

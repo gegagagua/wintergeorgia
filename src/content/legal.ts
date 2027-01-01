@@ -111,9 +111,9 @@ export const legal: Record<"terms" | "privacy" | "cancellation", LegalPage> = {
       {
         title: { en: "Statistics", ru: "Статистика", ka: "სტატისტიკა" },
         body: {
-          en: "We count page views without storing who made them. We also use Google Analytics, which sets its own cookies and sends Google data about your visit and device. If you arrive through a partner's link, we remember that partner's code for 30 days.",
-          ru: "Мы считаем просмотры страниц, не сохраняя, кто их открыл. Мы также используем Google Analytics: он ставит свои cookie и передаёт Google данные о посещении и устройстве. Если вы пришли по ссылке партнёра, его код запоминается на 30 дней.",
-          ka: "გვერდების ნახვებს ვითვლით, მაგრამ არ ვინახავთ, ვინ ნახა. ვიყენებთ Google Analytics-საც: ის საკუთარ cookie-ებს აყენებს და Google-ს ვიზიტისა და მოწყობილობის მონაცემებს უგზავნის. თუ პარტნიორის ბმულით შემოხვედით, მის კოდს 30 დღე ვიმახსოვრებთ.",
+          en: "We count page views without storing who made them. We also use Google Analytics, which sets its own cookies and sends Google data about your visit, what you press, the transfer you choose and your device. We do not send it your name, contacts or booking number. If you arrive through a partner's link, we remember that partner's code for 30 days.",
+          ru: "Мы считаем просмотры страниц, не сохраняя, кто их открыл. Мы также используем Google Analytics: он ставит свои cookie и передаёт Google данные о посещении, нажатиях, выбранном трансфере и устройстве. Ваше имя, контакты и номер бронирования мы туда не передаём. Если вы пришли по ссылке партнёра, его код запоминается на 30 дней.",
+          ka: "გვერდების ნახვებს ვითვლით, მაგრამ არ ვინახავთ, ვინ ნახა. ვიყენებთ Google Analytics-საც: ის საკუთარ cookie-ებს აყენებს და Google-ს უგზავნის მონაცემებს ვიზიტზე, დაჭერილ ღილაკებზე, არჩეულ ტრანსფერსა და მოწყობილობაზე. თქვენს სახელს, საკონტაქტო მონაცემებსა და ჯავშნის ნომერს იქ არ ვგზავნით. თუ პარტნიორის ბმულით შემოხვედით, მის კოდს 30 დღე ვიმახსოვრებთ.",
         },
       },
       {

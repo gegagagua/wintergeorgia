@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { track } from "@/lib/analytics";
 import { Input } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
@@ -27,7 +28,10 @@ export function SubscribeForm({ compact = false }: { compact?: boolean }) {
       });
       const body = (await res.json().catch(() => ({}))) as { message?: string };
       setResult({ ok: res.ok, message: body.message ?? (res.ok ? t("sent") : t("tryAgain")) });
-      if (res.ok) setEmail("");
+      if (res.ok) {
+        setEmail("");
+        track("alert_subscribed", { topic: "newsletter" });
+      }
     });
   };
 

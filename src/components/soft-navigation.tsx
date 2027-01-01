@@ -6,6 +6,8 @@ import { useEffect } from "react";
 /** In-site page the link opens, or null when the browser should handle it. */
 function target(event: Event): string | null {
   const link = event.target instanceof Element ? event.target.closest("a") : null;
+  // Leave a booking page with a full load: its address must not become the next page's referrer.
+  if (location.pathname.includes("/transfers/confirmation/")) return null;
   if (!link?.href || link.target || link.hasAttribute("download") || link.hreflang) return null;
   const url = new URL(link.href);
   if (url.origin !== location.origin || /^\/(admin|api)(\/|$)|\./.test(url.pathname)) return null;

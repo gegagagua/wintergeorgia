@@ -53,3 +53,50 @@ test("a route page opened directly never shows a zero price", async ({ page }) =
   await form.locator("label", { hasText: "Shared seat" }).click();
   await expect(form).toContainText("One booking covers 1 seat");
 });
+
+test("analytics hears the whole booking, without personal details", async ({ page }) => {
+  // Kept in the browser's storage, because the list must survive page loads.
+  await page.addInitScript(() => {
+    window.__gw_event = (event, props) => {
+      const seen = JSON.parse(localStorage.getItem("seen") ?? "[]") as unknown[];
+      localStorage.setItem("seen", JSON.stringify([...seen, [event, props]]));
+    };
+  });
+  const seen = () => page.evaluate(() => JSON.parse(localStorage.getItem("seen") ?? "[]") as [string, Record<string, unknown>][]);
+
+  await page.goto("/transfers");
+  await page.locator('main a[href="/transfers/tbilisi-airport-gudauri"]').first().click();
+  await page.waitForURL(/tbilisi-airport-gudauri/);
+  await page.locator("#book form label", { hasText: "Minivan" }).click();
+  await page.getByRole("button", { name: /Book the transfer/i }).click(); // empty: the browser refuses
+  await page.locator("#name").fill("Nino Test");
+  await page.locator("#phone").fill("+995555123456");
+  await page.locator("#email").fill("nino@example.com");
+  await page.getByRole("button", { name: /Book the transfer/i }).click();
+  await page.waitForURL(/\/transfers\/confirmation\/GW-/);
+  await expect.poll(async () => (await seen()).map(([e]) => e)).toEqual([
+    "select_item", "view_item", "vehicle_selected", "begin_checkout", "booking_error", "booking_submitted", "booking_confirmed",
+  ]);
+  const events = await seen();
+  expect(events[0]![1]).toMatchObject({ route: "tbilisi-airport-gudauri" });
+  expect(events[4]![1]).toMatchObject({ reason: "field", field: "name" });
+  expect(events[6]![1]).toMatchObject({ vehicle: "minivan", currency: "USD", payment: "later" });
+  await expect(page.getByRole("main")).toContainText(`$${events[6]![1].value}`); // dollars, as shown
+  expect(JSON.stringify(events)).not.toMatch(/Nino|555123456|example\.com|GW-/);
+
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  expect(await seen()).toHaveLength(7);
+});
+
+test("analytics hears about a booking form left half filled", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__gw_event = (event, props) => {
+      if (event === "booking_abandoned") localStorage.setItem("left", JSON.stringify(props));
+    };
+  });
+  await page.goto("/transfers/tbilisi-airport-gudauri");
+  await page.locator("#phone").fill("+995555123456");
+  await page.goto("/transfers");
+  expect(await page.evaluate(() => localStorage.getItem("left"))).toContain('"last_field":"phone"');
+});

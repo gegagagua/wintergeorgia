@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Analytics } from "@/components/analytics";
+import { Analytics, gaInitScript } from "@/components/analytics";
 import { AttributionCapture } from "@/components/attribution-capture";
+import { ClickTracker } from "@/components/click-tracker";
 import { PageViewBeacon } from "@/components/page-view-beacon";
 import { HeaderScroll } from "@/components/header-scroll";
 import { SoftNavigation } from "@/components/soft-navigation";
@@ -107,6 +108,7 @@ export default async function LocaleLayout({
           <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
         ))}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {gaInitScript ? <script dangerouslySetInnerHTML={{ __html: gaInitScript }} /> : null}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -147,6 +149,7 @@ export default async function LocaleLayout({
             <Analytics />
             <AttributionCapture />
             <PageViewBeacon />
+            <ClickTracker />
             <SoftNavigation />
             <HeaderScroll />
         </NextIntlClientProvider>
