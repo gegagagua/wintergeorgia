@@ -15,7 +15,7 @@ export default async function ConditionsAdmin({ searchParams }: { searchParams: 
   const notice = await searchParams;
   const reports = dbEnabled() ? await loadReports() : null;
   return (
-    <Page title="გზები და თოვლი" intro="საიტი მხოლოდ ბოლო 48 საათის ჩანაწერს აჩვენებს. ტემპერატურა, ქარი და პროგნოზი ავტომატურად ახლდება.">
+    <Page title="გზები და თოვლი" intro="გზის ჩანაწერი საიტზე 12 საათი ჩანს, თოვლისა და საბაგიროების კი 24 საათი. მერე თავად ქრება. ტემპერატურა, ქარი და პროგნოზი ავტომატურად ახლდება.">
       <Flash {...notice} />
       {reports === null ? (
         <NoDatabase />

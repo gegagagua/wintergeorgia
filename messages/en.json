@@ -73,27 +73,22 @@
   },
   "quickBook": {
     "title": "Quick booking",
-    "livePrices": "Live prices",
     "route": "Route",
     "date": "Date",
     "passengers": "Passengers",
     "vehicle": "Vehicle",
-    "shared": "Shared",
+    "shared": "Shared seat",
     "sedan": "Sedan",
     "minivan": "Minivan",
     "suv4x4": "4x4",
     "fixedPrice": "Fixed price",
-    "flatAllIn": "flat, all-in",
-    "perGroup": "per group",
-    "cancelFree": "cancel free ≥24h",
+    "cancelFree": "Free cancellation up to 24 hours before departure",
     "maxPaxForClass": "Max {n} for this class",
     "opening": "Opening…",
     "continueBooking": "Continue booking",
-    "trustFixedPrice": "Fixed price",
-    "trustRefund": "Refund if road closes",
-    "trustDriver": "Driver at T-12h",
     "need4x4": "4x4 recommended",
-    "facts": "{km} km, {h} h"
+    "facts": "{km} km, {h} h",
+    "sharedMax": "One booking covers {n, plural, one {# seat} other {# seats}} in a shared car. For a group, choose a whole car."
   },
   "subscribe": {
     "placeholder": "Email for the weekly bulletin",
@@ -104,12 +99,12 @@
   "resort": {
     "home": "Home",
     "resorts": "Resorts",
-    "liveAt": "Live at {name}",
+    "liveAt": "{name} now",
     "preseason": "Preseason",
     "seasonClosed": "Season closed",
     "topSnow": "Top snow",
     "baseSnow": "Base snow",
-    "new24h": "24h new",
+    "new24h": "New in 24 h",
     "temperature": "Temperature",
     "wind": "Wind",
     "opensToday": "Opens today",
@@ -261,13 +256,13 @@
   },
   "conditions": {
     "noReport": "No report today",
-    "reported": "Reported {when}",
+    "reported": "Confirmed by us {when}",
     "forecast": "Forecast now",
     "wind": "Wind {n} m/s",
     "roadTitle": "Road status to Georgia's ski resorts",
     "roadDesc": "Current status of Jvari Pass, Goderdzi Pass and the Mestia and Bakuriani roads: open, limited or closed, with chain and 4x4 rules.",
-    "roadIntro": "We publish a status only after someone on our side has confirmed it. A report older than 48 hours is removed.",
-    "roadEmpty": "Nobody has confirmed this road in the last 48 hours. Ask us before you set off.",
+    "roadIntro": "We publish a status only after someone on our side has confirmed it, with the time next to it. After 12 hours it is removed, because the road can change quickly.",
+    "roadEmpty": "Nobody has confirmed this road in the last 12 hours. Ask us before you set off.",
     "snowTitle": "Snow and weather at Georgia's ski resorts",
     "snowDesc": "Temperature, wind and a five-day forecast for Gudauri, Bakuriani, Tetnuldi, Hatsvali, Goderdzi and Kazbegi, plus confirmed snow depth and open lifts.",
     "snowIntro": "Temperature, wind and precipitation update automatically. Snow depth and lifts appear once confirmed at the resort.",
@@ -432,5 +427,11 @@
     "bookAny": "Book a transfer",
     "more": "More answers",
     "related": "Read next"
+  },
+  "contact": {
+    "title": "Questions? Contact us",
+    "phone": "Phone",
+    "email": "Email",
+    "idNumber": "ID number {n}"
   }
 }

@@ -10,7 +10,7 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
   const notice = await searchParams;
   const c = dbEnabled() ? await loadContacts() : null;
   return (
-    <Page title="კონტაქტები" intro="შევსებული ველი საიტის ბოლოში, „ჩვენ შესახებ“ გვერდზე და Google-ის მონაცემებში გამოჩნდება. ცარიელი არსად ჩანს.">
+    <Page title="კომპანია და კონტაქტები" intro="შევსებული ველი საიტის ბოლოში, „ჩვენ შესახებ“ გვერდზე, დაჯავშნის გვერდებსა და Google-ის მონაცემებში გამოჩნდება. ცარიელი არსად ჩანს.">
       <Flash {...notice} />
       {c === null ? (
         <NoDatabase />
@@ -18,6 +18,11 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
         <Panel>
           <form action={saveContacts} className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
+              <TextInput label="იურიდიული სახელი" name="legalName" placeholder="შპს …" defaultValue={c.legalName ?? ""} />
+              <TextInput label="საიდენტიფიკაციო კოდი" name="idNumber" inputMode="numeric" defaultValue={c.idNumber ?? ""} />
+              <TextInput label="მისამართი ქართულად" name="address_ka" defaultValue={c.address_ka ?? ""} />
+              <TextInput label="მისამართი ინგლისურად" name="address_en" defaultValue={c.address_en ?? ""} />
+              <TextInput label="მისამართი რუსულად" name="address_ru" defaultValue={c.address_ru ?? ""} />
               <TextInput label="ტელეფონი" name="phone" type="tel" placeholder="+995 5XX XX XX XX" defaultValue={c.phone ?? ""} />
               <TextInput label="WhatsApp-ის ნომერი" name="whatsapp" type="tel" defaultValue={c.whatsapp ?? ""} />
               <TextInput label="ელფოსტა" name="email" type="email" defaultValue={c.email ?? ""} />

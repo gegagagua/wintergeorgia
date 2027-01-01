@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Price } from "@/components/ui/price";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
+import { ContactBlock } from "@/components/contact-block";
 import { BookingForm } from "@/components/booking-form";
 import { LinkButton } from "@/components/ui/button";
 import { PaymentTrustRow } from "@/components/payment-trust-row";
@@ -174,6 +175,7 @@ export default async function RoutePage({
           </div>
 
           <aside className="space-y-6">
+            <ContactBlock locale={l} />
             <div className="rounded-lg border border-line bg-surface-raised p-5">
               <p className="text-small text-ink-muted">{t("byClass")}</p>
               <div className="mt-3">

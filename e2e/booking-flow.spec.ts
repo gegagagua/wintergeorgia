@@ -36,3 +36,20 @@ test("book a Tbilisi Airport → Gudauri sedan transfer", async ({ page }) => {
     await expect(main).toContainText(detail);
   }
 });
+
+test("the car picked on the home page is kept on the route page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Minivan" }).click();
+  await page.getByRole("button", { name: "Continue booking" }).click();
+  await page.waitForURL(/vehicle=minivan/);
+  await expect(page.locator('input[name="vehicleClass"][value="minivan"]')).toBeChecked();
+});
+
+test("a route page opened directly never shows a zero price", async ({ page }) => {
+  await page.goto("/transfers/tbilisi-airport-gudauri");
+  const form = page.locator("#book form");
+  await expect(form.locator('input[name="vehicleClass"][value="sedan"]')).toBeChecked();
+  await expect(form).not.toContainText(/(^|\D)0 ₾/);
+  await form.locator("label", { hasText: "Shared seat" }).click();
+  await expect(form).toContainText("One booking covers 1 seat");
+});

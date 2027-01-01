@@ -74,6 +74,39 @@ test.describe("content admin", () => {
     await expect(page.getByText(`${title} ka`)).toHaveCount(0);
   });
 
+  test("a review needs a real booking, then shows on the home page", async ({ browser, baseURL }) => {
+    const admin = await browser.newContext({ baseURL, httpCredentials: { username, password } });
+    const page = await admin.newPage();
+    const date = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+    const res = await page.request.post("/api/bookings", {
+      data: {
+        routeSlug: "tbilisi-gudauri", travelDate: date, travelTime: "10:00", pax: 2, luggage: 1, skiCount: 0, vehicleClass: "sedan",
+        customerName: "Review Test", phone: "+995555123456", email: "review@example.com", locale: "en", extras: {}, amountGel: 160,
+      },
+    });
+    const { ref } = (await res.json()) as { ref: string };
+    const add = async (bookingRef: string) => {
+      await page.goto("/admin/reviews");
+      await page.locator('[name="bookingRef"]').fill(bookingRef);
+      await page.locator('[name="authorFirstName"]').fill("Anna");
+      await page.locator('[name="body"]').fill("The driver was waiting at arrivals.");
+      await page.getByRole("button", { name: "დამატება" }).click();
+    };
+    await add("GW-NOPE");
+    await expect(page.locator("main [role=alert], [role=alert]").first()).toContainText("ჯავშანი ვერ მოიძებნა");
+    await add(ref);
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByRole("main")).toContainText("The driver was waiting at arrivals.");
+
+    await page.goto("/admin/reviews");
+    await page.locator("li", { hasText: ref }).getByRole("button", { name: "წაშლა" }).click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByRole("main")).not.toContainText("The driver was waiting at arrivals.");
+    await admin.close();
+  });
+
   test("contacts appear in the footer and disappear when cleared", async ({ page }) => {
     const set = async (email: string) => {
       await page.goto("/admin/settings");

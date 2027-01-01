@@ -22,9 +22,9 @@ import { HowItWorks } from "@/components/how-it-works";
 import { Testimonials } from "@/components/testimonials";
 import { resorts } from "@/content/resorts";
 import { getRoutes } from "@/lib/catalog";
-import { getResorts, getUpcomingEvents } from "@/lib/content";
+import { getResorts, getReviews, getUpcomingEvents } from "@/lib/content";
 import { getArticles } from "@/lib/news";
-import { aggregateRating, latestReviews } from "@/config/reviews";
+import { aggregateRating } from "@/config/reviews";
 import { reviewsLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/metadata";
 import type { Locale } from "@/i18n/routing";
@@ -93,7 +93,7 @@ export default async function HomePage({
   const kazbegiFrom = kazbegiRoute ? routeFromPrice(kazbegiRoute) : null;
   const stop = (title: string, body: string, extra?: ReactNode) => (
     <>
-      <h3 className="font-serif text-[36px] leading-[44px] md:text-[52px] md:leading-[60px] md:[&:lang(ka)]:text-[42px]">{title}</h3>
+      <h3 className="font-serif text-[36px] leading-[44px] md:text-[52px] md:leading-[60px] [&:lang(ka)]:text-[28px] md:[&:lang(ka)]:text-[42px]">{title}</h3>
       <p className="mt-3 text-white/90">{body}</p>
       {extra ? <div className="mt-5 flex flex-wrap items-center gap-3">{extra}</div> : null}
     </>
@@ -126,8 +126,9 @@ export default async function HomePage({
   const featured = (await getUpcomingEvents()).slice(0, 8);
   const latest = (await getArticles()).slice(0, 3);
   const covers = distinctCovers(latest);
-  const topReviews = latestReviews(5);
-  const agg = aggregateRating();
+  const reviews = await getReviews();
+  const topReviews = reviews.slice(0, 5);
+  const agg = aggregateRating(reviews);
 
   return (
     <>
@@ -292,7 +293,7 @@ export default async function HomePage({
       {/* Closing dark section: CTA + subscribe */}
       <section className="relative overflow-hidden bg-glacier text-snow">
         <div className="gw-pan-y absolute inset-0 opacity-55">
-          <Photo src="/terrain/kazbegi-d.webp" alt="" fill quality={60} sizes="100vw" className="object-cover" />
+          <Photo src="/terrain/hatsvali-d.webp" alt="" fill quality={60} sizes="100vw" className="object-cover" />
         </div>
         <div className="relative site-container grid gap-10 py-12 md:grid-cols-2 md:py-20">
           <div>

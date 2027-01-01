@@ -4,7 +4,8 @@ import { getRoutes } from "@/lib/catalog";
 import { resorts } from "@/content/resorts";
 import { drivers } from "@/content/drivers";
 import { company } from "@/config/company";
-import { reviews, aggregateRating } from "@/config/reviews";
+import { aggregateRating } from "@/config/reviews";
+import { getReviews } from "@/lib/content";
 import type { Locale } from "@/i18n/routing";
 
 const strings = {
@@ -53,7 +54,8 @@ export async function FactsPanel({ locale }: { locale: Locale }) {
   const activeRoutes = (await getRoutes()).length;
   const resortsCount = resorts.length;
   const publishedDrivers = drivers.filter((d) => d.published).length;
-  const agg = aggregateRating();
+  const reviews = await getReviews();
+  const agg = aggregateRating(reviews);
   const reviewCount = reviews.length;
 
   return (

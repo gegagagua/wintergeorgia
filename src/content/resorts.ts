@@ -32,9 +32,9 @@ export const resorts: Resort[] = [
         ka: "ახალი კუდების საბაგირო აფართოებს ზედა ზონას",
       },
       {
-        en: "Two hours from Tbilisi on the Jvari Pass",
-        ru: "Два часа от Тбилиси по Крестовому перевалу",
-        ka: "ორი საათი თბილისიდან ჯვრის უღელტეხილით",
+        en: "About two hours from Tbilisi, before the Jvari Pass",
+        ru: "Около двух часов от Тбилиси, до Крестового перевала",
+        ka: "თბილისიდან დაახლოებით ორი საათი, ჯვრის უღელტეხილამდე",
       },
     ],
     bestFor: {

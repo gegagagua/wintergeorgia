@@ -27,7 +27,7 @@ ${routes.join("\n")}
 ${(await getResorts()).map((r) => `- [${r.name.en}](${url(`/resorts/${r.slug}`)}): ${r.altMinM}-${r.altMaxM} m, ${r.region}`).join("\n")}
 
 ## Current conditions
-- [Road status](${url("/road-status")}): confirmed by our staff, removed after 48 hours
+- [Road status](${url("/road-status")}): confirmed by our staff, removed after 12 hours
 - [Snow and weather](${url("/snow-report")}): forecast from MET Norway
 - [Conditions as JSON](${url("/api/conditions")})
 

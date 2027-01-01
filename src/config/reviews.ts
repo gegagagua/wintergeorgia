@@ -1,50 +1,33 @@
 /**
- * Reviews collection. Only reviews written here appear on the site, and only
- * ones tied to a real booking (`bookingRef`). Until there are at least 5
- * approved reviews, the AggregateRating block never renders.
- *
- * In production this list is replaced by rows in the `reviews` database
- * table — the shape and the 5-review floor are the same.
+ * Guest reviews. Only ones tied to a real booking are shown, and the average
+ * appears from the fifth review on. The owner adds them in /admin/reviews.
  */
 
-import type { Locale } from "@/i18n/routing";
-import type { RouteSlug } from "@/content/types";
+import { z } from "zod";
 
-export type Review = {
-  id: string;
-  bookingRef: string;
-  rating: 1 | 2 | 3 | 4 | 5;
-  /** Review text in the locale the guest wrote it in. */
-  body: string;
-  locale: Locale;
-  authorFirstName: string;
-  authorOrigin?: string;
-  routeSlug?: RouteSlug;
-  travelDate: string;
-  publishedAt: string;
-  approvedByOwner: true;
-};
+export const REVIEWS_KEY = "reviews";
 
-/**
- * TODO(owner): paste approved post-trip reviews here, each tied to a real
- * booking reference. Nothing is published until an entry exists.
- */
-export const reviews: Review[] = [];
+export const reviewsSchema = z.array(
+  z.object({
+    id: z.string(),
+    bookingRef: z.string(),
+    rating: z.number().int().min(1).max(5),
+    /** In the language the guest wrote it in. */
+    body: z.string(),
+    locale: z.enum(["en", "ru", "ka"]),
+    authorFirstName: z.string(),
+    authorOrigin: z.string().optional(),
+    travelDate: z.string(),
+    publishedAt: z.string(),
+  }),
+);
+
+export type Review = z.infer<typeof reviewsSchema>[number];
 
 export const MINIMUM_REVIEWS_FOR_AGGREGATE = 5;
 
-export function aggregateRating(): { value: number; count: number } | null {
+export function aggregateRating(reviews: Review[]): { value: number; count: number } | null {
   if (reviews.length < MINIMUM_REVIEWS_FOR_AGGREGATE) return null;
   const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
   return { value: Math.round((sum / reviews.length) * 10) / 10, count: reviews.length };
-}
-
-export function reviewsForRoute(slug: RouteSlug): Review[] {
-  return reviews.filter((r) => r.routeSlug === slug);
-}
-
-export function latestReviews(n = 6): Review[] {
-  return [...reviews]
-    .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1))
-    .slice(0, n);
 }

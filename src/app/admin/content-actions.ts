@@ -8,7 +8,9 @@ import type { ResortDetails } from "@/db/schema";
 import { resorts } from "@/content/resorts";
 import type { I18n } from "@/content/types";
 import { requireAdmin } from "@/lib/admin-guard";
-import { CONTACT_KEYS } from "@/lib/content";
+import { REVIEWS_KEY, type Review } from "@/config/reviews";
+import { getBooking } from "@/lib/booking-store";
+import { CONTACT_KEYS, loadReviews } from "@/lib/content";
 import { tbilisiDate } from "@/lib/dates";
 import { EVENT_CATEGORIES, PLACE_CATEGORIES } from "@/lib/section-names";
 import { pingPaths } from "@/lib/indexnow";
@@ -275,6 +277,11 @@ const contactsSchema = z.object({
   instagram: profile(/(^|\.)instagram\.com$/),
   youtube: profile(/(^|\.)youtube\.com$/),
   messenger: z.preprocess(blank, z.string().trim().regex(/^[\w.-]{3,80}$/).optional()),
+  legalName: text(200),
+  idNumber: z.preprocess(blank, z.string().trim().regex(/^(\d{9}|\d{11})$/).optional()),
+  address_en: text(300),
+  address_ru: text(300),
+  address_ka: text(300),
 });
 
 export async function saveContacts(form: FormData) {
@@ -300,4 +307,56 @@ export async function saveContacts(form: FormData) {
   publishCatalog();
   revalidatePath("/admin/settings");
   done("settings");
+}
+
+/* reviews ----------------------------------------------------------------- */
+
+const reviewSchema = z.object({
+  bookingRef: need(40),
+  rating: int(1, 5),
+  body: need(1500),
+  locale: z.enum(["en", "ru", "ka"]),
+  authorFirstName: need(60),
+  authorOrigin: text(60),
+});
+
+async function writeReviews(reviews: Review[]) {
+  const { db, schema } = await database();
+  const value = JSON.stringify(reviews);
+  await db
+    .insert(schema.siteSettings)
+    .values({ key: REVIEWS_KEY, value })
+    .onConflictDoUpdate({ target: schema.siteSettings.key, set: { value, updatedAt: sql`now()` } });
+  publishCatalog();
+  revalidatePath("/admin/reviews");
+}
+
+export async function addReview(form: FormData) {
+  await requireAdmin();
+  const parsed = reviewSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) done("reviews", "invalid");
+  const booking = await getBooking(parsed.data.bookingRef);
+  if (!booking) done("reviews", "booking");
+  const current = await loadReviews();
+  if (current.some((r) => r.bookingRef === booking.ref)) done("reviews", "exists");
+  const review: Review = {
+    ...parsed.data,
+    id: crypto.randomUUID(),
+    bookingRef: booking.ref,
+    travelDate: booking.travelDate,
+    publishedAt: new Date().toISOString(),
+  };
+  await writeReviews([review, ...current]);
+  await audit("create", "review", undefined, { bookingRef: booking.ref, rating: review.rating });
+  done("reviews");
+}
+
+export async function deleteReview(form: FormData) {
+  await requireAdmin();
+  const current = await loadReviews();
+  const gone = current.find((r) => r.id === form.get("id"));
+  if (!gone) done("reviews", "missing");
+  await writeReviews(current.filter((r) => r.id !== gone.id));
+  await audit("delete", "review", undefined, gone);
+  done("reviews");
 }

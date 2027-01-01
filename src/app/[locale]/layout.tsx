@@ -13,7 +13,7 @@ import { MessengerButton } from "@/components/messenger-button";
 import { themeInitScript } from "@/lib/theme-script";
 import { organizationLd, webSiteLd, localBusinessLd } from "@/lib/jsonld";
 import { company } from "@/config/company";
-import { getContacts } from "@/lib/content";
+import { addressIn, getContacts, getReviews } from "@/lib/content";
 import { aggregateRating } from "@/config/reviews";
 import { georgianFonts, cyrillicFonts, sans, serif } from "@/lib/fonts";
 import { pagePhoto } from "@/lib/images";
@@ -90,7 +90,7 @@ export default async function LocaleLayout({
   }
   const typedLocale = locale as Locale;
   setRequestLocale(typedLocale);
-  const [messages, contacts] = await Promise.all([getMessages(), getContacts()]);
+  const [messages, contacts, reviews] = await Promise.all([getMessages(), getContacts(), getReviews()]);
   // Only what client components read; everything else stays on the server.
   const { nav, quickBook, subscribe, theme, forms, pages, locale: localeNames } = messages;
   const clientPages = { errorTitle: pages.errorTitle, errorBody: pages.errorBody, retry: pages.retry, home: pages.home };
@@ -118,11 +118,11 @@ export default async function LocaleLayout({
                 name: company.tradingName,
                 phone: contacts.phone ?? null,
                 email: contacts.email ?? null,
-                streetAddress: company.registeredAddress?.[typedLocale] ?? null,
+                streetAddress: addressIn(contacts, typedLocale) ?? null,
                 addressLocality: "Tbilisi",
                 countryCode: "GE",
                 priceRange: "₾₾",
-                aggregate: aggregateRating(),
+                aggregate: aggregateRating(reviews),
               }),
             ]),
           }}

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { ContactBlock } from "@/components/contact-block";
 import { LinkButton } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -87,6 +88,7 @@ export default async function ConfirmationPage({
         </div>
 
         <aside className="space-y-6">
+          <ContactBlock locale={l} />
           <section className="rounded-lg border border-line bg-surface-raised p-6">
             <p className="text-small text-ink-muted">{t("price")}</p>
             <div className="mt-1"><Price gel={b.amountGel} size="lg" /></div>

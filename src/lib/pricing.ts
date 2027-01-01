@@ -42,3 +42,11 @@ export function refundForCancellation(
   if (hoursUntilDeparture >= 24) return amountGel;
   return Math.round(amountGel * 0.5);
 }
+
+/** A whole car first: a shared seat covers one person, and most people travel together. */
+export function pickDefaultClass(route: Pick<Route, "prices">): VehicleClass {
+  if (route.prices.sedan) return "sedan";
+  if (route.prices.minivan) return "minivan";
+  if (route.prices.suv4x4) return "suv4x4";
+  return "shared";
+}

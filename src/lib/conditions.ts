@@ -6,8 +6,9 @@ import { dbEnabled } from "./db-enabled";
 
 export const CONDITIONS_TAG = "conditions";
 
-/** Older than this is history, not a report. */
-const FRESH_MS = 48 * 3_600_000;
+/** Older than this is history, not a report. A mountain road can close within hours. */
+const ROAD_FRESH_MS = 12 * 3_600_000;
+const SNOW_FRESH_MS = 24 * 3_600_000;
 
 export type RoadReport = { status: Status; restriction: Restriction; note?: string; at: string };
 export type LiveRoad = Road & { report: RoadReport | null };
@@ -75,10 +76,10 @@ const cachedReports = unstable_cache(loadReports, ["condition-reports"], {
 async function freshReports() {
   try {
     const all = await cachedReports();
-    const fresh = (at: string) => Date.now() - new Date(at).getTime() < FRESH_MS;
+    const age = (at: string) => Date.now() - new Date(at).getTime();
     return {
-      roads: Object.fromEntries(Object.entries(all.roads).filter(([, r]) => fresh(r.at))),
-      snow: all.snow.filter((r) => fresh(r.at)),
+      roads: Object.fromEntries(Object.entries(all.roads).filter(([, r]) => age(r.at) < ROAD_FRESH_MS)),
+      snow: all.snow.filter((r) => age(r.at) < SNOW_FRESH_MS),
     };
   } catch (err) {
     console.error("[conditions] reports unavailable", err);

@@ -101,7 +101,7 @@ export async function StatusBoard({
   if (season.state !== "open") {
     return (
       <section
-        aria-label="Conditions board"
+        aria-label={tc("road")}
         className={cn(
           "overflow-hidden rounded-lg border",
           isDark ? "border-white/10 bg-white/5" : "border-line bg-surface",
@@ -223,7 +223,7 @@ export async function StatusBoard({
 
   return (
     <section
-      aria-label="Live conditions"
+      aria-label={tc("road")}
       className={cn(
         "grid grid-cols-2 gap-px overflow-hidden rounded-lg border md:grid-cols-4",
         isDark ? "border-white/10 bg-white/5" : "border-line bg-line",

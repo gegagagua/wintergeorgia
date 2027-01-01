@@ -20,7 +20,8 @@ const NAV = [
   ["/admin/places", "ადგილები"],
   ["/admin/webcams", "კამერები"],
   ["/admin/news", "სიახლეები და ვიდეო"],
-  ["/admin/settings", "კონტაქტები"],
+  ["/admin/reviews", "შეფასებები"],
+  ["/admin/settings", "კომპანია და კონტაქტები"],
   ["/admin/channels", "არხები"],
 ] as const;
 

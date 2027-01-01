@@ -3,6 +3,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { asc, eq } from "drizzle-orm";
 import { company } from "@/config/company";
+import { REVIEWS_KEY, reviewsSchema, type Review } from "@/config/reviews";
 import { events as staticEvents } from "@/content/events";
 import { places as staticPlaces } from "@/content/places";
 import { prices as staticPrices } from "@/content/prices";
@@ -206,13 +207,18 @@ export const getWebcams = source("webcams", loadWebcams, staticWebcams);
 
 /* contacts ---------------------------------------------------------------- */
 
-export const CONTACT_KEYS = ["phone", "whatsapp", "email", "facebook", "instagram", "youtube", "messenger"] as const;
+export const CONTACT_KEYS = ["phone", "whatsapp", "email", "facebook", "instagram", "youtube", "messenger", "legalName", "idNumber", "address_en", "address_ru", "address_ka"] as const;
 export type Contacts = Partial<Record<(typeof CONTACT_KEYS)[number], string>>;
 
 const bundledContacts: Contacts = {
   phone: company.contacts.phone ?? undefined,
   whatsapp: company.contacts.whatsapp ?? undefined,
   email: company.contacts.email ?? undefined,
+  legalName: company.legalName ?? undefined,
+  idNumber: company.idNumber ?? undefined,
+  address_en: company.registeredAddress?.en,
+  address_ru: company.registeredAddress?.ru,
+  address_ka: company.registeredAddress?.ka,
   facebook: company.socials.facebook,
   instagram: company.socials.instagram,
 };
@@ -226,3 +232,17 @@ export async function loadContacts(): Promise<Contacts> {
 
 /** Public contacts and profiles. Missing ones are not shown anywhere. */
 export const getContacts = source("contacts", loadContacts, bundledContacts);
+
+/** Registered address in the reader's language, or in whichever one is filled in. */
+export const addressIn = (c: Contacts, l: "en" | "ru" | "ka") => c[`address_${l}`] ?? c.address_en ?? c.address_ka ?? c.address_ru;
+
+/* reviews ----------------------------------------------------------------- */
+
+export async function loadReviews(): Promise<Review[]> {
+  const { db, s } = await database();
+  const [row] = await db.select().from(s.siteSettings).where(eq(s.siteSettings.key, REVIEWS_KEY));
+  return row ? reviewsSchema.parse(JSON.parse(row.value)) : [];
+}
+
+/** Approved by the owner in /admin/reviews, each tied to a booking. Newest first. */
+export const getReviews = source("reviews", loadReviews, []);

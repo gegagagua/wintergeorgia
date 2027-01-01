@@ -9,6 +9,7 @@ import { PricePlate } from "@/components/ui/price-plate";
 import {
   EXTRA_CHILD_SEAT_GEL,
   EXTRA_SKI_RACK_GEL,
+  pickDefaultClass,
   quoteRoute,
   type Extras,
 } from "@/lib/pricing";
@@ -27,7 +28,7 @@ const strings = {
     sedan: "Sedan",
     minivan: "Minivan",
     suv: "4x4 SUV",
-    perPerson: "Per person · shared vehicle",
+    perPerson: "Price per person",
     uptoPax: (p: number, g: number) => `Up to ${p} passengers · ${g} ₾ flat`,
     date: "Date",
     time: "Time",
@@ -42,25 +43,26 @@ const strings = {
     returnLeg: "Return leg (-10%)",
     fullName: "Full name",
     phone: "Phone (WhatsApp)",
-    phoneHint: "Driver contacts you 12h before pickup.",
+    phoneHint: "You get the driver's number 12 hours before pickup.",
     email: "Email",
     pickup: "Pickup address",
     pickupHint: "Hotel, apartment or landmark.",
     fixedPrice: "Fixed price",
-    cancellationNote: "Free cancellation ≥24h before departure. Refund if the road closes.",
+    cancellationNote: "Free cancellation up to 24 hours before departure. Refund if the road closes.",
     cta: "Book the transfer",
     redirecting: "Booking…",
     overCapacity: (m: number) => `Max ${m} passengers for this vehicle.`,
+    sharedMax: (m: number) => `One booking covers ${m} ${m === 1 ? "seat" : "seats"} in a shared car. For a group, choose a whole car.`,
     pickClass: "Select an available vehicle class.",
     fail: "Could not create the booking. Try again.",
   },
   ru: {
     vehicle: "Класс машины",
-    sharedSeat: "Шеринговое место",
+    sharedSeat: "Место в общей машине",
     sedan: "Седан",
     minivan: "Минивэн",
     suv: "Внедорожник 4x4",
-    perPerson: "С человека · общий автомобиль",
+    perPerson: "Цена за человека",
     uptoPax: (p: number, g: number) => `До ${p} пассажиров · ${g} ₾ фикс`,
     date: "Дата",
     time: "Время",
@@ -75,7 +77,7 @@ const strings = {
     returnLeg: "Обратно (-10%)",
     fullName: "Имя",
     phone: "Телефон (WhatsApp)",
-    phoneHint: "Водитель напишет за 12 часов до подачи.",
+    phoneHint: "Номер водителя вы получите за 12 часов до подачи.",
     email: "Email",
     pickup: "Адрес подачи",
     pickupHint: "Отель, квартира или ориентир.",
@@ -83,17 +85,18 @@ const strings = {
     cancellationNote: "Бесплатная отмена за 24 часа и ранее. Возврат при закрытии дороги.",
     cta: "Забронировать трансфер",
     redirecting: "Бронируем…",
-    overCapacity: (m: number) => `Максимум ${m} пассажиров для этой машины.`,
+    overCapacity: (m: number) => `Максимум пассажиров для этой машины: ${m}.`,
+    sharedMax: (m: number) => `Мест в общей машине в одном бронировании: ${m}. Для компании выберите машину целиком.`,
     pickClass: "Выберите доступный класс машины.",
     fail: "Не удалось создать бронь. Попробуйте снова.",
   },
   ka: {
     vehicle: "მანქანის კლასი",
-    sharedSeat: "გაზიარებული ადგილი",
+    sharedSeat: "ადგილი საერთო მანქანაში",
     sedan: "სედანი",
     minivan: "მინივენი",
     suv: "4x4 ჯიპი",
-    perPerson: "ერთ ადამიანზე · საერთო მანქანა",
+    perPerson: "ფასი ერთ ადამიანზე",
     uptoPax: (p: number, g: number) => `${p} მგზავრამდე · ${g} ₾ ფიქს.`,
     date: "თარიღი",
     time: "დრო",
@@ -108,15 +111,16 @@ const strings = {
     returnLeg: "უკან დაბრუნება (-10%)",
     fullName: "სახელი და გვარი",
     phone: "ტელეფონი (WhatsApp)",
-    phoneHint: "მძღოლი 12 საათით ადრე დაგიკავშირდებათ.",
+    phoneHint: "მძღოლის ნომერს 12 საათით ადრე მიიღებთ.",
     email: "ელ-ფოსტა",
     pickup: "აყვანის მისამართი",
     pickupHint: "სასტუმრო, ბინა ან ორიენტირი.",
     fixedPrice: "ფიქსირებული ფასი",
-    cancellationNote: "უფასო გაუქმება გასვლამდე 24 სთ ან მეტი. გზის დახურვისას — სრული დაბრუნება.",
+    cancellationNote: "გაუქმება უფასოა გასვლამდე 24 საათით ადრე. თუ გზა დაიკეტა, თანხა სრულად ბრუნდება.",
     cta: "ტრანსფერის დაჯავშნა",
     redirecting: "იჯავშნება…",
-    overCapacity: (m: number) => `მაქს. ${m} მგზავრი ამ მანქანისთვის.`,
+    overCapacity: (m: number) => `ამ მანქანაში მაქსიმუმ ${m} მგზავრი ეტევა.`,
+    sharedMax: (m: number) => `ერთი ჯავშანი საერთო მანქანაში ${m} ადგილს მოიცავს. თუ რამდენიმე ხართ, მთელი მანქანა აირჩიეთ.`,
     pickClass: "აირჩიეთ ხელმისაწვდომი კლასი.",
     fail: "დაჯავშნა ვერ შექმნა. სცადეთ თავიდან.",
   },
@@ -129,7 +133,7 @@ export function BookingForm({ route }: { route: Route }) {
   const [error, setError] = useState<string | null>(null);
 
   const classes = Object.entries(route.prices).filter(([, v]) => v) as [VehicleClass, { priceGel: number; maxPax: number }][];
-  const [vc, setVc] = useState<VehicleClass>(classes[0]?.[0] ?? "sedan");
+  const [vc, setVc] = useState<VehicleClass>(pickDefaultClass(route));
   const [pax, setPax] = useState(2);
   const [luggage, setLuggage] = useState(2);
   const [skiCount, setSkiCount] = useState(0);
@@ -156,11 +160,18 @@ export function BookingForm({ route }: { route: Route }) {
   const isAirport = route.fromSlug.includes("airport");
   const quote = useMemo(() => quoteRoute(route, vc, pax, extras), [route, vc, pax, extras]);
 
+  const problem = quote.valid
+    ? null
+    : quote.reason === "class_unavailable"
+      ? t.pickClass
+      : vc === "shared"
+        ? t.sharedMax(quote.maxPax)
+        : t.overCapacity(quote.maxPax);
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!quote.valid) {
-      setError(quote.reason === "over_capacity" ? t.overCapacity(quote.maxPax) : t.pickClass);
       return;
     }
     startTransition(async () => {
@@ -245,7 +256,9 @@ export function BookingForm({ route }: { route: Route }) {
       <div className="flex flex-col items-start justify-between gap-4 rounded-lg border border-line bg-surface-raised p-5 sm:flex-row sm:items-center">
         <div>
           <div className="text-small text-ink-muted">{t.fixedPrice}</div>
-          <div className="mt-1"><PricePlate gel={quote.valid ? quote.amount : 0} size="lg" /></div>
+          <div className="mt-1" aria-live="polite">
+            {quote.valid ? <PricePlate gel={quote.amount} size="lg" /> : <p className="font-medium text-status-limited">{problem}</p>}
+          </div>
           <div className="mt-1 text-small text-ink-muted">{t.cancellationNote}</div>
         </div>
         <Button type="submit" variant="cta" size="lg" className="shrink-0" disabled={pending || !quote.valid}>

@@ -4,9 +4,8 @@ import { setRequestLocale } from "next-intl/server";
 import { ShieldCheck, Phone, MessageCircle, Mail, MapPin, Clock, BadgeCheck } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AlertBanner } from "@/components/ui/alert-banner";
-import { company, isCompanyBlockReady } from "@/config/company";
-import { getContacts } from "@/lib/content";
+import { company } from "@/config/company";
+import { addressIn, getContacts } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { PageHero } from "@/components/page-hero";
@@ -55,7 +54,7 @@ export default async function AboutPage({
     en: {
       crumb: "About",
       kicker: "About",
-      title: `Who runs ${company.tradingName}`,
+      title: `About ${company.tradingName}`,
       legal: "Legal entity",
       idNo: "Georgian ID number",
       registered: "Registered address",
@@ -77,14 +76,11 @@ export default async function AboutPage({
       routes: "routes served",
       driversOnFile: "drivers on file",
       tripsLast: "trips last season",
-      skeletonTitle: "This page is being filled in with real company details",
-      skeletonBody:
-        "We publish the legal entity, the founder and the vetting process once the owner has supplied them. Nothing on this page is placeholder copy.",
     },
     ru: {
       crumb: "О сервисе",
       kicker: "О нас",
-      title: `Кто управляет ${company.tradingName}`,
+      title: `О сервисе ${company.tradingName}`,
       legal: "Юридическое лицо",
       idNo: "ID (ს/ნ)",
       registered: "Юридический адрес",
@@ -106,14 +102,11 @@ export default async function AboutPage({
       routes: "маршрутов",
       driversOnFile: "водителей в деле",
       tripsLast: "поездок в прошлом сезоне",
-      skeletonTitle: "Эта страница заполняется реальными данными компании",
-      skeletonBody:
-        "Юридическое лицо, основатель и процесс проверки водителей публикуются только после подтверждения владельцем. Здесь нет вымышленного текста.",
     },
     ka: {
       crumb: "ჩვენს შესახებ",
       kicker: "ჩვენს შესახებ",
-      title: `ვინ ხელმძღვანელობს ${company.tradingName}-ს`,
+      title: "ჩვენ შესახებ",
       legal: "იურიდიული პირი",
       idNo: "საიდენტიფიკაციო ნომერი",
       registered: "იურიდიული მისამართი",
@@ -135,15 +128,15 @@ export default async function AboutPage({
       routes: "მარშრუტი",
       driversOnFile: "მძღოლი ფაილში",
       tripsLast: "მოგზაურობა გასულ სეზონში",
-      skeletonTitle: "ეს გვერდი ვსებდება კომპანიის ნამდვილი ინფორმაციით",
-      skeletonBody:
-        "იურიდიული პირი, დამფუძნებელი და მძღოლების გადამოწმების პროცესი ქვეყნდება მფლობელის დადასტურების შემდეგ. აქ არ არის მოგონილი ტექსტი.",
     },
   }[l];
 
   const saved = await getContacts();
   const c = {
     ...company,
+    legalName: saved.legalName ?? null,
+    idNumber: saved.idNumber ?? null,
+    address: addressIn(saved, l),
     contacts: {
       ...company.contacts,
       phone: saved.phone ?? null,
@@ -151,7 +144,7 @@ export default async function AboutPage({
       email: saved.email ?? null,
     },
   };
-  const ready = isCompanyBlockReady();
+  const reachable = Boolean(c.contacts.phone || c.contacts.whatsapp || c.contacts.email);
   const stats = c.publicStats;
 
   return (
@@ -169,23 +162,17 @@ export default async function AboutPage({
       />
       <PageHero view="gudauri" locale={l} crumbs={[{ name: "Home", path: "/" }, { name: label.crumb }]} title={label.title} />
       <div className="site-container py-10 md:py-12">
-      {!ready ? (
-        <AlertBanner tone="info" title={label.skeletonTitle}>
-          {label.skeletonBody}
-        </AlertBanner>
-      ) : null}
-
       <div className="mt-8 grid gap-8 md:grid-cols-[2fr_1fr]">
         <div className="space-y-8">
-          {c.legalName || c.idNumber || c.registeredAddress || c.operatingBase || c.foundedYear ? (
+          {c.legalName || c.idNumber || c.address || c.operatingBase || c.foundedYear ? (
           <Card>
             <dl className="grid gap-4 sm:grid-cols-2">
               {c.legalName ? <Fact label={label.legal} value={c.legalName} /> : null}
               {c.idNumber ? (
                 <Fact label={label.idNo} value={<span className="tabular">{c.idNumber}</span>} />
               ) : null}
-              {c.registeredAddress ? (
-                <Fact label={label.registered} value={c.registeredAddress[l]} wide />
+              {c.address ? (
+                <Fact label={label.registered} value={c.address} wide />
               ) : null}
               {c.operatingBase ? (
                 <Fact label={label.base} value={c.operatingBase[l]} wide />
@@ -305,7 +292,7 @@ export default async function AboutPage({
 
         <aside className="space-y-6">
           <Card>
-            <p className="text-small text-ink-muted">{label.contactsTitle}</p>
+            {reachable ? <p className="text-small text-ink-muted">{label.contactsTitle}</p> : null}
             <ul className="mt-4 space-y-3 text-small">
               {c.contacts.phone ? (
                 <ContactRow
@@ -343,14 +330,14 @@ export default async function AboutPage({
                   {c.contacts.telegram}
                 </ContactRow>
               ) : null}
-              {c.contacts.hours ? (
+              {reachable && c.contacts.hours ? (
                 <ContactRow Icon={Clock} label={label.hours}>
                   {c.contacts.hours[l]}
                 </ContactRow>
               ) : null}
-              {c.registeredAddress ? (
+              {c.address ? (
                 <ContactRow Icon={MapPin} label={label.registered}>
-                  {c.registeredAddress[l]}
+                  {c.address}
                 </ContactRow>
               ) : null}
             </ul>

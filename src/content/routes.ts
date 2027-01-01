@@ -14,9 +14,9 @@ export const routes: Route[] = [
     requires4x4: false,
     isScheduled: false,
     description: {
-      en: "Airport-to-Gudauri is the single most-booked transfer of the season. Meet-and-greet at arrivals with a name sign, straight up the Georgian Military Road over the Jvari Pass. Winter tyres and chains on every vehicle; 4x4 available when the pass is limited.",
-      ru: "Аэропорт — Гудаури: самый популярный трансфер сезона. Встреча в зоне прилёта с табличкой, дальше по Военно-Грузинской дороге через Крестовый перевал. Зимняя резина и цепи на каждой машине; при ограничениях на перевале доступен 4x4.",
-      ka: "აეროპორტიდან გუდაურამდე — სეზონის ყველაზე ხშირად დაჯავშნილი ტრანსფერი. შეხვედრა ჩამოსვლის ზონაში სახელობითი ტაბლოთი, შემდეგ — საქართველოს სამხედრო გზა ჯვრის უღელტეხილზე. ზამთრის საბურავები და ჯაჭვები ყველა მანქანაზე; შეზღუდვისას 4x4 ხელმისაწვდომია.",
+      en: "The driver meets you at arrivals with a name sign and takes you up the Georgian Military Road to your hotel. Gudauri comes before the Jvari Pass, so you do not cross it. Winter tyres and chains on every vehicle; a 4x4 is available.",
+      ru: "Водитель встретит вас в зоне прилёта с табличкой и довезёт по Военно-Грузинской дороге до отеля. Гудаури находится до Крестового перевала, через него ехать не нужно. Зимняя резина и цепи на каждой машине, можно выбрать 4x4.",
+      ka: "მძღოლი ჩამოსვლის დარბაზში დაგხვდებათ თქვენი სახელით აბრაზე და საქართველოს სამხედრო გზით სასტუმრომდე მიგიყვანთ. გუდაური ჯვრის უღელტეხილამდეა, ამიტომ მისი გადავლა არ გჭირდებათ. ყველა მანქანას ზამთრის საბურავები და ჯაჭვები აქვს, შეგიძლიათ 4x4-იც აირჩიოთ.",
     },
     prices: {
       shared: { priceGel: 40, maxPax: 1 },
@@ -39,8 +39,8 @@ export const routes: Route[] = [
     isScheduled: false,
     description: {
       en: "Pickup from your Tbilisi hotel or apartment, straight to your Gudauri accommodation. Shared seats available on the morning run; whole-vehicle any time.",
-      ru: "Забор из отеля или квартиры в Тбилиси, доставка прямо к жилью в Гудаури. Утром доступны шеринговые места; целая машина — в любое время.",
-      ka: "აყვანა თბილისის სასტუმროდან ან ბინიდან, პირდაპირ გუდაურის საცხოვრებელამდე. დილით ხელმისაწვდომია გაზიარებული ადგილები; მთელი მანქანა — ნებისმიერ დროს.",
+      ru: "Забор из отеля или квартиры в Тбилиси, доставка прямо к жилью в Гудаури. Утром есть места в общей машине; целая машина — в любое время.",
+      ka: "აყვანა თბილისის სასტუმროდან ან ბინიდან, პირდაპირ გუდაურის საცხოვრებელამდე. დილით არის ადგილები საერთო მანქანაში; მთელი მანქანა — ნებისმიერ დროს.",
     },
     prices: {
       shared: { priceGel: 35, maxPax: 1 },

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { Route, VehicleClass } from "@/content/types";
-import { quoteRoute } from "@/lib/pricing";
+import { pickDefaultClass, quoteRoute } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
 
 type Props = { routes: QuickRoute[]; /** Route picked elsewhere on the page. */ suggested?: string };
@@ -130,17 +130,10 @@ export function QuickBookWidget({ routes, suggested }: Props) {
               {activeRoute.requires4x4 ? `, ${t("need4x4")}` : ""}. {t("cancelFree")}
             </>
           ) : (
-            <span className="font-medium text-status-limited">{t("maxPaxForClass", { n: quote.maxPax })}</span>
+            <span className="font-medium text-status-limited">{t(vc === "shared" ? "sharedMax" : "maxPaxForClass", { n: quote.maxPax })}</span>
           )}
         </p>
       </div>
     </div>
   );
-}
-
-function pickDefaultClass(route: Pick<Route, "prices">): VehicleClass {
-  if (route.prices.sedan) return "sedan";
-  if (route.prices.minivan) return "minivan";
-  if (route.prices.suv4x4) return "suv4x4";
-  return "shared";
 }

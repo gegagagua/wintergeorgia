@@ -10,7 +10,7 @@ const sections: Record<string, Names> = {
   "/snow-report": { en: "Snow report", ru: "Снежная сводка", ka: "თოვლის მდგომარეობა" },
   "/road-status": { en: "Road status", ru: "Состояние дорог", ka: "გზების მდგომარეობა" },
   "/prices": { en: "Prices", ru: "Цены", ka: "ფასები" },
-  "/things-to-do": { en: "Things to do", ru: "Чем заняться", ka: "რის კეთება ღირს" },
+  "/things-to-do": { en: "Things to do", ru: "Чем заняться", ka: "რა გავაკეთოთ" },
   "/events": { en: "Events", ru: "События", ka: "ღონისძიებები" },
   "/journal": { en: "News", ru: "Новости", ka: "სიახლეები" },
   "/answers": { en: "Answers", ru: "Ответы", ka: "პასუხები" },

@@ -21,7 +21,7 @@ export async function generateMetadata({
   const t = {
     en: { title: "Things to do at every Georgian resort", desc: "Paragliding, quad bikes, tubing, spa, bars, rental shops and ski schools. Vetted partners for every ski area." },
     ru: { title: "Чем заняться на курортах Грузии", desc: "Парапланы, квадроциклы, тюбинг, спа, бары, прокаты и школы. Проверенные партнёры для каждой зоны." },
-    ka: { title: "რის კეთება ღირს საქართველოს კურორტებზე", desc: "პარაპლანი, კვადრო, ტუბინგი, სპა, ბარები, ქირავნობა და სასწავლო სკოლები. შემოწმებული პარტნიორები ყველა ზონისთვის." },
+    ka: { title: "რა გავაკეთოთ საქართველოს კურორტებზე", desc: "პარაპლანი, კვადრო, ტუბინგი, სპა, ბარები, ქირავნობა და სასწავლო სკოლები. შემოწმებული პარტნიორები ყველა ზონისთვის." },
   }[l];
   return pageMetadata({ locale: l, path: "/things-to-do", title: t.title, description: t.desc });
 }

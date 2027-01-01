@@ -1,53 +1,67 @@
-import { reviews, aggregateRating, MINIMUM_REVIEWS_FOR_AGGREGATE } from "@/config/reviews";
+import { Button } from "@/components/ui/button";
+import { MINIMUM_REVIEWS_FOR_AGGREGATE } from "@/config/reviews";
+import { loadReviews } from "@/lib/content";
+import { dbEnabled } from "@/lib/db-enabled";
+import { addReview, deleteReview } from "../content-actions";
+import { Flash, NoDatabase, Page, Panel, SelectInput, TextArea, TextInput, type Notice } from "../ui";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Reviews moderation screen. Once Postgres is live this reads from the
- * `reviews` table (status in: 'pending' | 'approved' | 'rejected').
- * For now it reads the config file + explains the floor rule.
- */
-export default function AdminReviews() {
-  const agg = aggregateRating();
-
+export default async function ReviewsAdmin({ searchParams }: { searchParams: Promise<Notice> }) {
+  const notice = await searchParams;
+  const reviews = dbEnabled() ? await loadReviews() : null;
   return (
-    <div className="site-container py-10">
-      <h1 className="font-serif text-[28px] leading-[36px]">Reviews</h1>
-      <p className="mt-2 text-small text-ink-muted">
-        {agg
-          ? `Aggregate rating is live: ${agg.value.toFixed(1)} across ${agg.count} reviews.`
-          : `Aggregate rating hidden until there are at least ${MINIMUM_REVIEWS_FOR_AGGREGATE} approved reviews.`}
-      </p>
-
-      <section className="mt-8">
-        <h2 className="mb-4 font-serif text-[20px] leading-[28px]">
-          Approved reviews ({reviews.length})
-        </h2>
-        {reviews.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-line px-6 py-10 text-center text-small text-ink-muted">
-            No approved reviews yet. The post-trip request flow writes
-            new reviews with status <code>pending</code>; approve them from
-            this screen once wired to Postgres.
-          </div>
-        ) : (
-          <ul className="grid gap-3">
-            {reviews.map((r) => (
-              <li key={r.id} className="rounded-lg border border-line bg-surface p-4">
-                <div className="flex items-center justify-between text-small">
-                  <span className="tabular text-ink-muted">ref {r.bookingRef}</span>
-                  <span className="tabular">{r.rating}★</span>
-                </div>
-                <p className="mt-2 text-ink">&ldquo;{r.body}&rdquo;</p>
-                <p className="mt-2 text-small text-ink-muted">
-                  {r.authorFirstName}
-                  {r.authorOrigin ? ` · ${r.authorOrigin}` : ""} · {r.locale} ·{" "}
-                  {new Date(r.travelDate).toLocaleDateString()}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+    <Page
+      title="შეფასებები"
+      intro={`დაამატეთ მხოლოდ ნამდვილი სტუმრის სიტყვები. თითო შეფასებას ჯავშნის ნომერი სჭირდება. მთავარ გვერდზე ბოლო ხუთი ჩანს, საშუალო ქულა კი ${MINIMUM_REVIEWS_FOR_AGGREGATE} შეფასებიდან.`}
+    >
+      <Flash {...notice} />
+      {reviews === null ? (
+        <NoDatabase />
+      ) : (
+        <>
+          <Panel title="ახალი შეფასება">
+            <form action={addReview} className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextInput label="ჯავშნის ნომერი" name="bookingRef" required />
+                <SelectInput label="ქულა" name="rating" defaultValue="5">
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </SelectInput>
+                <TextInput label="სტუმრის სახელი" name="authorFirstName" required maxLength={60} />
+                <TextInput label="ქვეყანა ან ქალაქი" name="authorOrigin" maxLength={60} />
+                <SelectInput label="რა ენაზე წერს" name="locale" defaultValue="en">
+                  <option value="en">ინგლისური</option>
+                  <option value="ru">რუსული</option>
+                  <option value="ka">ქართული</option>
+                </SelectInput>
+              </div>
+              <TextArea label="ტექსტი, როგორც სტუმარმა დაწერა" name="body" required maxLength={1500} />
+              <Button type="submit" size="sm">დამატება</Button>
+            </form>
+          </Panel>
+          <Panel title={`საიტზეა: ${reviews.length}`}>
+            <ul className="divide-y divide-line">
+              {reviews.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
+                  <div className="max-w-2xl">
+                    <p lang={r.locale}>{r.body}</p>
+                    <p className="mt-1 text-small text-ink-muted">
+                      {r.authorFirstName}
+                      {r.authorOrigin ? `, ${r.authorOrigin}` : ""}. ქულა {r.rating}, ჯავშანი {r.bookingRef}
+                    </p>
+                  </div>
+                  <form action={deleteReview}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <Button type="submit" size="sm" variant="outline">წაშლა</Button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </>
+      )}
+    </Page>
   );
 }

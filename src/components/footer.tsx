@@ -5,12 +5,13 @@ import { LogoLockup } from "./logo";
 import { LanguageLinks } from "./language-links";
 import { getRoutes } from "@/lib/catalog";
 import { resorts } from "@/content/resorts";
-import { getContacts } from "@/lib/content";
+import { addressIn, getContacts } from "@/lib/content";
 
 export async function Footer() {
   const t = await getTranslations("footer");
   const tl = await getTranslations("locale");
   const tc = await getTranslations("conditions");
+  const tk = await getTranslations("contact");
   const l = (await getLocale()) as Locale;
   // All routes, not just a hand-picked 5. Keeps every booking page one click from any page.
   const [routes, contacts] = await Promise.all([getRoutes(), getContacts()]);
@@ -24,6 +25,13 @@ export async function Footer() {
           <p className="mt-4 max-w-sm text-small text-white/70">
             {t("tagline")}
           </p>
+          {contacts.legalName ? (
+            <address className="mt-4 text-small not-italic text-white/75">
+              <span className="block">{contacts.legalName}</span>
+              {contacts.idNumber ? <span className="tabular block">{tk("idNumber", { n: contacts.idNumber })}</span> : null}
+              {addressIn(contacts, l) ? <span className="block">{addressIn(contacts, l)}</span> : null}
+            </address>
+          ) : null}
           <ul className="mt-4 text-small text-white/75">
             {contacts.phone ? (
               <li><a href={`tel:${contacts.phone.replace(/\s+/g, "")}`} className="inline-block py-1 tabular hover:text-snow">{contacts.phone}</a></li>

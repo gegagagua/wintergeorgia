@@ -194,12 +194,3 @@ export const company: Company = {
     // TODO(owner): paste only when accounts are live.
   },
 };
-
-export function isCompanyBlockReady(): boolean {
-  return Boolean(
-    company.legalName &&
-      company.idNumber &&
-      company.registeredAddress &&
-      company.founder?.name,
-  );
-}

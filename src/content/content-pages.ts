@@ -402,8 +402,8 @@ const pages: Article[] = [
     ),
     targetQuery: "arriving at tbilisi airport at night how to get to gudauri",
     oneSentenceAnswer: {
-      en: "A pre-booked transfer from Tbilisi Airport (TBS) to Gudauri is the only reliable late-night option — public marshrutkas stop around 22:00 and taxi drivers at the airport often refuse the Jvari Pass without winter tyres.",
-      ru: "Единственный надёжный ночной вариант из аэропорта Тбилиси (TBS) в Гудаури — заранее заказанный трансфер: маршрутки останавливаются около 22:00, а таксисты у терминала часто отказываются ехать на перевал без зимней резины.",
+      en: "A pre-booked transfer from Tbilisi Airport (TBS) to Gudauri is the only reliable late-night option — public marshrutkas stop around 22:00 and taxi drivers at the airport often refuse the mountain road without winter tyres.",
+      ru: "Единственный надёжный ночной вариант из аэропорта Тбилиси (TBS) в Гудаури — заранее заказанный трансфер: маршрутки останавливаются около 22:00, а таксисты у терминала часто отказываются ехать в горы без зимней резины.",
       ka: "ერთადერთი საიმედო ვარიანტი ღამით თბილისის აეროპორტიდან (TBS) გუდაურამდე — წინასწარ დაჯავშნილი ტრანსფერი: მარშრუტკები ჩერდება დაახ. 22:00-ზე, ტერმინალთან ტაქსისტები ხშირად უარს ამბობენ ზამთრის საბურავების გარეშე.",
     },
     body: E(""),

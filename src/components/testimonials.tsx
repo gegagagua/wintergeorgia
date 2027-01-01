@@ -11,10 +11,8 @@ const strings = {
   en: {
     kicker: "From the guests",
     titleWithRating: (count: number, avg: number) =>
-      `${count} verified reviews · ${avg.toFixed(1)} average`,
-    titleWithoutRating: "Reviews are published once the booking is complete",
-    emptyBody:
-      "We only publish reviews tied to a real booking. Nothing invented, nothing bought. Numbers appear below five reviews — the aggregate rating stays hidden until we have five.",
+      `${count} guest reviews, ${avg.toFixed(1)} out of 5`,
+    titleWithoutRating: "What guests say after the trip",
     prev: "Previous",
     next: "Next",
     goto: (n: number) => `Go to slide ${n}`,
@@ -22,10 +20,8 @@ const strings = {
   ru: {
     kicker: "От гостей",
     titleWithRating: (count: number, avg: number) =>
-      `${count} проверенных отзыва · ${avg.toFixed(1)} в среднем`,
-    titleWithoutRating: "Отзывы публикуются после завершённой поездки",
-    emptyBody:
-      "Публикуем только отзывы, привязанные к реальному бронированию. Ничего придуманного, ничего купленного. Пока отзывов меньше пяти — средняя оценка скрыта.",
+      `${count} отзывов, средняя оценка ${avg.toFixed(1)} из 5`,
+    titleWithoutRating: "Что говорят гости после поездки",
     prev: "Назад",
     next: "Вперёд",
     goto: (n: number) => `Слайд ${n}`,
@@ -33,10 +29,8 @@ const strings = {
   ka: {
     kicker: "სტუმრებისგან",
     titleWithRating: (count: number, avg: number) =>
-      `${count} შემოწმებული შეფასება · საშუალო ${avg.toFixed(1)}`,
-    titleWithoutRating: "შეფასებები ქვეყნდება მოგზაურობის დასრულების შემდეგ",
-    emptyBody:
-      "ვაქვეყნებთ მხოლოდ ნამდვილ ჯავშანთან მიბმულ შეფასებებს. არაფერი მოგონილი, არაფერი ნაყიდი. ხუთ შეფასებამდე საშუალო ქულა იმალება.",
+      `${count} შეფასება, საშუალო ქულა ${avg.toFixed(1)} 5-დან`,
+    titleWithoutRating: "რას ამბობენ სტუმრები მგზავრობის შემდეგ",
     prev: "უკან",
     next: "წინ",
     goto: (n: number) => `სლაიდი ${n}`,
@@ -44,9 +38,7 @@ const strings = {
 };
 
 /**
- * Real-only review carousel. If `reviews` is empty, we render an honest
- * empty state (no fake quotes). The aggregate line only appears once the
- * owner has approved ≥5 reviews — enforced here *and* in reviews.ts.
+ * Review carousel. Nothing without reviews; the average only from the fifth on.
  */
 export function Testimonials({
   reviews,
@@ -67,17 +59,7 @@ export function Testimonials({
     return () => window.clearInterval(id);
   }, [paused, reviews.length]);
 
-  if (reviews.length === 0) {
-    return (
-      <section className="site-container py-16">
-        <p className="text-small text-ink-muted">{s.kicker}</p>
-        <h2 className="mt-1 font-serif text-[28px] leading-[36px] md:text-[32px] md:leading-[40px]">
-          {s.titleWithoutRating}
-        </h2>
-        <p className="mt-4 max-w-prose text-ink-muted">{s.emptyBody}</p>
-      </section>
-    );
-  }
+  if (reviews.length === 0) return null;
 
   return (
     <section

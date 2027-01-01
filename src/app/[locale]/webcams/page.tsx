@@ -60,7 +60,7 @@ export default async function WebcamsPage({
       viewLink: "View live",
       offline: "Camera offline",
       bookCta: "Book a transfer",
-      conditions: "Live conditions",
+      conditions: "Roads to the resorts",
     },
     ru: {
       crumb: "Веб-камеры",
@@ -70,7 +70,7 @@ export default async function WebcamsPage({
       viewLink: "Смотреть",
       offline: "Камера оффлайн",
       bookCta: "Забронировать трансфер",
-      conditions: "Живая обстановка",
+      conditions: "Состояние дорог",
     },
     ka: {
       crumb: "ვებკამერები",
@@ -80,7 +80,7 @@ export default async function WebcamsPage({
       viewLink: "ნახვა",
       offline: "კამერა გათიშულია",
       bookCta: "ტრანსფერის დაჯავშნა",
-      conditions: "ცოცხალი მდგომარეობა",
+      conditions: "გზების მდგომარეობა",
     },
   }[l];
 

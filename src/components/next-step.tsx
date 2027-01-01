@@ -8,7 +8,7 @@ export async function NextStep({ href = "/transfers", route }: { href?: string; 
   return (
     <section className="relative overflow-hidden bg-glacier text-snow">
       <div className="gw-pan-y absolute inset-0 opacity-55">
-        <Photo src="/terrain/kazbegi-d.webp" alt="" fill quality={60} sizes="100vw" className="object-cover" />
+        <Photo src="/terrain/hatsvali-d.webp" alt="" fill quality={60} sizes="100vw" className="object-cover" />
       </div>
       <div className="site-container relative py-12 md:py-16">
         <h2 className="font-serif text-[28px] leading-[1.3] md:text-[36px]">{route ?? t("ctaTitle")}</h2>
