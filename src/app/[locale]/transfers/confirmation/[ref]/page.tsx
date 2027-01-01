@@ -14,6 +14,8 @@ import { usd } from "@/lib/money";
 import { awaitingPayment } from "@/lib/payment";
 import type { Locale } from "@/i18n/routing";
 
+const REFUND_TEXT = { pending: "refundPending", succeeded: "refundSent", failed: "refundFailed" } as const;
+
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -102,8 +104,8 @@ export default async function ConfirmationPage({
             <p className="text-small text-ink-muted">{t("price")}</p>
             <div className="mt-1">{b.currency === "USD" ? <Price usd={b.amount} size="lg" /> : <Price gel={b.amount} size="lg" />}</div>
             {paidOnline(b) ? <p className="mt-2 text-small">{t("paid")}</p> : waiting ? null : <p className="mt-2 text-small">{t("notCharged")}</p>}
-            {b.refundAmount && (b.refundStatus === "pending" || b.refundStatus === "succeeded") ? (
-              <p className="mt-2 text-small">{t(b.refundStatus === "succeeded" ? "refundSent" : "refundPending", { amount: usd(b.refundAmount) })}</p>
+            {b.refundAmount && b.refundStatus ? (
+              <p className="mt-2 text-small">{t(REFUND_TEXT[b.refundStatus], { amount: usd(b.refundAmount) })}</p>
             ) : null}
             <p className="mt-2 text-small text-ink-muted">{t("cancellation")}</p>
           </section>

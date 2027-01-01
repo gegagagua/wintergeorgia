@@ -223,6 +223,7 @@
     "payNow": "Pay now",
     "paid": "Paid online.",
     "refundPending": "We are sending {amount} back to your card.",
+    "refundFailed": "The {amount} refund has not gone through yet. We will send it again.",
     "refundSent": "{amount} was sent back to your card.",
     "title": "Booking confirmed",
     "thanks": "Thank you, {name}. Your place is saved. Keep the reference number for the day of travel.",
