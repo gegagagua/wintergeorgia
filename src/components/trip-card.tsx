@@ -1,3 +1,4 @@
+import { usd } from "@/lib/money";
 import { getTranslations } from "next-intl/server";
 import { Photo } from "@/components/photo";
 import { LinkButton } from "@/components/ui/button";
@@ -19,7 +20,7 @@ export async function TripCard({ route, resort, locale }: { route?: Route; resor
         <h2 className="font-serif text-[22px] leading-[30px]">{route ? `${route.from[locale]} → ${route.to[locale]}` : t("ctaTitle")}</h2>
         {from ? (
           <p className="tabular mt-2 text-[17px]">
-            {from.priceGel} ₾ <span className="text-small text-ink-muted">{from.perSeat ? tr("perSeat") : th("perVehicle")}</span>
+            {usd(from.priceUsd)} <span className="text-small text-ink-muted">{from.perSeat ? tr("perSeat") : th("perVehicle")}</span>
           </p>
         ) : null}
         <p className="mt-2 text-small text-ink-muted">{t("ctaBody")}</p>

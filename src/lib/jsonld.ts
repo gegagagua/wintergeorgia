@@ -191,14 +191,14 @@ export function productWithOfferLd({
   name,
   description,
   image,
-  priceGel,
+  priceUsd,
 }: {
   locale: Locale;
   slug: string;
   name: string;
   description?: string;
   image: string;
-  priceGel: number;
+  priceUsd: number;
 }): Json {
   return {
     "@context": "https://schema.org",
@@ -210,8 +210,8 @@ export function productWithOfferLd({
     brand: { "@type": "Brand", name: "georgiawinter" },
     offers: {
       "@type": "Offer",
-      priceCurrency: "GEL",
-      price: priceGel.toFixed(2),
+      priceCurrency: "USD",
+      price: priceUsd.toFixed(2),
       availability: "https://schema.org/InStock",
       url: localeUrl(locale, `/transfers/${slug}`),
     },
@@ -231,7 +231,7 @@ export function transferServiceLd({
   description,
   fromName,
   toName,
-  priceGel,
+  priceUsd,
   distanceKm,
   durationMin,
   aggregate,
@@ -242,7 +242,7 @@ export function transferServiceLd({
   description?: string;
   fromName: string;
   toName: string;
-  priceGel: number;
+  priceUsd: number;
   distanceKm?: number;
   durationMin?: number;
   aggregate?: { value: number; count: number } | null;
@@ -270,8 +270,8 @@ export function transferServiceLd({
     offers: {
       "@type": "Offer",
       url,
-      priceCurrency: "GEL",
-      price: priceGel.toFixed(2),
+      priceCurrency: "USD",
+      price: priceUsd.toFixed(2),
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       validFrom: new Date().toISOString().slice(0, 10),
@@ -302,8 +302,8 @@ export function transferServiceLd({
             ],
             ...(duration ? { subjectOf: { "@type": "CreativeWork", about: `${distanceKm} km` } } : {}),
           },
-          price: priceGel.toFixed(2),
-          priceCurrency: "GEL",
+          price: priceUsd.toFixed(2),
+          priceCurrency: "USD",
           url,
         },
       ],
@@ -690,7 +690,7 @@ export function localBusinessLd({
       : {}),
     areaServed: { "@type": "Country", name: "Georgia" },
     serviceType: "Private airport and ski-resort transfers",
-    currenciesAccepted: "GEL",
+    currenciesAccepted: "USD",
     ...(priceRange ? { priceRange } : {}),
     ...(aggregate
       ? {

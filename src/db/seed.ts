@@ -165,50 +165,50 @@ async function main() {
   }
 
   // ---------- route_prices — one row per route/vehicle class ----------
-  // Prices in tetri (integer). Placeholder values, must be confirmed with
+  // Prices in US cents (integer). Placeholder values, must be confirmed with
   // drivers before launch (docs/02-information-architecture.md).
-  const priceGrid: Record<string, Partial<Record<"shared" | "sedan" | "minivan" | "suv4x4", { tetri: number; pax: number }>>> = {
+  const priceGrid: Record<string, Partial<Record<"shared" | "sedan" | "minivan" | "suv4x4", { cents: number; pax: number }>>> = {
     "tbilisi-airport-gudauri": {
-      shared: { tetri: 4000, pax: 1 },
-      sedan: { tetri: 18000, pax: 3 },
-      minivan: { tetri: 26000, pax: 7 },
-      suv4x4: { tetri: 30000, pax: 5 },
+      shared: { cents: 1500, pax: 1 },
+      sedan: { cents: 7000, pax: 3 },
+      minivan: { cents: 10100, pax: 7 },
+      suv4x4: { cents: 11600, pax: 5 },
     },
     "tbilisi-gudauri": {
-      shared: { tetri: 3500, pax: 1 },
-      sedan: { tetri: 16000, pax: 3 },
-      minivan: { tetri: 24000, pax: 7 },
+      shared: { cents: 1400, pax: 1 },
+      sedan: { cents: 6200, pax: 3 },
+      minivan: { cents: 9300, pax: 7 },
     },
     "tbilisi-bakuriani": {
-      sedan: { tetri: 22000, pax: 3 },
-      minivan: { tetri: 32000, pax: 7 },
+      sedan: { cents: 8500, pax: 3 },
+      minivan: { cents: 12400, pax: 7 },
     },
     "tbilisi-kazbegi": {
-      suv4x4: { tetri: 35000, pax: 5 },
-      minivan: { tetri: 30000, pax: 7 },
+      suv4x4: { cents: 13500, pax: 5 },
+      minivan: { cents: 11600, pax: 7 },
     },
     "gudauri-kazbegi": {
-      suv4x4: { tetri: 14000, pax: 5 },
+      suv4x4: { cents: 5400, pax: 5 },
     },
     "kutaisi-airport-mestia": {
-      minivan: { tetri: 45000, pax: 7 },
+      minivan: { cents: 17400, pax: 7 },
     },
     "zugdidi-mestia": {
-      minivan: { tetri: 25000, pax: 7 },
+      minivan: { cents: 9700, pax: 7 },
     },
     "mestia-tetnuldi": {
-      shared: { tetri: 3000, pax: 1 },
-      suv4x4: { tetri: 15000, pax: 5 },
+      shared: { cents: 1200, pax: 1 },
+      suv4x4: { cents: 5800, pax: 5 },
     },
     "mestia-hatsvali": {
-      suv4x4: { tetri: 8000, pax: 5 },
+      suv4x4: { cents: 3100, pax: 5 },
     },
     "batumi-goderdzi": {
-      suv4x4: { tetri: 30000, pax: 5 },
+      suv4x4: { cents: 11600, pax: 5 },
     },
     "tbilisi-airport-batumi": {
-      sedan: { tetri: 38000, pax: 3 },
-      minivan: { tetri: 52000, pax: 7 },
+      sedan: { cents: 14700, pax: 3 },
+      minivan: { cents: 20100, pax: 7 },
     },
   };
 
@@ -216,8 +216,8 @@ async function main() {
     for (const [vc, meta] of Object.entries(prices)) {
       if (!meta) continue;
       await db.execute(sql`
-        INSERT INTO route_prices (route_id, vehicle_class, price_tetri, max_pax, valid_from)
-        SELECT id, ${vc}, ${meta.tetri}, ${meta.pax}, DATE '2026-01-01'
+        INSERT INTO route_prices (route_id, vehicle_class, price_cents, max_pax, valid_from)
+        SELECT id, ${vc}, ${meta.cents}, ${meta.pax}, DATE '2026-01-01'
         FROM routes WHERE slug = ${slug}
         ON CONFLICT DO NOTHING;
       `);

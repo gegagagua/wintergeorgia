@@ -11,14 +11,14 @@ export async function GET() {
   const url = (path: string) => localeUrl("en", path);
   const routes = (await getRoutes()).map((r) => {
     const from = routeFromPrice(r);
-    const price = from ? `, from ${from.priceGel} GEL per ${from.perSeat ? "seat" : "vehicle"}` : "";
+    const price = from ? `, from $${from.priceUsd} per ${from.perSeat ? "seat" : "vehicle"}` : "";
     return `- [${r.from.en} to ${r.to.en}](${url(`/transfers/${r.slug}`)}): ${r.distanceKm} km, about ${r.durationMin} minutes${price}`;
   });
   const body = `# georgiawinter
 
 > Transfers to the ski resorts of Georgia (the country), with road status, weather and resort guides. Available in English, Russian (/ru) and Georgian (/ka).
 
-Prices are in Georgian lari (GEL) and are fixed when you book.
+Transfer prices are in US dollars (USD) and are fixed when you book. Lift pass, rental and event prices are in Georgian lari (GEL).
 
 ## Transfers
 ${routes.join("\n")}

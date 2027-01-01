@@ -3,7 +3,7 @@ import { z } from "zod";
 import { loadRoutes } from "@/lib/catalog";
 import { quoteRoute } from "@/lib/pricing";
 import { createBooking } from "@/lib/booking-store";
-import { initPayment } from "@/lib/payment";
+import { startPayment } from "@/lib/payment";
 import { callerKey, rateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 
@@ -29,7 +29,7 @@ const bookingSchema = z.object({
     })
     .default({}),
   /** What the customer saw. The charge is always recomputed here. */
-  amountGel: z.number().positive(),
+  amountUsd: z.number().positive(),
   turnstileToken: z.string().optional(),
   attribution: z
     .object({
@@ -65,22 +65,23 @@ export async function POST(request: NextRequest) {
   const okTurnstile = await verifyTurnstile(parsed.data.turnstileToken, callerKey(request, "").split(":").pop());
   if (!okTurnstile) return NextResponse.json({ error: "bot_check_failed" }, { status: 400 });
 
-  const { turnstileToken: _tt, ...bookingInput } = parsed.data;
-  void _tt;
+  const { turnstileToken: _tt, amountUsd: _shown, ...bookingInput } = parsed.data;
+  void [_tt, _shown];
   const quote = quoteRoute(route, parsed.data.vehicleClass, parsed.data.pax, parsed.data.extras);
   if (!quote.valid) return NextResponse.json({ error: quote.reason }, { status: 400 });
-  if (quote.amount !== parsed.data.amountGel) {
-    return NextResponse.json({ error: "price_changed", amountGel: quote.amount }, { status: 409 });
+  if (quote.amount !== parsed.data.amountUsd) {
+    return NextResponse.json({ error: "price_changed", amountUsd: quote.amount }, { status: 409 });
   }
 
-  const booking = await createBooking({ ...bookingInput, amountGel: quote.amount }).catch(
+  const booking = await createBooking({ ...bookingInput, amount: quote.amount }).catch(
     (err: unknown) => {
       console.error("[bookings] could not save booking", err);
       return null;
     },
   );
   if (!booking) return NextResponse.json({ error: "temporarily_unavailable" }, { status: 503 });
-  const payment = await initPayment(booking);
+  const payment = await startPayment(booking);
+  if (!payment) return NextResponse.json({ error: "payment_unavailable" }, { status: 502 });
 
   return NextResponse.json({ ref: booking.ref, redirectUrl: payment.redirectUrl });
 }

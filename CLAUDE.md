@@ -34,7 +34,7 @@ and as a partner sales channel (QR code at reception → commission).
 - Payload CMS (self-hosted, inside the Next app) for journal / catalog / events
 - Upstash Redis + QStash for caching and queued notifications
 - MapLibre GL + MapTiler for maps
-- BOG or TBC e-commerce for payments; WhatsApp Business API + email for confirmations
+- Dodo Payments (hosted checkout, USD) for payments; WhatsApp Business API + email for confirmations
 - Deployed on Vercel (or Cloudflare) + Neon, EU region
 
 ## Conventions
@@ -44,7 +44,8 @@ and as a partner sales channel (QR code at reception → commission).
 - Server Components by default. Client Components only for interactive widgets
   (booking form, calendar, map, filters).
 - All user-facing strings come from `messages/{locale}.json` — never hardcode copy in components.
-- Money is stored in minor units (tetri) as integers. Never floats.
+- Money is stored in minor units as integers. Never floats. Transfers are in USD (cents);
+  lift passes, rental, catalog and events are in GEL (tetri).
 - All timestamps stored UTC; displayed in `Asia/Tbilisi`.
 - Validation with Zod at every boundary (form, API route, webhook).
 - No `any`. No `@ts-ignore` without a comment explaining why.

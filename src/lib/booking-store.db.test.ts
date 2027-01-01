@@ -53,21 +53,30 @@ describe.skipIf(!url)("postgres-backed bookings and catalog", () => {
       email: "test@example.com",
       locale: "ka",
       extras: { childSeat: true },
-      amountGel: 175,
+      amount: 175,
       attribution: { utmSource: "test" },
     });
     ref = created.ref;
     expect(await store.getBooking(created.ref)).toMatchObject({
       routeSlug: "tbilisi-gudauri",
       travelTime: "14:30",
-      amountGel: 175,
-      commissionGel: 35,
+      amount: 175,
+      commission: 35,
       status: "pending",
       extras: { childSeat: true },
       attribution: { utmSource: "test" },
     });
     expect((await store.updateBooking(created.ref, { status: "paid" }))?.status).toBe("paid");
     expect((await store.listBookings()).some((b) => b.ref === created.ref)).toBe(true);
+
+    // Only money Dodo took can be refunded, and only one refund can be claimed.
+    const claim = () => store.updateBooking(created.ref, { refundStatus: "pending", refundAmount: 87.5 }, { refundable: true });
+    expect(await claim()).toBeUndefined();
+    await store.updateBooking(created.ref, { paymentRef: "pay_dbtest" });
+    const claims = await Promise.all([claim(), claim()]);
+    expect(claims.filter(Boolean)).toHaveLength(1);
+    expect(await store.getBookingByPayment("pay_dbtest")).toMatchObject({ ref: created.ref, refundAmount: 87.5, currency: "USD" });
+    expect(await store.updateBooking(created.ref, { status: "paid" }, { status: "pending" })).toBeUndefined();
   });
 
   it("refuses a booking for a route that does not exist", async () => {
@@ -86,7 +95,7 @@ describe.skipIf(!url)("postgres-backed bookings and catalog", () => {
         email: "test@example.com",
         locale: "en",
         extras: {},
-        amountGel: 100,
+        amount: 100,
       }),
     ).rejects.toThrow();
   });

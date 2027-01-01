@@ -4,11 +4,12 @@
  */
 
 import type { Locale } from "@/i18n/routing";
+import { dodoEnabled } from "@/lib/dodo";
 
 type I18n = Record<Locale, string>;
 
 export type PaymentConfig = {
-  /** Off until a real processor takes cards. While off, the site must not mention card payment. */
+  /** True once the Dodo keys are set. Until then the site must not mention card payment. */
   cardsLive: boolean;
   /** The processor that actually clears the card. */
   provider: {
@@ -19,29 +20,24 @@ export type PaymentConfig = {
     url?: string;
   };
   acceptedBrands: Array<"visa" | "mastercard" | "amex" | "unionpay" | "applepay" | "googlepay">;
-  secure3dsNote: I18n;
+  securityNote: I18n;
   cancellationShort: I18n;
   roadClosureRefund: I18n;
-  currency: "GEL";
+  currency: "USD";
 };
 
-/**
- * TODO(owner): confirm which processor you ship with (BOG, TBC, Stripe…) and
- * replace the publicLabel accordingly. Default below reads "card processor" so
- * nothing invented ships to users.
- */
 export const payments: PaymentConfig = {
-  cardsLive: false,
+  cardsLive: dodoEnabled(),
   provider: {
-    name: "card_processor",
-    publicLabel: "a certified Georgian card processor",
-    // TODO(owner): add url when the processor is picked, e.g. "https://bog.ge".
+    name: "dodo",
+    publicLabel: "Dodo Payments",
+    url: "https://dodopayments.com",
   },
   acceptedBrands: ["visa", "mastercard"],
-  secure3dsNote: {
-    en: "All card payments go through 3-D Secure. We never see your card number.",
-    ru: "Все платежи проходят через 3-D Secure. Мы не видим номер карты.",
-    ka: "ყველა გადახდა 3-D Secure-ით ხდება. ბარათის ნომერი ჩვენ არ გვიხილავს.",
+  securityNote: {
+    en: "You pay in US dollars on the secure page of Dodo Payments. We never see your card number.",
+    ru: "Вы платите в долларах США на защищённой странице Dodo Payments. Номер карты мы не видим.",
+    ka: "იხდით დოლარში, Dodo Payments-ის დაცულ გვერდზე. ბარათის ნომერს ჩვენ ვერ ვხედავთ.",
   },
   cancellationShort: {
     en: "Free cancellation 24 hours before departure. 50% within 24 hours. Flight delays never penalised.",
@@ -53,5 +49,5 @@ export const payments: PaymentConfig = {
     ru: "Если в день поездки дорога закрыта — бронь переносится или возвращается полностью, без комиссии.",
     ka: "თუ გასამგზავრებელ დღეს გზა დახურულია, ჯავშანი გადაინაცვლებს ან სრულად ბრუნდება, საკომისიოს გარეშე.",
   },
-  currency: "GEL",
+  currency: "USD",
 };

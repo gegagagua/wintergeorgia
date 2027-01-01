@@ -145,9 +145,9 @@ const pages: Article[] = [
     },
     targetQuery: "how to get from tbilisi to gudauri",
     oneSentenceAnswer: {
-      en: "Book a private transfer from {tbilisi-gudauri.car} GEL per car, take a shared seat for {tbilisi-gudauri.seat} GEL, ride a minibus from Didube station or drive yourself. It is {tbilisi-gudauri.km} km and takes about {tbilisi-gudauri.time}.",
-      ru: "Можно заказать трансфер от {tbilisi-gudauri.car} GEL за машину, взять место в общей машине за {tbilisi-gudauri.seat} GEL, поехать на маршрутке от станции Дидубе или на своей машине. Ехать {tbilisi-gudauri.km} км, около {tbilisi-gudauri.time}.",
-      ka: "შეგიძლიათ დაჯავშნოთ ტრანსფერი {tbilisi-gudauri.car} ლარიდან (მთელი მანქანა), აიღოთ ერთი ადგილი {tbilisi-gudauri.seat} ლარად, წახვიდეთ მარშრუტკით დიდუბიდან ან საკუთარი მანქანით. მანძილი {tbilisi-gudauri.km} კმ-ია, გზას დაახლოებით {tbilisi-gudauri.time} სჭირდება.",
+      en: "Book a private transfer from {tbilisi-gudauri.car} per car, take a shared seat for {tbilisi-gudauri.seat}, ride a minibus from Didube station or drive yourself. It is {tbilisi-gudauri.km} km and takes about {tbilisi-gudauri.time}.",
+      ru: "Можно заказать трансфер от {tbilisi-gudauri.car} за машину, взять место в общей машине за {tbilisi-gudauri.seat}, поехать на маршрутке от станции Дидубе или на своей машине. Ехать {tbilisi-gudauri.km} км, около {tbilisi-gudauri.time}.",
+      ka: "შეგიძლიათ დაჯავშნოთ ტრანსფერი {tbilisi-gudauri.car}-დან (მთელი მანქანა), აიღოთ ერთი ადგილი ({tbilisi-gudauri.seat}), წახვიდეთ მარშრუტკით დიდუბიდან ან საკუთარი მანქანით. მანძილი {tbilisi-gudauri.km} კმ-ია, გზას დაახლოებით {tbilisi-gudauri.time} სჭირდება.",
     },
     body: E(""),
     faqs: [
@@ -214,9 +214,9 @@ const pages: Article[] = [
     },
     targetQuery: "taxi tbilisi to gudauri price",
     oneSentenceAnswer: {
-      en: "A car booked with us costs from {tbilisi-gudauri.car} GEL, and the price is fixed when you book. If you take a taxi on the street instead, agree on the price before you set off.",
-      ru: "Машина у нас стоит от {tbilisi-gudauri.car} GEL, цена фиксируется при бронировании. Если берёте такси на улице, договоритесь о цене до выезда.",
-      ka: "ჩვენთან მანქანა {tbilisi-gudauri.car} ლარიდან ღირს და ფასი დაჯავშნისას ფიქსირდება. თუ ტაქსის ქუჩაში აიყვანთ, ფასზე გასვლამდე შეთანხმდით.",
+      en: "A car booked with us costs from {tbilisi-gudauri.car}, and the price is fixed when you book. If you take a taxi on the street instead, agree on the price before you set off.",
+      ru: "Машина у нас стоит от {tbilisi-gudauri.car}, цена фиксируется при бронировании. Если берёте такси на улице, договоритесь о цене до выезда.",
+      ka: "ჩვენთან მანქანა {tbilisi-gudauri.car}-დან ღირს და ფასი დაჯავშნისას ფიქსირდება. თუ ტაქსის ქუჩაში აიყვანთ, ფასზე გასვლამდე შეთანხმდით.",
     },
     body: E(""),
     faqs: [
@@ -227,9 +227,9 @@ const pages: Article[] = [
           ka: "არის უფრო იაფი ვარიანტი?",
         },
         a: {
-          en: "Yes. A seat in a shared vehicle costs {tbilisi-gudauri.seat} GEL.",
-          ru: "Да. Место в общей машине стоит {tbilisi-gudauri.seat} GEL.",
-          ka: "დიახ. საერთო მანქანაში ერთი ადგილი {tbilisi-gudauri.seat} ლარი ღირს.",
+          en: "Yes. A seat in a shared vehicle costs {tbilisi-gudauri.seat}.",
+          ru: "Да. Место в общей машине стоит {tbilisi-gudauri.seat}.",
+          ka: "დიახ. საერთო მანქანაში ერთი ადგილი {tbilisi-gudauri.seat} ღირს.",
         },
       },
       {
@@ -239,9 +239,9 @@ const pages: Article[] = [
           ka: "რა ღირს თბილისის აეროპორტიდან?",
         },
         a: {
-          en: "From {tbilisi-airport-gudauri.car} GEL per car.",
-          ru: "От {tbilisi-airport-gudauri.car} GEL за машину.",
-          ka: "{tbilisi-airport-gudauri.car} ლარიდან, მთელი მანქანა.",
+          en: "From {tbilisi-airport-gudauri.car} per car.",
+          ru: "От {tbilisi-airport-gudauri.car} за машину.",
+          ka: "{tbilisi-airport-gudauri.car}-დან, მთელი მანქანა.",
         },
       },
       {
@@ -448,9 +448,9 @@ const pages: Article[] = [
           ka: "და თუ საჭესთან დაჯდომა არ მინდა?",
         },
         a: {
-          en: "A transfer from Tbilisi costs from {tbilisi-gudauri.car} GEL per car.",
-          ru: "Трансфер из Тбилиси стоит от {tbilisi-gudauri.car} GEL за машину.",
-          ka: "ტრანსფერი თბილისიდან {tbilisi-gudauri.car} ლარიდან ღირს, მთელი მანქანა.",
+          en: "A transfer from Tbilisi costs from {tbilisi-gudauri.car} per car.",
+          ru: "Трансфер из Тбилиси стоит от {tbilisi-gudauri.car} за машину.",
+          ka: "ტრანსფერი თბილისიდან {tbilisi-gudauri.car}-დან ღირს, მთელი მანქანა.",
         },
       },
       {
@@ -490,9 +490,9 @@ const pages: Article[] = [
     ),
     targetQuery: "how to get to mestia / tetnuldi in winter",
     oneSentenceAnswer: {
-      en: "The cheapest Mestia route in winter is the overnight train to Zugdidi (35 GEL) plus a 3-hour shuttle (250 GEL private, 30 GEL shared); the fastest is the Natakhtari airstrip flight when weather permits.",
-      ru: "Самый дешёвый вариант зимой — ночной поезд в Зугдиди (35 GEL) + 3-часовой шаттл (250 GEL частный, 30 GEL место); самый быстрый — рейс с аэродрома Натахтари при хорошей погоде.",
-      ka: "ყველაზე იაფი ზამთარში — ღამის მატარებელი ზუგდიდში (35 GEL) + 3-საათიანი შატლი (250 GEL პირადი, 30 GEL ადგილი); ყველაზე სწრაფი — ფრენა ნატახტარიდან კარგი ამინდის დროს.",
+      en: "The cheapest Mestia route in winter is the overnight train to Zugdidi (35 GEL) plus a 3-hour shuttle ({zugdidi-mestia.car} for a private vehicle); the fastest is the Natakhtari airstrip flight when weather permits.",
+      ru: "Самый дешёвый вариант зимой — ночной поезд в Зугдиди (35 GEL) + 3-часовой шаттл ({zugdidi-mestia.car} за машину); самый быстрый — рейс с аэродрома Натахтари при хорошей погоде.",
+      ka: "ყველაზე იაფი ზამთარში — ღამის მატარებელი ზუგდიდში (35 GEL) + 3-საათიანი შატლი ({zugdidi-mestia.car}, მთელი მანქანა); ყველაზე სწრაფი — ფრენა ნატახტარიდან კარგი ამინდის დროს.",
     },
     body: E(""),
     faqs: [],

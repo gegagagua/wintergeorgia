@@ -218,6 +218,12 @@
     }
   },
   "confirmation": {
+    "waitingTitle": "Waiting for your payment",
+    "waitingBody": "If you have paid, this page updates by itself within a minute or two. If not, you can still pay now.",
+    "payNow": "Pay now",
+    "paid": "Paid online.",
+    "refundPending": "We are sending {amount} back to your card.",
+    "refundSent": "{amount} was sent back to your card.",
     "title": "Booking confirmed",
     "thanks": "Thank you, {name}. Your place is saved. Keep the reference number for the day of travel.",
     "failedTitle": "Booking not completed",
@@ -292,8 +298,8 @@
   },
   "route": {
     "metaTitle": "{from} → {to} transfer",
-    "metaFrom": "{title}, from {price} GEL",
-    "metaFromSeat": "{title}, from {price} GEL per seat",
+    "metaFrom": "{title}, from ${price}",
+    "metaFromSeat": "{title}, from ${price} per seat",
     "distance": "{km} km",
     "hours": "{h, number, ::.#} h",
     "fromPrice": "<small>from</small> <price></price>",

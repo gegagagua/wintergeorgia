@@ -33,8 +33,8 @@ departures, seats sold in advance, return in the afternoon. A guest staying a we
 ## Pricing
 
 `route_prices` rows keyed by route + vehicle class + validity window. Prices are integers in
-tetri. Display currency GEL by default, with USD/EUR display conversion (informational only —
-charge in GEL).
+US cents. Transfers are shown and charged in USD since 2027-01-01
+  (lift passes, rental and events stay in GEL).
 
 ## Driver settlement
 

@@ -136,7 +136,7 @@ export const routePrices = pgTable("route_prices", {
   vehicleClass: text("vehicle_class", {
     enum: ["shared", "sedan", "minivan", "suv4x4"],
   }).notNull(),
-  priceTetri: integer("price_tetri").notNull(),
+  priceCents: integer("price_cents").notNull(),
   maxPax: integer("max_pax").notNull(),
   validFrom: date("valid_from").notNull(),
   validTo: date("valid_to"),
@@ -179,8 +179,10 @@ export const bookings = pgTable("bookings", {
     skiRack?: boolean;
     returnLeg?: boolean;
   }>(),
-  amountTetri: integer("amount_tetri").notNull(),
-  commissionTetri: integer("commission_tetri").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  commissionCents: integer("commission_cents").notNull(),
+  /** Bookings made before 2027 are in GEL; everything since is in USD. */
+  currency: text("currency", { enum: ["USD", "GEL"] }).notNull().default("USD"),
   status: text("status", {
     enum: ["pending", "paid", "assigned", "completed", "cancelled", "refunded"],
   })
@@ -191,6 +193,10 @@ export const bookings = pgTable("bookings", {
   attribution: jsonb("attribution").$type<Record<string, string | undefined>>(),
   adminNote: text("admin_note"),
   paymentRef: text("payment_ref"),
+  /** Hosted checkout page, so an unfinished payment can be resumed. */
+  checkoutUrl: text("checkout_url"),
+  refundCents: integer("refund_cents"),
+  refundStatus: text("refund_status", { enum: ["pending", "succeeded", "failed"] }),
   cancelledReason: text("cancelled_reason"),
   ...timestamps,
 });

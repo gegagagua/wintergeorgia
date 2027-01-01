@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { quoteRoute, refundForCancellation, EXTRA_CHILD_SEAT_GEL, EXTRA_SKI_RACK_GEL, RETURN_MULTIPLIER } from "./pricing";
+import { quoteRoute, refundForCancellation, EXTRA_CHILD_SEAT_USD, EXTRA_SKI_RACK_USD, RETURN_MULTIPLIER } from "./pricing";
 import type { Route } from "@/content/types";
 
 const testRoute: Route = {
@@ -16,9 +16,9 @@ const testRoute: Route = {
   isScheduled: false,
   description: { en: "", ru: "", ka: "" },
   prices: {
-    shared: { priceGel: 40, maxPax: 1 },
-    sedan: { priceGel: 180, maxPax: 3 },
-    minivan: { priceGel: 260, maxPax: 7 },
+    shared: { priceUsd: 40, maxPax: 1 },
+    sedan: { priceUsd: 180, maxPax: 3 },
+    minivan: { priceUsd: 260, maxPax: 7 },
   },
 };
 
@@ -38,13 +38,13 @@ describe("quoteRoute", () => {
   it("adds child-seat + ski-rack extras", () => {
     const q = quoteRoute(testRoute, "sedan", 2, { childSeat: true, skiRack: true });
     expect(q.valid).toBe(true);
-    if (q.valid) expect(q.amount).toBe(180 + EXTRA_CHILD_SEAT_GEL + EXTRA_SKI_RACK_GEL);
+    if (q.valid) expect(q.amount).toBe(180 + EXTRA_CHILD_SEAT_USD + EXTRA_SKI_RACK_USD);
   });
 
   it("return leg applies the 1.9 multiplier after extras", () => {
     const q = quoteRoute(testRoute, "sedan", 2, { childSeat: true, returnLeg: true });
     expect(q.valid).toBe(true);
-    if (q.valid) expect(q.amount).toBe(Math.round((180 + EXTRA_CHILD_SEAT_GEL) * RETURN_MULTIPLIER));
+    if (q.valid) expect(q.amount).toBe(Math.round((180 + EXTRA_CHILD_SEAT_USD) * RETURN_MULTIPLIER));
   });
 
   it("rejects when vehicle class is not offered on the route", () => {

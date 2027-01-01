@@ -114,7 +114,7 @@ export type Route = {
   requires4x4: boolean;
   isScheduled: boolean;
   description: I18n;
-  prices: Partial<Record<VehicleClass, { priceGel: number; maxPax: number }>>;
+  prices: Partial<Record<VehicleClass, { priceUsd: number; maxPax: number }>>;
   /** Optional schedule rows for routes with daily departures. */
   schedule?: Array<{
     departTime: string;

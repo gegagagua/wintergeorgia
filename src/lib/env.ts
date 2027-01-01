@@ -4,9 +4,10 @@ import { z } from "zod";
 export const env = createEnv({
   server: {
     DATABASE_URL: z.string().url().optional(),
-    PAYMENT_PROVIDER: z.enum(["bog", "tbc"]).optional(),
-    PAYMENT_CLIENT_ID: z.string().optional(),
-    PAYMENT_SECRET: z.string().optional(),
+    DODO_API_KEY: z.string().optional(),
+    DODO_MODE: z.enum(["test", "live"]).default("test"),
+    DODO_WEBHOOK_SECRET: z.string().optional(),
+    DODO_PRODUCT_ID: z.string().optional(),
     PAYMENT_WEBHOOK_SECRET: z.string().optional(),
     QSTASH_TOKEN: z.string().optional(),
     QSTASH_SIGNING_KEY: z.string().optional(),
@@ -35,9 +36,10 @@ export const env = createEnv({
   },
   runtimeEnv: {
     DATABASE_URL: process.env.DATABASE_URL,
-    PAYMENT_PROVIDER: process.env.PAYMENT_PROVIDER,
-    PAYMENT_CLIENT_ID: process.env.PAYMENT_CLIENT_ID,
-    PAYMENT_SECRET: process.env.PAYMENT_SECRET,
+    DODO_API_KEY: process.env.DODO_API_KEY,
+    DODO_MODE: process.env.DODO_MODE,
+    DODO_WEBHOOK_SECRET: process.env.DODO_WEBHOOK_SECRET,
+    DODO_PRODUCT_ID: process.env.DODO_PRODUCT_ID,
     PAYMENT_WEBHOOK_SECRET: process.env.PAYMENT_WEBHOOK_SECRET,
     QSTASH_TOKEN: process.env.QSTASH_TOKEN,
     QSTASH_SIGNING_KEY: process.env.QSTASH_SIGNING_KEY,

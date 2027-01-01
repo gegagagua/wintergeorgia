@@ -7,8 +7,8 @@ import { Field, Input, Checkbox, RadioGroup } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { PricePlate } from "@/components/ui/price-plate";
 import {
-  EXTRA_CHILD_SEAT_GEL,
-  EXTRA_SKI_RACK_GEL,
+  EXTRA_CHILD_SEAT_USD,
+  EXTRA_SKI_RACK_USD,
   pickDefaultClass,
   quoteRoute,
   type Extras,
@@ -29,7 +29,7 @@ const strings = {
     minivan: "Minivan",
     suv: "4x4 SUV",
     perPerson: "Price per person",
-    uptoPax: (p: number, g: number) => `Up to ${p} passengers · ${g} ₾ flat`,
+    uptoPax: (p: number, g: number) => `Up to ${p} passengers · $${g} flat`,
     date: "Date",
     time: "Time",
     passengers: "Passengers",
@@ -38,8 +38,8 @@ const strings = {
     flight: "Flight number",
     flightHint: "So the driver can check for delays.",
     extras: "Extras",
-    childSeat: (p: number) => `Child seat (+${p} ₾)`,
-    skiRack: (p: number) => `Ski rack (+${p} ₾)`,
+    childSeat: (p: number) => `Child seat (+$${p})`,
+    skiRack: (p: number) => `Ski rack (+$${p})`,
     returnLeg: "Return leg (-10%)",
     fullName: "Full name",
     phone: "Phone (WhatsApp)",
@@ -55,6 +55,8 @@ const strings = {
     sharedMax: (m: number) => `One booking covers ${m} ${m === 1 ? "seat" : "seats"} in a shared car. For a group, choose a whole car.`,
     pickClass: "Select an available vehicle class.",
     fail: "Could not create the booking. Try again.",
+    payFail: "The payment page did not open and nothing was charged. Try again in a few minutes.",
+    priceFail: "The price has just changed. Reload the page to see the new one.",
   },
   ru: {
     vehicle: "Класс машины",
@@ -63,7 +65,7 @@ const strings = {
     minivan: "Минивэн",
     suv: "Внедорожник 4x4",
     perPerson: "Цена за человека",
-    uptoPax: (p: number, g: number) => `До ${p} пассажиров · ${g} ₾ фикс`,
+    uptoPax: (p: number, g: number) => `До ${p} пассажиров · $${g} фикс`,
     date: "Дата",
     time: "Время",
     passengers: "Пассажиров",
@@ -72,8 +74,8 @@ const strings = {
     flight: "Номер рейса",
     flightHint: "Чтобы водитель видел задержки.",
     extras: "Доплаты",
-    childSeat: (p: number) => `Детское кресло (+${p} ₾)`,
-    skiRack: (p: number) => `Лыжный багажник (+${p} ₾)`,
+    childSeat: (p: number) => `Детское кресло (+$${p})`,
+    skiRack: (p: number) => `Лыжный багажник (+$${p})`,
     returnLeg: "Обратно (-10%)",
     fullName: "Имя",
     phone: "Телефон (WhatsApp)",
@@ -89,6 +91,8 @@ const strings = {
     sharedMax: (m: number) => `Мест в общей машине в одном бронировании: ${m}. Для компании выберите машину целиком.`,
     pickClass: "Выберите доступный класс машины.",
     fail: "Не удалось создать бронь. Попробуйте снова.",
+    payFail: "Страница оплаты не открылась, деньги не списаны. Попробуйте через несколько минут.",
+    priceFail: "Цена только что изменилась. Обновите страницу, чтобы увидеть новую.",
   },
   ka: {
     vehicle: "მანქანის კლასი",
@@ -97,7 +101,7 @@ const strings = {
     minivan: "მინივენი",
     suv: "4x4 ჯიპი",
     perPerson: "ფასი ერთ ადამიანზე",
-    uptoPax: (p: number, g: number) => `${p} მგზავრამდე · ${g} ₾ ფიქს.`,
+    uptoPax: (p: number, g: number) => `${p} მგზავრამდე · $${g} ფიქს.`,
     date: "თარიღი",
     time: "დრო",
     passengers: "მგზავრები",
@@ -106,8 +110,8 @@ const strings = {
     flight: "ფრენის ნომერი",
     flightHint: "რომ მძღოლმა რეისის დაგვიანება ნახოს.",
     extras: "დანამატები",
-    childSeat: (p: number) => `ბავშვის სავარძელი (+${p} ₾)`,
-    skiRack: (p: number) => `თხილამურის ჯიხური (+${p} ₾)`,
+    childSeat: (p: number) => `ბავშვის სავარძელი (+$${p})`,
+    skiRack: (p: number) => `თხილამურის ჯიხური (+$${p})`,
     returnLeg: "უკან დაბრუნება (-10%)",
     fullName: "სახელი და გვარი",
     phone: "ტელეფონი (WhatsApp)",
@@ -122,7 +126,9 @@ const strings = {
     overCapacity: (m: number) => `ამ მანქანაში მაქსიმუმ ${m} მგზავრი ეტევა.`,
     sharedMax: (m: number) => `ერთი ჯავშანი საერთო მანქანაში ${m} ადგილს მოიცავს. თუ რამდენიმე ხართ, მთელი მანქანა აირჩიეთ.`,
     pickClass: "აირჩიეთ ხელმისაწვდომი კლასი.",
-    fail: "დაჯავშნა ვერ შექმნა. სცადეთ თავიდან.",
+    fail: "ჯავშანი ვერ შეიქმნა. სცადეთ თავიდან.",
+    payFail: "გადახდის გვერდი ვერ გაიხსნა, თანხა არ ჩამოჭრილა. სცადეთ რამდენიმე წუთში.",
+    priceFail: "ფასი ახლახან შეიცვალა. ახლის სანახავად გვერდი განაახლეთ.",
   },
 };
 
@@ -132,7 +138,7 @@ export function BookingForm({ route }: { route: Route }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const classes = Object.entries(route.prices).filter(([, v]) => v) as [VehicleClass, { priceGel: number; maxPax: number }][];
+  const classes = Object.entries(route.prices).filter(([, v]) => v) as [VehicleClass, { priceUsd: number; maxPax: number }][];
   const [vc, setVc] = useState<VehicleClass>(pickDefaultClass(route));
   const [pax, setPax] = useState(2);
   const [luggage, setLuggage] = useState(2);
@@ -195,17 +201,16 @@ export function BookingForm({ route }: { route: Route }) {
           pickupAddress: pickupAddress || undefined,
           flightNo: isAirport ? flightNo || undefined : undefined,
           extras,
-          amountGel: quote.valid ? quote.amount : 0,
+          amountUsd: quote.valid ? quote.amount : 0,
           attribution,
         }),
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: unknown };
-        setError(typeof body.error === "string" ? body.error : t.fail);
+        setError(body.error === "payment_unavailable" ? t.payFail : body.error === "price_changed" ? t.priceFail : t.fail);
         return;
       }
       const body = (await res.json()) as { ref: string; redirectUrl: string };
-      // Immediately follow the mock payment redirect.
       window.location.href = body.redirectUrl;
     });
   };
@@ -222,7 +227,7 @@ export function BookingForm({ route }: { route: Route }) {
             value: k,
             label:
               k === "shared" ? t.sharedSeat : k === "sedan" ? t.sedan : k === "minivan" ? t.minivan : t.suv,
-            hint: k === "shared" ? t.perPerson : t.uptoPax(v.maxPax, v.priceGel),
+            hint: k === "shared" ? t.perPerson : t.uptoPax(v.maxPax, v.priceUsd),
           }))}
         />
       </div>
@@ -240,8 +245,8 @@ export function BookingForm({ route }: { route: Route }) {
 
       <Field label={t.extras}>
         <div className="grid gap-2 md:grid-cols-3">
-          <Checkbox label={t.childSeat(EXTRA_CHILD_SEAT_GEL)} checked={!!extras.childSeat} onChange={(e) => setExtras((x) => ({ ...x, childSeat: e.target.checked }))} />
-          <Checkbox label={t.skiRack(EXTRA_SKI_RACK_GEL)} checked={!!extras.skiRack} onChange={(e) => setExtras((x) => ({ ...x, skiRack: e.target.checked }))} />
+          <Checkbox label={t.childSeat(EXTRA_CHILD_SEAT_USD)} checked={!!extras.childSeat} onChange={(e) => setExtras((x) => ({ ...x, childSeat: e.target.checked }))} />
+          <Checkbox label={t.skiRack(EXTRA_SKI_RACK_USD)} checked={!!extras.skiRack} onChange={(e) => setExtras((x) => ({ ...x, skiRack: e.target.checked }))} />
           <Checkbox label={t.returnLeg} checked={!!extras.returnLeg} onChange={(e) => setExtras((x) => ({ ...x, returnLeg: e.target.checked }))} />
         </div>
       </Field>
@@ -257,7 +262,7 @@ export function BookingForm({ route }: { route: Route }) {
         <div>
           <div className="text-small text-ink-muted">{t.fixedPrice}</div>
           <div className="mt-1" aria-live="polite">
-            {quote.valid ? <PricePlate gel={quote.amount} size="lg" /> : <p className="font-medium text-status-limited">{problem}</p>}
+            {quote.valid ? <PricePlate usd={quote.amount} size="lg" /> : <p className="font-medium text-status-limited">{problem}</p>}
           </div>
           <div className="mt-1 text-small text-ink-muted">{t.cancellationNote}</div>
         </div>

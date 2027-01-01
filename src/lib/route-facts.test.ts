@@ -6,9 +6,9 @@ import { fillRouteFacts } from "./route-facts";
 describe("fillRouteFacts", () => {
   it("fills distance, time and prices from the route", () => {
     const [r] = routes.filter((x) => x.slug === "tbilisi-gudauri");
-    const cheapest = Math.min(...[r!.prices.sedan, r!.prices.minivan].map((p) => p!.priceGel));
+    const cheapest = Math.min(...[r!.prices.sedan, r!.prices.minivan].map((p) => p!.priceUsd));
     expect(fillRouteFacts("{tbilisi-gudauri.km} / {tbilisi-gudauri.time} / {tbilisi-gudauri.car}", routes, "en")).toBe(
-      `${r!.distanceKm} / 2 h 15 min / ${cheapest}`,
+      `${r!.distanceKm} / 2 h 15 min / $${cheapest}`,
     );
   });
 

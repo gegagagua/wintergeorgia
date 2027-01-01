@@ -1,3 +1,4 @@
+import { usd } from "@/lib/money";
 import { listBookings } from "@/lib/booking-store";
 
 export const dynamic = "force-dynamic";
@@ -5,7 +6,7 @@ export const dynamic = "force-dynamic";
 type Row = {
   key: string;
   count: number;
-  gelGross: number;
+  usdGross: number;
 };
 
 export default async function AdminChannels() {
@@ -18,20 +19,20 @@ export default async function AdminChannels() {
     const source = b.attribution?.utmSource ?? "direct";
     const medium = b.attribution?.utmMedium ?? "none";
     const key = `${source} / ${medium}`;
-    byChannel[key] ??= { key, count: 0, gelGross: 0 };
+    byChannel[key] ??= { key, count: 0, usdGross: 0 };
     byChannel[key].count += 1;
-    byChannel[key].gelGross += b.amountGel;
+    byChannel[key].usdGross += b.currency === "USD" ? b.amount : 0;
 
     const ref = b.attribution?.referralCode;
     if (ref) {
-      byReferral[ref] ??= { key: ref, count: 0, gelGross: 0 };
+      byReferral[ref] ??= { key: ref, count: 0, usdGross: 0 };
       byReferral[ref].count += 1;
-      byReferral[ref].gelGross += b.amountGel;
+      byReferral[ref].usdGross += b.currency === "USD" ? b.amount : 0;
     }
   }
 
-  const channels = Object.values(byChannel).sort((a, b) => b.gelGross - a.gelGross);
-  const refs = Object.values(byReferral).sort((a, b) => b.gelGross - a.gelGross);
+  const channels = Object.values(byChannel).sort((a, b) => b.usdGross - a.usdGross);
+  const refs = Object.values(byReferral).sort((a, b) => b.usdGross - a.usdGross);
 
   return (
     <div className="site-container py-10">
@@ -67,7 +68,7 @@ function Table({ rows, emptyMessage }: { rows: Row[]; emptyMessage: string }) {
           <tr className="border-b border-line text-left text-ink-muted">
             <th className="p-3 font-medium">Key</th>
             <th className="p-3 text-right font-medium">Bookings</th>
-            <th className="p-3 text-right font-medium">Gross GEL</th>
+            <th className="p-3 text-right font-medium">Gross USD</th>
           </tr>
         </thead>
         <tbody>
@@ -75,7 +76,7 @@ function Table({ rows, emptyMessage }: { rows: Row[]; emptyMessage: string }) {
             <tr key={r.key} className="border-t border-line">
               <td className="p-3">{r.key}</td>
               <td className="p-3 text-right tabular">{r.count}</td>
-              <td className="p-3 text-right tabular">{r.gelGross.toLocaleString("en-US")} ₾</td>
+              <td className="p-3 text-right tabular">{usd(r.usdGross)}</td>
             </tr>
           ))}
         </tbody>

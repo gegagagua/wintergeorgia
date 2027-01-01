@@ -37,7 +37,7 @@ export async function RouteBoard({ routes }: { routes: Route[] }) {
               <span className="col-start-2 row-span-2 row-start-1 text-right md:col-start-4 md:row-span-1">
                 {from ? (
                   <>
-                    <Price gel={from.priceGel} from />
+                    <Price usd={from.priceUsd} from />
                     <span className="block text-small text-ink-muted">{from.perSeat ? t("perSeat") : t("perVehicle")}</span>
                   </>
                 ) : null}

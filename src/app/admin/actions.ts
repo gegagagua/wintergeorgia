@@ -7,7 +7,8 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-guard";
 import { resorts } from "@/content/resorts";
 import { roads } from "@/content/roads";
-import { updateBooking } from "@/lib/booking-store";
+import { getBooking, updateBooking } from "@/lib/booking-store";
+import { refundBooking } from "@/lib/payment";
 import { CONDITIONS_TAG } from "@/lib/conditions";
 import { pingPaths } from "@/lib/indexnow";
 import { tbilisiDate } from "@/lib/dates";
@@ -81,7 +82,7 @@ const routeSchema = z.object({
 const pricesSchema = z.array(
   z.object({
     vehicleClass: z.enum(CLASSES),
-    priceGel: z.preprocess(blank, int(1, 20_000).optional()),
+    priceUsd: z.preprocess(blank, int(1, 20_000).optional()),
     maxPax: z.preprocess(blank, int(1, 60).optional()),
   }),
 );
@@ -92,12 +93,12 @@ export async function saveRoute(form: FormData) {
   const prices = pricesSchema.safeParse(
     CLASSES.map((vehicleClass) => ({
       vehicleClass,
-      priceGel: form.get(`price_${vehicleClass}`) ?? "",
+      priceUsd: form.get(`price_${vehicleClass}`) ?? "",
       maxPax: form.get(`pax_${vehicleClass}`) ?? "",
     })),
   );
   if (!parsed.success || !prices.success) done("routes", "invalid");
-  if (prices.data.some((p) => (p.priceGel === undefined) !== (p.maxPax === undefined))) {
+  if (prices.data.some((p) => (p.priceUsd === undefined) !== (p.maxPax === undefined))) {
     done("routes", "price");
   }
   const r = parsed.data;
@@ -131,23 +132,23 @@ export async function saveRoute(form: FormData) {
       );
       const rows = await tx.select().from(routePrices).where(current);
       const live = rows.sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
-      const priceTetri = p.priceGel === undefined ? undefined : p.priceGel * 100;
-      if (live && live.priceTetri === priceTetri && live.maxPax === p.maxPax) continue;
+      const priceCents = p.priceUsd === undefined ? undefined : p.priceUsd * 100;
+      if (live && live.priceCents === priceCents && live.maxPax === p.maxPax) continue;
       // Close the old window instead of overwriting it, so price history survives.
       await tx.update(routePrices).set({ validTo: yesterday, updatedAt: new Date() }).where(current);
-      if (priceTetri !== undefined && p.maxPax !== undefined) {
+      if (priceCents !== undefined && p.maxPax !== undefined) {
         await tx
           .insert(routePrices)
           .values({
             routeId: r.id,
             vehicleClass: p.vehicleClass,
-            priceTetri,
+            priceCents,
             maxPax: p.maxPax,
             validFrom: today,
           })
           .onConflictDoUpdate({
             target: [routePrices.routeId, routePrices.vehicleClass, routePrices.validFrom],
-            set: { priceTetri, maxPax: p.maxPax, validTo: null, updatedAt: new Date() },
+            set: { priceCents, maxPax: p.maxPax, validTo: null, updatedAt: new Date() },
           });
       }
     }
@@ -241,6 +242,28 @@ export async function saveBooking(form: FormData) {
   done("bookings");
 }
 
+const refundSchema = z.object({
+  ref: z.string().regex(/^GW-[A-Z0-9]{6}$/),
+  amount: int(1, 20_000),
+  sure: z.literal("on"),
+});
+
+/** Sends money back to the customer's card through Dodo. Cannot be undone. */
+export async function refundPayment(form: FormData) {
+  await requireAdmin();
+  const parsed = refundSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) done("bookings", "invalid");
+  const { ref, amount } = parsed.data;
+  const before = await getBooking(ref);
+  if (!before) done("bookings", "missing");
+  if (amount > before.amount) done("bookings", "invalid");
+  const after = await refundBooking(ref, amount, "Refunded by the operator");
+  await audit("refund", "booking", undefined, { ref, amount, result: after?.refundStatus ?? "refused" });
+  revalidatePath("/admin/bookings");
+  if (!after || after.refundStatus === "failed") done("bookings", "refund");
+  done("bookings");
+}
+
 function publishConditions() {
   revalidateTag(CONDITIONS_TAG);
   revalidatePath("/", "layout");
@@ -276,7 +299,7 @@ export async function saveRoadStatus(form: FormData) {
     if (served.length === 0) return [];
     return tx
       .update(schema.bookings)
-      .set({ status: "refunded", cancelledReason: `road_closed:${road.slug}`, updatedAt: new Date() })
+      .set({ status: "cancelled", cancelledReason: `road_closed:${road.slug}`, updatedAt: new Date() })
       .where(
         and(
           inArray(schema.bookings.routeId, served.map((r) => r.id)),

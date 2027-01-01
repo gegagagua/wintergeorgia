@@ -35,7 +35,7 @@ export default async function RoutesAdmin({ searchParams }: { searchParams: Prom
                 <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 p-5">
                   <span className="font-medium">{from.ka ?? from.en} → {to.ka ?? to.en}</span>
                   <span className="text-small tabular text-ink-muted">
-                    {prices.map((p) => `${VEHICLE_CLASS[p.vehicleClass]} ${p.priceTetri / 100} ₾`).join(" · ") || "ფასი არ არის"}
+                    {prices.map((p) => `${VEHICLE_CLASS[p.vehicleClass]} $${p.priceCents / 100}`).join(" · ") || "ფასი არ არის"}
                   </span>
                   <span className="text-small text-ink-muted">{route.active ? "საიტზე ჩანს" : "დამალულია"}</span>
                 </summary>
@@ -52,7 +52,7 @@ export default async function RoutesAdmin({ searchParams }: { searchParams: Prom
                         <fieldset key={vc} className="rounded-md border border-line p-3">
                           <legend className="px-1 text-small">{VEHICLE_CLASS[vc]}</legend>
                           <div className="grid grid-cols-2 gap-2">
-                            <TextInput label="ფასი, ₾" name={`price_${vc}`} type="number" min={1} max={20000} defaultValue={p ? p.priceTetri / 100 : ""} />
+                            <TextInput label="ფასი, $" name={`price_${vc}`} type="number" min={1} max={20000} defaultValue={p ? p.priceCents / 100 : ""} />
                             <TextInput label="მგზავრი" name={`pax_${vc}`} type="number" min={1} max={60} defaultValue={p?.maxPax ?? ""} />
                           </div>
                         </fieldset>

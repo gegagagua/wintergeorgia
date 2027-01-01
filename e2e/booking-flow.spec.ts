@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Full booking flow, green from Phase 3 onward.
- * Goes through the mock payment provider and verifies the confirmation page.
+ * Runs without Dodo keys, so nothing is charged, and verifies the confirmation page.
  */
 test("book a Tbilisi Airport → Gudauri sedan transfer", async ({ page }) => {
   await page.goto("/transfers/tbilisi-airport-gudauri");
@@ -32,7 +32,7 @@ test("book a Tbilisi Airport → Gudauri sedan transfer", async ({ page }) => {
 
   // The customer sees everything they booked, not just a reference.
   const main = page.getByRole("main");
-  for (const detail of ["Nino Test", "+995555123456", "nino@example.com", "Freedom Square 2", "Sedan", "14:30", "180"]) {
+  for (const detail of ["Nino Test", "+995555123456", "nino@example.com", "Freedom Square 2", "Sedan", "14:30", "$70"]) {
     await expect(main).toContainText(detail);
   }
 });
@@ -49,7 +49,7 @@ test("a route page opened directly never shows a zero price", async ({ page }) =
   await page.goto("/transfers/tbilisi-airport-gudauri");
   const form = page.locator("#book form");
   await expect(form.locator('input[name="vehicleClass"][value="sedan"]')).toBeChecked();
-  await expect(form).not.toContainText(/(^|\D)0 ₾/);
+  await expect(form).not.toContainText(/\$0(\D|$)/);
   await form.locator("label", { hasText: "Shared seat" }).click();
   await expect(form).toContainText("One booking covers 1 seat");
 });

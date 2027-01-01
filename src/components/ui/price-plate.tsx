@@ -1,4 +1,5 @@
 import { cx } from "@/lib/cx";
+import { gel as lari, usd as dollars } from "@/lib/money";
 
 const sizes = {
   sm: "text-small",
@@ -8,8 +9,11 @@ const sizes = {
 
 export type Size = keyof typeof sizes;
 
+/** Transfers are in dollars; lift passes, rental and events stay in lari. */
+export type Amount = { usd: number; gel?: never } | { gel: number; usd?: never };
+
 /** Price plate: dawn ground with dark figures, so the accent stays readable. */
-export function PricePlate({ gel, size = "md", className }: { gel: number; size?: Size; className?: string }) {
+export function PricePlate({ usd, gel, size = "md", className }: Amount & { size?: Size; className?: string }) {
   return (
     <span
       className={cx(
@@ -18,7 +22,7 @@ export function PricePlate({ gel, size = "md", className }: { gel: number; size?
         className,
       )}
     >
-      {gel.toLocaleString("en-US")} ₾
+      {usd === undefined ? lari(gel) : dollars(usd)}
     </span>
   );
 }

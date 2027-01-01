@@ -1,6 +1,9 @@
+import { payments } from "@/config/payments";
 import type { Route, I18n } from "./types";
 
-export type RouteFaq = { q: I18n; a: I18n };
+export type RouteFaq = {
+  /** Shown only when online card payment is on. */
+  cardsOnly?: true; q: I18n; a: I18n };
 
 // Ten shared FAQs. Every active route reuses these; airport-specific entries
 // are swapped on routes where `fromSlug` includes "airport".
@@ -102,15 +105,16 @@ const SHARED: RouteFaq[] = [
     },
   },
   {
+    cardsOnly: true,
     q: {
       en: "Can I pay the driver in cash on the spot?",
       ru: "Можно ли оплатить водителю на месте наличными?",
       ka: "შემიძლია მძღოლს ადგილზე ნაღდით გადავუხადო?",
     },
     a: {
-      en: "No. Payment goes through the booking page by card or Apple/Google Pay — that is what fixes the price and triggers the free-cancellation window. The driver carries no card reader and no cash till.",
-      ru: "Нет. Оплата — через страницу бронирования картой или Apple/Google Pay. Именно это фиксирует цену и включает окно бесплатной отмены. У водителя нет терминала и кассы.",
-      ka: "არა. გადახდა დაჯავშნის გვერდზე ხდება ბარათით ან Apple/Google Pay-ით — სწორედ ეს აფიქსირებს ფასს და ააქტიურებს უფასო გაუქმების ფანჯარას. მძღოლს ტერმინალიც არ აქვს და სალაროც.",
+      en: "No. Payment goes through the booking page by card in US dollars — that is what fixes the price and triggers the free-cancellation window. The driver carries no card reader and no cash till.",
+      ru: "Нет. Оплата — через страницу бронирования картой в долларах США. Именно это фиксирует цену и включает окно бесплатной отмены. У водителя нет терминала и кассы.",
+      ka: "არა. გადახდა დაჯავშნის გვერდზე ხდება ბარათით, დოლარში — სწორედ ეს აფიქსირებს ფასს და ააქტიურებს უფასო გაუქმების ფანჯარას. მძღოლს ტერმინალიც არ აქვს და სალაროც.",
     },
   },
   {
@@ -168,8 +172,9 @@ const AIRPORT_SWAPS: RouteFaq[] = [
 
 export function faqsForRoute(route: Route): RouteFaq[] {
   const isAirport = route.fromSlug.includes("airport");
-  if (!isAirport) return SHARED;
+  const shared = SHARED.filter((f) => payments.cardsLive || !f.cardsOnly);
+  if (!isAirport) return shared;
   // On airport routes, prepend flight-delay, meeting-point and waiting-window
   // entries to the shared set — producing ~13 entries, trimmed to 10.
-  return [...AIRPORT_SWAPS, ...SHARED].slice(0, 10);
+  return [...AIRPORT_SWAPS, ...shared].slice(0, 10);
 }

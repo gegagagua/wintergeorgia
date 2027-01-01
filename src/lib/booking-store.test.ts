@@ -30,10 +30,10 @@ describe("booking store", () => {
       email: "ana@test.com",
       locale: "en",
       extras: {},
-      amountGel: 160,
+      amount: 160,
     });
     expect(created.status).toBe("pending");
-    expect(created.commissionGel).toBe(Math.round(160 * 0.2));
+    expect(created.commission).toBe(Math.round(160 * 0.2));
 
     const fetched = await getBooking(created.ref);
     expect(fetched?.ref).toBe(created.ref);

@@ -431,7 +431,7 @@ export default async function ResortPage({
                       <TD align="right">
                         {from ? (
                           <>
-                            <Price gel={from.priceGel} size="sm" />
+                            <Price usd={from.priceUsd} size="sm" />
                             <span className="ml-1 text-small text-ink-muted">
                               {from.perSeat ? t("perSeat") : t("perVehicle")}
                             </span>

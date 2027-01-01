@@ -121,7 +121,7 @@ export default async function LocaleLayout({
                 streetAddress: addressIn(contacts, typedLocale) ?? null,
                 addressLocality: "Tbilisi",
                 countryCode: "GE",
-                priceRange: "₾₾",
+                priceRange: "$$",
                 aggregate: aggregateRating(reviews),
               }),
             ]),

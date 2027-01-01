@@ -1,3 +1,4 @@
+import { usd } from "@/lib/money";
 import { hasStartTime } from "@/lib/dates";
 import { regionName } from "@/lib/section-names";
 import type { Metadata } from "next";
@@ -163,7 +164,7 @@ export default async function EventPage({
                         <TD>{tv(vc)}</TD>
                         <TD align="right">{meta.maxPax}</TD>
                         <TD align="right">
-                          {meta.priceGel} ₾{vc === "shared" ? label.seat : ""}
+                          {usd(meta.priceUsd)}{vc === "shared" ? label.seat : ""}
                         </TD>
                       </TR>
                     ))}

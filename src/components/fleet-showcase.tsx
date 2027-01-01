@@ -11,7 +11,7 @@ type FleetItem = {
   type: VehicleClass;
   name: string;
   kicker: string;
-  fromGel: number;
+  fromUsd: number;
   fromLabel: string;
   paxLine: string;
   features: string[];
@@ -23,7 +23,7 @@ const fleet: FleetItem[] = [
     type: "shared",
     name: "Shared seat",
     kicker: "Solo, budget",
-    fromGel: 30,
+    fromUsd: 30,
     fromLabel: "per seat",
     paxLine: "1 seat · shared vehicle",
     features: ["Airport meet & greet", "WhatsApp confirmation", "Fixed departure times"],
@@ -32,7 +32,7 @@ const fleet: FleetItem[] = [
     type: "sedan",
     name: "Sedan",
     kicker: "Couples, city runs",
-    fromGel: 160,
+    fromUsd: 160,
     fromLabel: "flat",
     paxLine: "Up to 3 passengers · 2 bags",
     features: ["Winter tyres + chains", "English-speaking driver", "Child seat on request"],
@@ -42,7 +42,7 @@ const fleet: FleetItem[] = [
     type: "minivan",
     name: "Minivan",
     kicker: "Group, family, gear",
-    fromGel: 240,
+    fromUsd: 240,
     fromLabel: "flat",
     paxLine: "Up to 7 passengers · 7 bags",
     features: ["Ski/snowboard rack", "Winter tyres + chains", "Two child seats available"],
@@ -51,7 +51,7 @@ const fleet: FleetItem[] = [
     type: "suv4x4",
     name: "4x4 SUV",
     kicker: "Backcountry, storm days",
-    fromGel: 300,
+    fromUsd: 300,
     fromLabel: "flat",
     paxLine: "Up to 5 passengers · 5 bags",
     features: ["Full 4x4 with chains", "Guide-driver for Kazbegi", "Insurance on every leg"],
@@ -114,7 +114,7 @@ export function FleetShowcase() {
 
               <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
                 <div>
-                  <Price gel={f.fromGel} from />
+                  <Price usd={f.fromUsd} from />
                   <p className="text-small text-ink-muted">{f.fromLabel}</p>
                 </div>
                 <LinkButton href="/transfers" variant="outline" size="sm">

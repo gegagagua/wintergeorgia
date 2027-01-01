@@ -1,7 +1,7 @@
 import type { Route, VehicleClass } from "@/content/types";
 
-export const EXTRA_CHILD_SEAT_GEL = 15;
-export const EXTRA_SKI_RACK_GEL = 20;
+export const EXTRA_CHILD_SEAT_USD = 6;
+export const EXTRA_SKI_RACK_USD = 8;
 export const RETURN_MULTIPLIER = 1.9;
 
 export type Extras = { childSeat?: boolean; skiRack?: boolean; returnLeg?: boolean };
@@ -19,10 +19,10 @@ export function quoteRoute(
   const price = route.prices[vehicleClass];
   if (!price) return { valid: false, reason: "class_unavailable", maxPax: 0 };
   if (pax > price.maxPax) return { valid: false, reason: "over_capacity", maxPax: price.maxPax };
-  const base = vehicleClass === "shared" ? price.priceGel * pax : price.priceGel;
+  const base = vehicleClass === "shared" ? price.priceUsd * pax : price.priceUsd;
   let amount = base;
-  if (extras.childSeat) amount += EXTRA_CHILD_SEAT_GEL;
-  if (extras.skiRack) amount += EXTRA_SKI_RACK_GEL;
+  if (extras.childSeat) amount += EXTRA_CHILD_SEAT_USD;
+  if (extras.skiRack) amount += EXTRA_SKI_RACK_USD;
   if (extras.returnLeg) amount = Math.round(amount * RETURN_MULTIPLIER);
   return { valid: true, amount, base, maxPax: price.maxPax };
 }
@@ -34,13 +34,13 @@ export function quoteRoute(
  * - Flight delays (caller sets `reason: "flight_delay"`) → full refund.
  */
 export function refundForCancellation(
-  amountGel: number,
+  amount: number,
   hoursUntilDeparture: number,
   reason: string | undefined,
 ): number {
-  if (reason === "road_closed" || reason === "flight_delay") return amountGel;
-  if (hoursUntilDeparture >= 24) return amountGel;
-  return Math.round(amountGel * 0.5);
+  if (reason === "road_closed" || reason === "flight_delay") return amount;
+  if (hoursUntilDeparture >= 24) return amount;
+  return Math.round(amount * 0.5);
 }
 
 /** A whole car first: a shared seat covers one person, and most people travel together. */

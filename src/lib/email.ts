@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import type { Booking } from "./booking-store";
 import { findRoute } from "@/content/routes";
 import { getRoute } from "./catalog";
+import { money } from "./money";
 import { extrasLabel, paidOnline, vehicleLabel } from "./booking-labels";
 
 const BRAND = {
@@ -194,7 +195,7 @@ async function buildHtml(
             ${row(t.luggage, `${booking.luggage} ${t.bags} · ${booking.skiCount} ${t.sets}`)}
             ${booking.pickupAddress ? row(t.pickup, booking.pickupAddress) : ""}
             ${booking.flightNo ? row(t.flight, booking.flightNo) : ""}
-            ${row(total, `${booking.amountGel} ₾`)}
+            ${row(total, money(booking.amount, booking.currency))}
           </table>
         </td>
       </tr>
@@ -236,7 +237,7 @@ async function buildHtml(
     `${t.luggage}: ${booking.luggage} ${t.bags} · ${booking.skiCount} ${t.sets}`,
     booking.pickupAddress ? `${t.pickup}: ${booking.pickupAddress}` : "",
     booking.flightNo ? `${t.flight}: ${booking.flightNo}` : "",
-    `${total}: ${booking.amountGel} GEL`,
+    `${total}: ${money(booking.amount, booking.currency)}`,
     "",
     `${t.manage}: ${manageUrl}`,
     t.cancel,
@@ -324,7 +325,7 @@ export function buildOwnerEmail(booking: Booking, routeTitle: string) {
     ["დანამატები", extrasLabel(booking.extras, "ka")],
     ["აყვანის მისამართი", booking.pickupAddress ?? "არ მიუთითებია"],
     ["რეისი", booking.flightNo ?? "არ მიუთითებია"],
-    ["ფასი", `${booking.amountGel} ₾`],
+    ["ფასი", money(booking.amount, booking.currency)],
     ["ონლაინ გადახდა", paidOnline(booking) ? "გადახდილია" : "თანხა არ ჩამოჭრილა"],
   ];
   const adminUrl = `${siteUrl()}/admin/bookings`;

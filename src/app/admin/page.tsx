@@ -1,3 +1,4 @@
+import { usd } from "@/lib/money";
 import { dbEnabled } from "@/lib/db-enabled";
 import { loadStats, STATS_DAYS } from "@/lib/admin-stats";
 import { NoDatabase, Page, Panel } from "./ui";
@@ -21,7 +22,7 @@ export default async function AdminHome() {
         <Stat label="გვერდის ნახვა" value={s.views} />
         <Stat label="ვიზიტორი (დღეების ჯამი)" value={s.visits} />
         <Stat label="ახალი ჯავშანი" value={s.bookings} />
-        <Stat label="დადასტურებული ჯავშნების თანხა" value={`${(s.tetri / 100).toLocaleString("en-US")} ₾`} />
+        <Stat label="დადასტურებული ჯავშნების თანხა" value={usd(s.cents / 100)} />
         <Stat label="წინ არსებული მგზავრობა" value={s.upcoming} />
         <Stat label="ჯავშანი ვიზიტორებზე" value={rate} />
       </dl>

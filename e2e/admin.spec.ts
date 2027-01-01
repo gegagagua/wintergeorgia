@@ -30,14 +30,14 @@ test.describe("admin", () => {
 
     const anonymous = await playwright.request.newContext({ baseURL });
     const publicPrice = async () =>
-      ((await (await anonymous.get(`/api${ROUTE.replace("transfers", "routes")}/quote?vehicleClass=sedan&pax=2`)).json()) as { amountGel: number }).amountGel;
+      ((await (await anonymous.get(`/api${ROUTE.replace("transfers", "routes")}/quote?vehicleClass=sedan&pax=2`)).json()) as { amountUsd: number }).amountUsd;
 
     const saved = await setPrice("231");
     expect(await publicPrice()).toBe(231);
     expect(await (await anonymous.get(ROUTE)).text()).toContain("231");
 
-    await setPrice("220");
-    expect(await publicPrice()).toBe(220);
+    await setPrice("85");
+    expect(await publicPrice()).toBe(85);
 
     // Replay the recorded 231 save. With credentials it must work, otherwise
     // the refusals below would prove nothing.
@@ -53,10 +53,10 @@ test.describe("admin", () => {
     const basic = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
     await replay("/admin/routes", basic);
     expect(await publicPrice(), "control: replay with credentials").toBe(231);
-    await setPrice("220");
+    await setPrice("85");
     for (const path of ["/admin/routes", "/", "/ka/transfers"]) {
       await replay(path).catch(() => undefined);
-      expect(await publicPrice(), `anonymous replay to ${path}`).toBe(220);
+      expect(await publicPrice(), `anonymous replay to ${path}`).toBe(85);
     }
     await admin.close();
   });

@@ -218,6 +218,12 @@
     }
   },
   "confirmation": {
+    "waitingTitle": "Ждём оплату",
+    "waitingBody": "Если вы уже оплатили, страница обновится сама через минуту-две. Если нет, оплатить можно сейчас.",
+    "payNow": "Оплатить",
+    "paid": "Оплачено онлайн.",
+    "refundPending": "Возвращаем {amount} на вашу карту.",
+    "refundSent": "{amount} возвращены на вашу карту.",
     "title": "Бронь подтверждена",
     "thanks": "Спасибо, {name}! Место за вами. Сохраните номер брони до дня поездки.",
     "failedTitle": "Бронь не завершена",
@@ -292,8 +298,8 @@
   },
   "route": {
     "metaTitle": "Трансфер {from} → {to}",
-    "metaFrom": "{title}, от {price} лари",
-    "metaFromSeat": "{title}, от {price} лари за место",
+    "metaFrom": "{title}, от ${price}",
+    "metaFromSeat": "{title}, от ${price} за место",
     "distance": "{km} км",
     "hours": "{h, number, ::.#} ч",
     "fromPrice": "<small>от</small> <price></price>",

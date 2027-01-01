@@ -1,3 +1,4 @@
+import { usd } from "@/lib/money";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -118,7 +119,7 @@ export default async function HomePage({
       t("stop4Body"),
       <>
         <LinkButton href="/transfers/tbilisi-kazbegi" variant="cta" arrow>{t("ctaBook")}</LinkButton>
-        {kazbegiFrom ? <span className="tabular text-small text-white/90">{kazbegiFrom.priceGel} ₾{kazbegiFrom.perSeat ? tr("perSeat") : t("perVehicle")}</span> : null}
+        {kazbegiFrom ? <span className="tabular text-small text-white/90">{usd(kazbegiFrom.priceUsd)}{kazbegiFrom.perSeat ? tr("perSeat") : t("perVehicle")}</span> : null}
       </>,
     ),
   ];

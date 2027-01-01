@@ -1,5 +1,6 @@
 "use client";
 
+import { usd } from "@/lib/money";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -56,7 +57,7 @@ export function QuickBookWidget({ routes, suggested }: Props) {
 
   const classes = Object.entries(activeRoute.prices).filter(([, v]) => v) as [
     VehicleClass,
-    { priceGel: number; maxPax: number },
+    { priceUsd: number; maxPax: number },
   ][];
 
 
@@ -89,7 +90,7 @@ export function QuickBookWidget({ routes, suggested }: Props) {
         <div className="flex items-center justify-between gap-3 md:col-span-2 lg:col-span-1 lg:block lg:pl-3">
           <p className="text-small text-ink-muted lg:mb-1">{t("fixedPrice")}</p>
           <p className="tabular inline-block rounded-sm bg-accent px-2 text-[26px] font-semibold leading-[40px] text-night lg:leading-[48px]" aria-live="polite">
-            {quote.valid ? `${quote.amount.toLocaleString("en-US")} ₾` : "—"}
+            {quote.valid ? usd(quote.amount) : "—"}
           </p>
         </div>
         <Button variant="cta" size="md" arrow onClick={goBook} disabled={pending || !quote.valid} className="w-full md:col-span-2 lg:col-span-1 lg:w-auto">

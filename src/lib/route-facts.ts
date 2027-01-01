@@ -1,3 +1,4 @@
+import { usd } from "./money";
 import type { Route } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
 
@@ -9,10 +10,10 @@ function fact(route: Route, name: string, locale: Locale): string | null {
     const [h, m] = [Math.floor(route.durationMin / 60), route.durationMin % 60];
     return [h ? `${h} ${UNITS[locale][0]}` : "", m ? `${m} ${UNITS[locale][1]}` : ""].filter(Boolean).join(" ");
   }
-  if (name === "seat") return route.prices.shared ? String(route.prices.shared.priceGel) : null;
+  if (name === "seat") return route.prices.shared ? usd(route.prices.shared.priceUsd) : null;
   if (name === "car") {
-    const cars = [route.prices.sedan, route.prices.minivan, route.prices.suv4x4].flatMap((p) => (p ? [p.priceGel] : []));
-    return cars.length > 0 ? String(Math.min(...cars)) : null;
+    const cars = [route.prices.sedan, route.prices.minivan, route.prices.suv4x4].flatMap((p) => (p ? [p.priceUsd] : []));
+    return cars.length > 0 ? usd(Math.min(...cars)) : null;
   }
   return null;
 }

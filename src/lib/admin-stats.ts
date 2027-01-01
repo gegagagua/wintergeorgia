@@ -22,10 +22,10 @@ export async function loadStats() {
       select to_char(created_at at time zone 'Asia/Tbilisi', 'YYYY-MM-DD') as day,
              count(*)::int as views, count(distinct visitor)::int as visitors
       from page_views where ${since} group by 1`),
-    db.execute<{ bookings: number; confirmed: number; tetri: number; upcoming: number }>(sql`
+    db.execute<{ bookings: number; confirmed: number; cents: number; upcoming: number }>(sql`
       select count(*) filter (where ${since})::int as bookings,
              count(*) filter (where ${since} and status in ('paid','assigned','completed'))::int as confirmed,
-             coalesce(sum(amount_tetri) filter (where ${since} and status in ('paid','assigned','completed')), 0)::int as tetri,
+             coalesce(sum(amount_cents) filter (where ${since} and currency = 'USD' and status in ('paid','assigned','completed')), 0)::int as cents,
              count(*) filter (where travel_date >= ${tbilisiDate()}::date and status in ('paid','assigned'))::int as upcoming
       from bookings`),
     top(sql`path`),
@@ -41,7 +41,7 @@ export async function loadStats() {
     const day = tbilisiDate(new Date(), i + 1 - STATS_DAYS);
     return byDay.get(day) ?? { day, views: 0, visitors: 0 };
   });
-  const t = totals[0] ?? { bookings: 0, confirmed: 0, tetri: 0, upcoming: 0 };
+  const t = totals[0] ?? { bookings: 0, confirmed: 0, cents: 0, upcoming: 0 };
   return {
     series,
     views: series.reduce((n, d) => n + d.views, 0),

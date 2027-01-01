@@ -84,7 +84,7 @@ export default async function PartnerDashboard({
           <dl className="mt-3 grid grid-cols-2 gap-3">
             <Stat label="Clicks (30d)" value={0} />
             <Stat label="Bookings" value={0} />
-            <Stat label="GEL earned" value={0} />
+            <Stat label="USD earned" value={0} />
             <Stat label="Payout due" value={0} />
           </dl>
           <p className="mt-3 text-small text-ink-muted">

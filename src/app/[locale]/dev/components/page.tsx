@@ -47,9 +47,9 @@ export default async function Components({ params }: { params: Promise<{ locale:
 
       <Group title="Price">
         <div className="flex flex-wrap items-baseline gap-6">
-          <Price gel={180} size="lg" />
-          <Price gel={45} size="md" from />
-          <Price gel={3500} size="sm" />
+          <Price usd={180} size="lg" />
+          <Price usd={45} size="md" from />
+          <Price usd={3500} size="sm" />
         </div>
       </Group>
 
@@ -59,7 +59,7 @@ export default async function Components({ params }: { params: Promise<{ locale:
             <p className="text-small text-ink-muted">Route</p>
             <h3 className="mt-1 font-serif text-[20px] leading-[28px]">Tbilisi → Gudauri</h3>
             <p className="mt-2 text-small text-ink-muted">2h 15m · Sedan or minivan</p>
-            <div className="mt-4"><Price gel={160} /></div>
+            <div className="mt-4"><Price usd={160} /></div>
           </Card>
           <Card interactive>
             <p className="text-small text-ink-muted">Resort</p>
@@ -84,9 +84,9 @@ export default async function Components({ params }: { params: Promise<{ locale:
             <TR><TH>Route</TH><TH>Distance</TH><TH align="right">Sedan</TH><TH align="right">Minivan</TH></TR>
           </THead>
           <tbody>
-            <TR><TD>Tbilisi Airport → Gudauri</TD><TD>140 km</TD><TD align="right">180 ₾</TD><TD align="right">260 ₾</TD></TR>
-            <TR><TD>Tbilisi → Bakuriani</TD><TD>180 km</TD><TD align="right">220 ₾</TD><TD align="right">320 ₾</TD></TR>
-            <TR><TD>Zugdidi → Mestia</TD><TD>140 km</TD><TD align="right">—</TD><TD align="right">250 ₾</TD></TR>
+            <TR><TD>Tbilisi Airport → Gudauri</TD><TD>140 km</TD><TD align="right">$180</TD><TD align="right">$260</TD></TR>
+            <TR><TD>Tbilisi → Bakuriani</TD><TD>180 km</TD><TD align="right">$220</TD><TD align="right">$320</TD></TR>
+            <TR><TD>Zugdidi → Mestia</TD><TD>140 km</TD><TD align="right">—</TD><TD align="right">$250</TD></TR>
           </tbody>
         </Table>
       </Group>
@@ -106,8 +106,8 @@ export default async function Components({ params }: { params: Promise<{ locale:
           <Field label="Pickup notes" hint="Landmarks, gate codes, driver instructions."><Textarea placeholder="Hotel entrance next to the bakery…" /></Field>
           <Field label="Extras">
             <div className="grid gap-2">
-              <Checkbox label="Child seat" hint="+15 GEL per seat" />
-              <Checkbox label="Ski / snowboard rack" hint="+20 GEL flat" />
+              <Checkbox label="Child seat" hint="+$6 per seat" />
+              <Checkbox label="Ski / snowboard rack" hint="+$8 flat" />
             </div>
           </Field>
           <Field label="Trip type">

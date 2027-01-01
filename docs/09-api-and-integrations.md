@@ -27,7 +27,8 @@ boundary. Rate-limit every public POST.
 
 ## Integrations
 
-- **Payments:** BOG or TBC e-commerce, plus Apple Pay / Google Pay. Charge in GEL. Refunds
+- **Payments:** Dodo Payments hosted checkout (`src/lib/dodo.ts`, `src/lib/payment.ts`), charged in USD.
+  A booking becomes paid only through the signed webhook `/api/webhooks/dodo`. Refunds
   must be callable from admin. Store only the provider reference, never card data.
 - **WhatsApp Business API** for confirmations and driver details; email fallback (Resend or
   SendGrid) always sent too.
@@ -45,9 +46,10 @@ QSTASH_TOKEN=
 QSTASH_SIGNING_KEY=
 NEXT_PUBLIC_SITE_URL=
 NEXT_PUBLIC_MAPTILER_KEY=
-PAYMENT_PROVIDER=            # bog | tbc
-PAYMENT_CLIENT_ID=
-PAYMENT_SECRET=
+DODO_API_KEY=
+DODO_MODE=                   # test | live
+DODO_WEBHOOK_SECRET=
+DODO_PRODUCT_ID=
 PAYMENT_WEBHOOK_SECRET=
 WHATSAPP_TOKEN=
 WHATSAPP_PHONE_ID=

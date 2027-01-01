@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ContactBlock } from "@/components/contact-block";
+import { PaymentRefresh } from "@/components/payment-refresh";
 import { LinkButton } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -9,6 +10,8 @@ import { findRoute } from "@/content/routes";
 import { extrasLabel, paidOnline, vehicleLabel } from "@/lib/booking-labels";
 import { getBooking } from "@/lib/booking-store";
 import { getRoute } from "@/lib/catalog";
+import { usd } from "@/lib/money";
+import { awaitingPayment } from "@/lib/payment";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +35,9 @@ export default async function ConfirmationPage({
   const pickupAt = new Date(`${b.travelDate}T${b.travelTime}:00+04:00`);
 
   const confirmed = b.status === "paid" || b.status === "assigned" || b.status === "completed";
+  const waiting = awaitingPayment(b);
   const failed = b.status === "pending" || b.cancelledReason === "payment_declined";
-  const heading = confirmed ? t("title") : failed ? t("failedTitle") : t("cancelledTitle");
+  const heading = confirmed ? t("title") : waiting ? t("waitingTitle") : failed ? t("failedTitle") : t("cancelledTitle");
 
   return (
     <div className="site-container py-10 md:py-14">
@@ -46,10 +50,15 @@ export default async function ConfirmationPage({
       />
 
       <header className="max-w-3xl">
-        <StatusPill status={confirmed ? "open" : "closed"} label={b.ref} />
+        {waiting ? (
+          <span className="inline-flex rounded-pill border border-line bg-surface px-2.5 py-0.5 text-small tabular text-ink">{b.ref}</span>
+        ) : (
+          <StatusPill status={confirmed ? "open" : "closed"} label={b.ref} />
+        )}
         <h1 className="mt-4 font-serif text-[32px] leading-[40px] md:text-[40px] md:leading-[48px]">{heading}</h1>
         <p className="mt-3 text-ink-muted">
-          {confirmed ? t("thanks", { name: b.customerName }) : failed ? t("failedBody") : t("cancelledBody")}
+          {waiting ? <PaymentRefresh /> : null}
+          {confirmed ? t("thanks", { name: b.customerName }) : waiting ? t("waitingBody") : failed ? t("failedBody") : t("cancelledBody")}
         </p>
         {confirmed && process.env.RESEND_API_KEY ? (
           <p className="mt-2 text-small text-ink-muted">{t("emailNote", { email: b.email })}</p>
@@ -91,8 +100,11 @@ export default async function ConfirmationPage({
           <ContactBlock locale={l} />
           <section className="rounded-lg border border-line bg-surface-raised p-6">
             <p className="text-small text-ink-muted">{t("price")}</p>
-            <div className="mt-1"><Price gel={b.amountGel} size="lg" /></div>
-            {paidOnline(b) ? null : <p className="mt-2 text-small">{t("notCharged")}</p>}
+            <div className="mt-1">{b.currency === "USD" ? <Price usd={b.amount} size="lg" /> : <Price gel={b.amount} size="lg" />}</div>
+            {paidOnline(b) ? <p className="mt-2 text-small">{t("paid")}</p> : waiting ? null : <p className="mt-2 text-small">{t("notCharged")}</p>}
+            {b.refundAmount && (b.refundStatus === "pending" || b.refundStatus === "succeeded") ? (
+              <p className="mt-2 text-small">{t(b.refundStatus === "succeeded" ? "refundSent" : "refundPending", { amount: usd(b.refundAmount) })}</p>
+            ) : null}
             <p className="mt-2 text-small text-ink-muted">{t("cancellation")}</p>
           </section>
 
@@ -112,6 +124,8 @@ export default async function ConfirmationPage({
               <LinkButton href="/snow-report" variant="outline">{t("snow")}</LinkButton>
               <LinkButton href="/things-to-do" variant="ghost">{t("plan")}</LinkButton>
             </div>
+          ) : waiting && b.checkoutUrl ? (
+            <LinkButton href={b.checkoutUrl} variant="cta" className="w-full">{t("payNow")}</LinkButton>
           ) : (
             <LinkButton href="/transfers" variant="cta" className="w-full">{t("again")}</LinkButton>
           )}

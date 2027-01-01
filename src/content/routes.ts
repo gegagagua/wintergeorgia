@@ -19,10 +19,10 @@ export const routes: Route[] = [
       ka: "მძღოლი ჩამოსვლის დარბაზში დაგხვდებათ თქვენი სახელით აბრაზე და საქართველოს სამხედრო გზით სასტუმრომდე მიგიყვანთ. გუდაური ჯვრის უღელტეხილამდეა, ამიტომ მისი გადავლა არ გჭირდებათ. ყველა მანქანას ზამთრის საბურავები და ჯაჭვები აქვს, შეგიძლიათ 4x4-იც აირჩიოთ.",
     },
     prices: {
-      shared: { priceGel: 40, maxPax: 1 },
-      sedan: { priceGel: 180, maxPax: 3 },
-      minivan: { priceGel: 260, maxPax: 7 },
-      suv4x4: { priceGel: 300, maxPax: 5 },
+      shared: { priceUsd: 15, maxPax: 1 },
+      sedan: { priceUsd: 70, maxPax: 3 },
+      minivan: { priceUsd: 101, maxPax: 7 },
+      suv4x4: { priceUsd: 116, maxPax: 5 },
     },
   },
   {
@@ -43,9 +43,9 @@ export const routes: Route[] = [
       ka: "აყვანა თბილისის სასტუმროდან ან ბინიდან, პირდაპირ გუდაურის საცხოვრებელამდე. დილით არის ადგილები საერთო მანქანაში; მთელი მანქანა — ნებისმიერ დროს.",
     },
     prices: {
-      shared: { priceGel: 35, maxPax: 1 },
-      sedan: { priceGel: 160, maxPax: 3 },
-      minivan: { priceGel: 240, maxPax: 7 },
+      shared: { priceUsd: 14, maxPax: 1 },
+      sedan: { priceUsd: 62, maxPax: 3 },
+      minivan: { priceUsd: 93, maxPax: 7 },
     },
   },
   {
@@ -66,8 +66,8 @@ export const routes: Route[] = [
       ka: "სამი საათი სამხრეთით გორის და ბორჯომის ხეობის გავლით. ხშირი კომბინაცია: ტრანსფერი ბაკურიანში, ერთდღიური მოგზაურობა ვიწროლიანდაგიანი მატარებლით ბორჯომში.",
     },
     prices: {
-      sedan: { priceGel: 220, maxPax: 3 },
-      minivan: { priceGel: 320, maxPax: 7 },
+      sedan: { priceUsd: 85, maxPax: 3 },
+      minivan: { priceUsd: 124, maxPax: 7 },
     },
   },
   {
@@ -88,8 +88,8 @@ export const routes: Route[] = [
       ka: "ჯვრის უღელტეხილზე და კიდევ 30 კმ სტეფანწმინდამდე მყინვარწვერის ქვეშ. ზამთარში: 4x4 რეკომენდებული, ხშირად სავალდებულო. სტანდარტულად ფოტოგადაღების გაჩერებები გუდაურში და მეგობრობის მონუმენტთან.",
     },
     prices: {
-      minivan: { priceGel: 300, maxPax: 7 },
-      suv4x4: { priceGel: 350, maxPax: 5 },
+      minivan: { priceUsd: 116, maxPax: 7 },
+      suv4x4: { priceUsd: 135, maxPax: 5 },
     },
   },
   {
@@ -110,7 +110,7 @@ export const routes: Route[] = [
       ka: "კლასიკური დასვენების დღის მოგზაურობა გუდაურიდან: 40 წუთი ჩრდილოეთით გერგეტის სამების ეკლესიამდე და მყინვარწვერის პანორამამდე. ზამთარში მხოლოდ 4x4.",
     },
     prices: {
-      suv4x4: { priceGel: 140, maxPax: 5 },
+      suv4x4: { priceUsd: 54, maxPax: 5 },
     },
   },
   {
@@ -130,7 +130,7 @@ export const routes: Route[] = [
       ka: "გრძელი გზა: 5–6 საათი ენგურის ხეობით ზემო სვანეთამდე. ჯობია დღისით — თვითონ გზის გამო. გაჩერება ზუგდიდში.",
     },
     prices: {
-      minivan: { priceGel: 450, maxPax: 7 },
+      minivan: { priceUsd: 174, maxPax: 7 },
     },
   },
   {
@@ -150,7 +150,7 @@ export const routes: Route[] = [
       ka: "თბილისი → ზუგდიდი (ღამის მატარებელი) → მესტიის კლასიკური მარშრუტის ბოლო მონაკვეთი. სამი საათი ენგურის წყალსაცავზე გავლით და ზემოთ.",
     },
     prices: {
-      minivan: { priceGel: 250, maxPax: 7 },
+      minivan: { priceUsd: 97, maxPax: 7 },
     },
   },
   {
@@ -174,8 +174,8 @@ export const routes: Route[] = [
       ka: "ყოველდღიური შატლი. მესტიიდან 09:00-ზე გამგზავრება, უკან — 16:30-ზე. ადგილები ცალკე დღეზე იყიდება; კვირის აბონემენტისთვის კომბოს აიღეთ.",
     },
     prices: {
-      shared: { priceGel: 30, maxPax: 1 },
-      suv4x4: { priceGel: 150, maxPax: 5 },
+      shared: { priceUsd: 12, maxPax: 1 },
+      suv4x4: { priceUsd: 58, maxPax: 5 },
     },
   },
   {
@@ -196,7 +196,7 @@ export const routes: Route[] = [
       ka: "მოკლე 4x4 გადასვლა მესტიის მხრიდან პატარა კურორტამდე. ოცი წუთი ერთი მიმართულებით.",
     },
     prices: {
-      suv4x4: { priceGel: 80, maxPax: 5 },
+      suv4x4: { priceUsd: 31, maxPax: 5 },
     },
   },
   {
@@ -216,8 +216,8 @@ export const routes: Route[] = [
       ka: "მთიდან ზღვამდე: 5–6 საათი მთელი საქართველოს გავლით E60-ზე — გორი, ქუთაისი, რიონის ხეობა და შავი ზღვის სანაპირო. შეხვედრა აეროპორტში, ერთი დასვენების გაჩერება, პირდაპირ თქვენს სასტუმროსთან ან ბათუმის ცათამბჯენებთან.",
     },
     prices: {
-      sedan: { priceGel: 380, maxPax: 3 },
-      minivan: { priceGel: 520, maxPax: 7 },
+      sedan: { priceUsd: 147, maxPax: 3 },
+      minivan: { priceUsd: 201, maxPax: 7 },
     },
   },
   {
@@ -238,7 +238,7 @@ export const routes: Route[] = [
       ka: "3–4 საათი ბათუმიდან. ზამთრის გზა მხოლოდ 4x4-ისთვისაა ჯაჭვებით — დაჯავშნამდე ტელეფონით შეამოწმეთ მძღოლის აღჭურვილობა. ჯილდო — საქართველოს ყველაზე თოვლიანი კურორტი.",
     },
     prices: {
-      suv4x4: { priceGel: 300, maxPax: 5 },
+      suv4x4: { priceUsd: 116, maxPax: 5 },
     },
   },
 ];

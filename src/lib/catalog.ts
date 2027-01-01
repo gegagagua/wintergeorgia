@@ -60,7 +60,7 @@ export async function loadRoutes(): Promise<Route[]> {
         const vc = p.vehicleClass as VehicleClass;
         // Newest validity window first, so the first hit wins.
         if (p.routeId === route.id && !routePrices[vc]) {
-          routePrices[vc] = { priceGel: p.priceTetri / 100, maxPax: p.maxPax };
+          routePrices[vc] = { priceUsd: p.priceCents / 100, maxPax: p.maxPax };
         }
       }
       return {
@@ -84,7 +84,7 @@ export async function loadRoutes(): Promise<Route[]> {
     .sort((a, b) => (order.get(a.slug) ?? 999) - (order.get(b.slug) ?? 999));
 }
 
-const cachedRoutes = unstable_cache(loadRoutes, ["catalog-routes"], {
+const cachedRoutes = unstable_cache(loadRoutes, ["catalog-routes-usd"], {
   tags: [CATALOG_TAG],
   revalidate: 3600,
 });

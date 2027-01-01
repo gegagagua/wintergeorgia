@@ -16,7 +16,7 @@ export function extrasLabel(extras: Booking["extras"], locale: Locale): string {
   return chosen.length ? chosen.map((k) => t[k]).join(", ") : t.none;
 }
 
-/** False while the mock provider is in place: it confirms without taking money. */
+/** True once Dodo has confirmed the payment; an open payment page (`cks_`) or `mock_` is not money. */
 export function paidOnline(booking: Pick<Booking, "paymentRef">): boolean {
-  return Boolean(booking.paymentRef) && !booking.paymentRef?.startsWith("mock_");
+  return booking.paymentRef?.startsWith("pay_") ?? false;
 }

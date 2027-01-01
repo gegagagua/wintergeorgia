@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
-import { PricePlate, type Size } from "./price-plate";
+import { PricePlate, type Amount, type Size } from "./price-plate";
 
-export async function Price({ from, ...plate }: { gel: number; className?: string; size?: Size; from?: boolean }) {
+export async function Price({ from, ...plate }: Amount & { className?: string; size?: Size; from?: boolean }) {
   if (!from) return <PricePlate {...plate} />;
   const t = await getTranslations("route");
   return (

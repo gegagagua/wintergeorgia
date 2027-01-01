@@ -81,7 +81,7 @@ test.describe("content admin", () => {
     const res = await page.request.post("/api/bookings", {
       data: {
         routeSlug: "tbilisi-gudauri", travelDate: date, travelTime: "10:00", pax: 2, luggage: 1, skiCount: 0, vehicleClass: "sedan",
-        customerName: "Review Test", phone: "+995555123456", email: "review@example.com", locale: "en", extras: {}, amountGel: 160,
+        customerName: "Review Test", phone: "+995555123456", email: "review@example.com", locale: "en", extras: {}, amountUsd: 62,
       },
     });
     const { ref } = (await res.json()) as { ref: string };

@@ -40,10 +40,16 @@ export type Booking = {
   pickupAddress?: string;
   flightNo?: string;
   extras: { childSeat?: boolean; skiRack?: boolean; returnLeg?: boolean };
-  amountGel: number;
-  commissionGel: number;
+  amount: number;
+  commission: number;
+  /** Older bookings were made in lari. */
+  currency: "USD" | "GEL";
   status: BookingStatus;
+  /** `cks_…` while the payment page is open, `pay_…` once paid, `mock_…` when nothing was charged. */
   paymentRef?: string;
+  checkoutUrl?: string;
+  refundAmount?: number;
+  refundStatus?: "pending" | "succeeded" | "failed";
   cancelledReason?: string;
   /** Fleet vehicle assigned by the operator. */
   vehicleId?: string;
@@ -63,7 +69,7 @@ export type Booking = {
 
 export type CreateBookingInput = Omit<
   Booking,
-  "ref" | "status" | "createdAt" | "updatedAt" | "commissionGel"
+  "ref" | "status" | "createdAt" | "updatedAt" | "commission" | "currency"
 > & { commissionPct?: number };
 
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ"; // no O/0/1/I/L confusables
@@ -107,10 +113,14 @@ function fromRow(row: BookingRow, routeSlug: string): Booking {
     pickupAddress: row.pickupAddress ?? undefined,
     flightNo: row.flightNo ?? undefined,
     extras: row.extras ?? {},
-    amountGel: row.amountTetri / 100,
-    commissionGel: row.commissionTetri / 100,
+    amount: row.amountCents / 100,
+    commission: row.commissionCents / 100,
+    currency: row.currency,
     status: row.status,
     paymentRef: row.paymentRef ?? undefined,
+    checkoutUrl: row.checkoutUrl ?? undefined,
+    refundAmount: row.refundCents === null ? undefined : row.refundCents / 100,
+    refundStatus: row.refundStatus ?? undefined,
     cancelledReason: row.cancelledReason ?? undefined,
     vehicleId: row.vehicleId ?? undefined,
     adminNote: row.adminNote ?? undefined,
@@ -123,7 +133,7 @@ function fromRow(row: BookingRow, routeSlug: string): Booking {
 /** Throws when the database is configured but the booking could not be saved. */
 export async function createBooking(input: CreateBookingInput): Promise<Booking> {
   const { commissionPct = 0.2, ...fields } = input;
-  const commissionGel = Math.round(input.amountGel * commissionPct);
+  const commission = Math.round(input.amount * commissionPct);
   let ref = makeRef();
 
   if (dbEnabled()) {
@@ -151,8 +161,8 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
         pickupAddress: input.pickupAddress,
         flightNo: input.flightNo,
         extras: input.extras,
-        amountTetri: Math.round(input.amountGel * 100),
-        commissionTetri: commissionGel * 100,
+        amountCents: Math.round(input.amount * 100),
+        commissionCents: commission * 100,
         attribution: input.attribution,
         status: "pending",
       })
@@ -166,7 +176,8 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
   const booking: Booking = {
     ...fields,
     ref,
-    commissionGel,
+    commission,
+    currency: "USD",
     status: "pending",
     createdAt: now,
     updatedAt: now,
@@ -186,22 +197,59 @@ export async function getBooking(ref: string): Promise<Booking | undefined> {
   return row ? fromRow(row.booking, row.slug) : undefined;
 }
 
+export async function getBookingByPayment(paymentRef: string): Promise<Booking | undefined> {
+  if (!dbEnabled()) return [...mem.values()].find((b) => b.paymentRef === paymentRef);
+  const { db, schema, orm } = await database();
+  const [row] = await db
+    .select({ ref: schema.bookings.ref })
+    .from(schema.bookings)
+    .where(orm.eq(schema.bookings.paymentRef, paymentRef));
+  return row ? getBooking(row.ref) : undefined;
+}
+
 export type BookingPatch = Partial<
-  Pick<Booking, "status" | "paymentRef" | "cancelledReason" | "adminNote">
+  Pick<
+    Booking,
+    "status" | "paymentRef" | "checkoutUrl" | "refundAmount" | "refundStatus" | "cancelledReason" | "adminNote"
+  >
 > & { vehicleId?: string | null };
 
-export async function updateBooking(ref: string, patch: BookingPatch): Promise<Booking | undefined> {
+/** The update happens only if this still holds, checked in the same statement. */
+export type BookingCondition = { status?: BookingStatus; refundable?: true };
+
+export async function updateBooking(
+  ref: string,
+  patch: BookingPatch,
+  when: BookingCondition = {},
+): Promise<Booking | undefined> {
   if (dbEnabled()) {
     const { db, schema, orm } = await database();
+    const t = schema.bookings;
+    const { refundAmount, ...fields } = patch;
     const updated = await db
-      .update(schema.bookings)
-      .set({ ...patch, updatedAt: new Date() })
-      .where(orm.eq(schema.bookings.ref, ref))
+      .update(t)
+      .set({
+        ...fields,
+        ...(refundAmount === undefined ? {} : { refundCents: Math.round(refundAmount * 100) }),
+        updatedAt: new Date(),
+      })
+      .where(
+        orm.and(
+          orm.eq(t.ref, ref),
+          when.status ? orm.eq(t.status, when.status) : undefined,
+          when.refundable
+            ? orm.and(orm.like(t.paymentRef, "pay\\_%"), orm.or(orm.isNull(t.refundStatus), orm.eq(t.refundStatus, "failed")))
+            : undefined,
+        ),
+      )
       .returning({ ref: schema.bookings.ref });
     return updated.length ? getBooking(ref) : undefined;
   }
   const current = mem.get(ref);
-  if (!current) return undefined;
+  if (!current || (when.status && current.status !== when.status)) return undefined;
+  if (when.refundable && !(current.paymentRef?.startsWith("pay_") && (!current.refundStatus || current.refundStatus === "failed"))) {
+    return undefined;
+  }
   const next: Booking = {
     ...current,
     ...patch,

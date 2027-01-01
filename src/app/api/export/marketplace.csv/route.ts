@@ -11,7 +11,7 @@ import type { VehicleClass } from "@/content/types";
  *   - inclusions / exclusions
  *   - meeting point text
  *   - cancellation policy
- *   - channel price in GEL (direct price × multiplier when configured)
+ *   - channel price in USD (direct price × multiplier when configured)
  *
  * The channel-price multiplier lets the operator mark marketplace prices
  * above the direct website price to protect their best-rate guarantee.
@@ -41,8 +41,8 @@ export async function GET() {
     "duration_min",
     "requires_4x4",
     "is_scheduled",
-    "price_gel_direct",
-    "price_gel_channel",
+    "price_usd_direct",
+    "price_usd_channel",
     "max_pax",
     "currency",
     "description_en",
@@ -60,7 +60,7 @@ export async function GET() {
       const p = r.prices[vc];
       if (!p) continue;
       const multiplier = r.marketplace?.channelPriceMultiplier ?? 1;
-      const channelPrice = Math.round(p.priceGel * multiplier);
+      const channelPrice = Math.round(p.priceUsd * multiplier);
       const row = [
         r.slug,
         vc,
@@ -70,10 +70,10 @@ export async function GET() {
         r.durationMin,
         r.requires4x4 ? "true" : "false",
         r.isScheduled ? "true" : "false",
-        p.priceGel,
+        p.priceUsd,
         channelPrice,
         p.maxPax,
-        "GEL",
+        "USD",
         r.marketplace?.description?.en ?? r.description.en,
         (r.marketplace?.inclusions ?? [])
           .map((x) => x.en)

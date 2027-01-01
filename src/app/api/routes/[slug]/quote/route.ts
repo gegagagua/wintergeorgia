@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getRoute } from "@/lib/catalog";
-import { EXTRA_CHILD_SEAT_GEL, EXTRA_SKI_RACK_GEL, RETURN_MULTIPLIER, quoteRoute } from "@/lib/pricing";
+import { EXTRA_CHILD_SEAT_USD, EXTRA_SKI_RACK_USD, RETURN_MULTIPLIER, quoteRoute } from "@/lib/pricing";
 
 const querySchema = z.object({
   vehicleClass: z.enum(["shared", "sedan", "minivan", "suv4x4"]),
@@ -34,10 +34,10 @@ export async function GET(
     pax,
     breakdown: {
       base: q.base,
-      childSeat: childSeat ? EXTRA_CHILD_SEAT_GEL : 0,
-      skiRack: skiRack ? EXTRA_SKI_RACK_GEL : 0,
-      return: returnLeg ? Math.round(q.base * (RETURN_MULTIPLIER - 1)) + (childSeat ? Math.round(EXTRA_CHILD_SEAT_GEL * (RETURN_MULTIPLIER - 1)) : 0) : 0,
+      childSeat: childSeat ? EXTRA_CHILD_SEAT_USD : 0,
+      skiRack: skiRack ? EXTRA_SKI_RACK_USD : 0,
+      return: returnLeg ? Math.round(q.base * (RETURN_MULTIPLIER - 1)) + (childSeat ? Math.round(EXTRA_CHILD_SEAT_USD * (RETURN_MULTIPLIER - 1)) : 0) : 0,
     },
-    amountGel: q.amount,
+    amountUsd: q.amount,
   });
 }

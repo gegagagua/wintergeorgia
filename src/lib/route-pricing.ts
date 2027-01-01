@@ -3,7 +3,7 @@ import type { Route, VehicleClass } from "@/content/types";
 const DISPLAY_ORDER: VehicleClass[] = ["shared", "sedan", "minivan", "suv4x4"];
 
 export type RouteFromPrice = {
-  priceGel: number;
+  priceUsd: number;
   vehicleClass: VehicleClass;
   perSeat: boolean;
   maxPax: number;
@@ -21,24 +21,24 @@ export function routeFromPrice(route: Route): RouteFromPrice | null {
   const shared = route.prices.shared;
   if (shared) {
     return {
-      priceGel: shared.priceGel,
+      priceUsd: shared.priceUsd,
       vehicleClass: "shared",
       perSeat: true,
       maxPax: shared.maxPax,
     };
   }
-  type WholePair = { k: VehicleClass; v: { priceGel: number; maxPax: number } };
+  type WholePair = { k: VehicleClass; v: { priceUsd: number; maxPax: number } };
   const whole: WholePair[] = [];
   for (const k of DISPLAY_ORDER) {
     if (k === "shared") continue;
     const v = route.prices[k];
     if (v) whole.push({ k, v });
   }
-  whole.sort((a, b) => a.v.priceGel - b.v.priceGel);
+  whole.sort((a, b) => a.v.priceUsd - b.v.priceUsd);
   const first = whole[0];
   if (!first) return null;
   return {
-    priceGel: first.v.priceGel,
+    priceUsd: first.v.priceUsd,
     vehicleClass: first.k,
     perSeat: false,
     maxPax: first.v.maxPax,
@@ -50,10 +50,10 @@ export function routeFromPrice(route: Route): RouteFromPrice | null {
  * shared first (so the cheapest seat is always the first row), then
  * sedan → minivan → 4x4. The order never comes from JS object insertion.
  */
-export function sortedVehicleClasses(route: Route): Array<[VehicleClass, { priceGel: number; maxPax: number }]> {
+export function sortedVehicleClasses(route: Route): Array<[VehicleClass, { priceUsd: number; maxPax: number }]> {
   return DISPLAY_ORDER
     .map((k) => [k, route.prices[k]] as const)
-    .filter((x): x is [VehicleClass, { priceGel: number; maxPax: number }] => Boolean(x[1]));
+    .filter((x): x is [VehicleClass, { priceUsd: number; maxPax: number }] => Boolean(x[1]));
 }
 
 export function vehicleClassLabel(vc: VehicleClass): string {

@@ -218,6 +218,12 @@
     }
   },
   "confirmation": {
+    "waitingTitle": "ველოდებით გადახდას",
+    "waitingBody": "თუ უკვე გადაიხადეთ, გვერდი ერთ-ორ წუთში თავისით განახლდება. თუ არა, გადახდა ახლაც შეგიძლიათ.",
+    "payNow": "გადახდა",
+    "paid": "გადახდილია ონლაინ.",
+    "refundPending": "{amount} თქვენს ბარათზე ბრუნდება.",
+    "refundSent": "{amount} თქვენს ბარათზე დაბრუნდა.",
     "title": "ჯავშანი დადასტურებულია",
     "thanks": "გმადლობთ, {name}! ადგილი თქვენია. შეინახეთ ჯავშნის ნომერი მგზავრობის დღემდე.",
     "failedTitle": "ჯავშანი არ დასრულდა",
@@ -292,8 +298,8 @@
   },
   "route": {
     "metaTitle": "ტრანსფერი {from} → {to}",
-    "metaFrom": "{title}, {price} ლარიდან",
-    "metaFromSeat": "{title}, ადგილი {price} ლარიდან",
+    "metaFrom": "{title}, ${price}-დან",
+    "metaFromSeat": "{title}, ადგილი ${price}-დან",
     "distance": "{km} კმ",
     "hours": "{h, number, ::.#} სთ",
     "fromPrice": "<price></price><small>-დან</small>",

@@ -48,7 +48,7 @@ const localeStrings = {
  * Compact trust strip that renders on every booking surface:
  * – accepted card brands
  * – processor label (from config)
- * – 3-D Secure note
+ * – where the card is entered
  * – one-line cancellation + road-closure refund rule
  * – link to the full policy
  *
@@ -103,7 +103,7 @@ export function PaymentTrustRow({ locale, compact, tone = "light", className }: 
           dark ? "text-white/70" : "text-ink-muted",
         )}
       >
-        {payments.secure3dsNote[locale]}
+        {payments.securityNote[locale]}
       </p>
       </>) : null}
 

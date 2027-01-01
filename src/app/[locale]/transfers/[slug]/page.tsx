@@ -1,3 +1,4 @@
+import { usd } from "@/lib/money";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -48,7 +49,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale: l,
     path: `/transfers/${slug}`,
-    title: from ? t(from.perSeat ? "metaFromSeat" : "metaFrom", { title, price: from.priceGel }) : title,
+    title: from ? t(from.perSeat ? "metaFromSeat" : "metaFrom", { title, price: from.priceUsd }) : title,
     description: r.description[l],
     ogTitle: `${r.from[l]} → ${r.to[l]}`,
   });
@@ -96,7 +97,7 @@ export default async function RoutePage({
                     name: t("metaTitle", { from: r.from[l], to: r.to[l] }),
                     description: r.description[l],
                     image: routeImages[r.slug]?.src ?? "/icon-512.png",
-                    priceGel: fromPrice.priceGel,
+                    priceUsd: fromPrice.priceUsd,
                   }),
                 ]
               : []),
@@ -133,7 +134,7 @@ export default async function RoutePage({
                   <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                     {fromPrice ? (
                       <>
-                        <Price gel={fromPrice.priceGel} size="lg" />
+                        <Price usd={fromPrice.priceUsd} size="lg" />
                         <span className="text-small text-white/90">
                           {fromPrice.perSeat ? t("perSeat") : t("perVehicleUpTo", { n: fromPrice.maxPax })}
                         </span>
@@ -187,7 +188,7 @@ export default async function RoutePage({
                         <TD>{tq(vc)}</TD>
                         <TD align="right">{meta.maxPax}</TD>
                         <TD align="right">
-                          {meta.priceGel} ₾{vc === "shared" ? `, ${t("seat")}` : ""}
+                          {usd(meta.priceUsd)}{vc === "shared" ? `, ${t("seat")}` : ""}
                         </TD>
                       </TR>
                     ))}
@@ -292,7 +293,7 @@ export default async function RoutePage({
                       <TD className="tabular">{row.returnTime ?? "—"}</TD>
                       <TD>{row.runsDaily ? t("daily") : row.note?.[l] ?? t("onDemand")}</TD>
                       <TD align="right" className="tabular">
-                        {r.prices.shared ? `${r.prices.shared.priceGel} ₾` : "—"}
+                        {r.prices.shared ? `${usd(r.prices.shared.priceUsd)}` : "—"}
                       </TD>
                     </TR>
                   ))}

@@ -1,3 +1,4 @@
+import { usd } from "@/lib/money";
 import type { Metadata } from "next";
 import { setRequestLocale, getFormatter, getTranslations } from "next-intl/server";
 import { Table, THead, TR, TH, TD } from "@/components/ui/table";
@@ -194,10 +195,10 @@ export default async function PricesPage({ params }: { params: Promise<{ locale:
               <TR key={r.slug}>
                 <TD>{r.from[l]} → {r.to[l]}</TD>
                 <TD align="right">{tr("distance", { km: r.distanceKm })}</TD>
-                <TD align="right">{r.prices.shared ? `${r.prices.shared.priceGel} ₾` : "—"}</TD>
-                <TD align="right">{r.prices.sedan ? `${r.prices.sedan.priceGel} ₾` : "—"}</TD>
-                <TD align="right">{r.prices.minivan ? `${r.prices.minivan.priceGel} ₾` : "—"}</TD>
-                <TD align="right">{r.prices.suv4x4 ? `${r.prices.suv4x4.priceGel} ₾` : "—"}</TD>
+                <TD align="right">{r.prices.shared ? `${usd(r.prices.shared.priceUsd)}` : "—"}</TD>
+                <TD align="right">{r.prices.sedan ? `${usd(r.prices.sedan.priceUsd)}` : "—"}</TD>
+                <TD align="right">{r.prices.minivan ? `${usd(r.prices.minivan.priceUsd)}` : "—"}</TD>
+                <TD align="right">{r.prices.suv4x4 ? `${usd(r.prices.suv4x4.priceUsd)}` : "—"}</TD>
                 <TD align="right">
                   <Link
                     href={`/transfers/${r.slug}` as never}
