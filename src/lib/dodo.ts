@@ -111,7 +111,8 @@ export async function createRefund(input: { paymentId: string; cents?: number; r
  * base64-decoded secret (after `whsec_`); the header holds "v1,<signature>" values.
  */
 export function verifyWebhook(headers: Headers, body: string, now = Date.now()): boolean {
-  const secret = dodoConfig()?.webhookSecret;
+  // Needs the secret only, so payments already taken still arrive when new ones are switched off.
+  const secret = process.env.DODO_WEBHOOK_SECRET;
   const id = headers.get("webhook-id");
   const timestamp = headers.get("webhook-timestamp") ?? "";
   if (!secret || !id || !/^\d+$/.test(timestamp)) return false;
